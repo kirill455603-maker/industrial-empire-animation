@@ -29,3 +29,14 @@ for(const id of ['viktor','alexander','mikhailych','anna','semyonych','elena']){
   }
  });
 }
+
+test('batch walking has a reasonably extended knee at midstance',()=>{
+ for(const id of ['viktor','alexander','mikhailych','anna','semyonych','elena']){
+  const p=getCharacterProfile(id),g=p.parameters.gait;
+  for(const fraction of [.45,.5,.55]){
+   const leg=sampleLeg(p,g.cycle*g.stance*fraction);
+   assert.ok(leg.inStance);
+   assert.ok(Math.abs(leg.knee)<=38,id+' midstance knee '+leg.knee+'°');
+  }
+ }
+});
