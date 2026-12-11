@@ -1,3 +1,5 @@
+import {getCharacterProfile} from './character-profiles.mjs';
+import {sampleAction} from './motion-library.mjs';
 // Resolve the common rig without React or media dependencies. World coordinates are rig-local.
 const pair=v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite);
 const fail=message=>{throw new Error('Invalid rig: '+message);};
@@ -28,4 +30,28 @@ export function buildRigTree(contract,manifest,view,pose,offsetFor=(bone,layer)=
  const tree=visit(roots[0],{x:0,y:0,rotation:0});
  if(visited.size!==bones.length)fail('disconnected bones');
  return tree;
+}
+
+// Prototype batch adapter. All returned coordinates are rig-local pixels;
+// (0,0) in the caller is the floor at the beginning of the action.
+const batchIds=new Set(['viktor','alexander','mikhailych','anna','semyonych','elena']);
+export function sampleBatchRig(manifest,view,frame){
+ const id=manifest?.characterId;
+ if(!batchIds.has(id))throw new RangeError('Unsupported batch character: '+String(id));
+ const p=getCharacterProfile(id),g=p.parameters.gait,walking=view==='side';
+ const pose=sampleAction(id,view,walking?'walking':'standing-gesture',frame);
+ const hipY=82,sole=32.75;
+ // Keep the entire far arm subtree behind both legs. Never mutate the source manifest.
+ const layers=walking?manifest.layers.map(layer=>layer.view==='side'&&layer.bone==='leftUpperArm'
+  ?{...layer,zIndex:Math.min(...manifest.layers.filter(l=>l.view==='side'&&l.bone.endsWith('Thigh')).map(l=>l.zIndex))-1}
+  :layer):manifest.layers;
+ const a=pose.lean*Math.PI/180;
+ const offsetFor=(bone,layer,tilt)=>{
+  const [x,y]=layer.offset;
+  if(!tilt)return layer.offset;
+  return [x*Math.cos(a)-(y-hipY)*Math.sin(a),hipY+x*Math.sin(a)+(y-hipY)*Math.cos(a)];
+ };
+ return {manifest:walking?{...manifest,layers}:manifest,pose,offsetFor,
+  x:walking?(pose.x-g.startX)/p.scale:pose.hipShift,
+  y:pose.bob-hipY-(walking?g.ankle+g.contact.groundOffset:g.upper+g.lower+sole)};
 }
