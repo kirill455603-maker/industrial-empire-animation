@@ -33,6 +33,10 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - name: Validate active SVG XML before rendering
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_svg_xml.py
+          python3 scripts/check-svg-xml.py
       - name: Render selected draft targets
         env:
           BASE_SHA: ${{ inputs.base_sha }}

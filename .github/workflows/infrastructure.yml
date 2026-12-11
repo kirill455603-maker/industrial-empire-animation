@@ -34,6 +34,10 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - name: Validate active SVG XML before rendering
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_svg_xml.py
+          python3 scripts/check-svg-xml.py
       - name: Smoke render
         run: timeout 15m npm run render:smoke
       - name: Key frame

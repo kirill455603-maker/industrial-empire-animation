@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "mikhailych",
-  "revision": "0.1.0",
+  "revision": "0.1.1",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -15,8 +15,8 @@
       "id": "front-torso",
       "view": "front",
       "bone": "torso",
-      "path": "characters/mikhailych/0.1.0/front/torso.svg",
-      "sha256": "014c9ca294d937b4a8709dcf8c127080dd3a14f1c7328bdf1759eae696e85788",
+      "path": "characters/mikhailych/0.1.1/front/torso.svg",
+      "sha256": "efd76a9f3277ff914f2b6a64716ac594c702fd87ca562aa9532c4af8982c82e7",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -28,14 +28,14 @@
         0
       ],
       "zIndex": 0,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "front-neck",
       "view": "front",
       "bone": "neck",
-      "path": "characters/mikhailych/0.1.0/front/neck.svg",
-      "sha256": "9fd9c8e8a62d6081b3730f2e30028106aaf637fd4681d06859d95191df4eaa82",
+      "path": "characters/mikhailych/0.1.1/front/neck.svg",
+      "sha256": "69d88583361718c520521b125a292800cf83990c550bf940d0eed7eb55b2dee1",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -47,14 +47,14 @@
         -103
       ],
       "zIndex": 2,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "front-head",
       "view": "front",
       "bone": "head",
-      "path": "characters/mikhailych/0.1.0/front/head.svg",
-      "sha256": "a7bf5e4243565d216ef61bfe0bfc208280ba7523fe89b46bb5d802e529bfc455",
+      "path": "characters/mikhailych/0.1.1/front/head.svg",
+      "sha256": "0544b6fab22bf0b652f761628ce794f4404cbcd7b736e02f4e916234931f6f11",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -66,7 +66,7 @@
         -22
       ],
       "zIndex": 4,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "front-leftUpperArm",
@@ -300,8 +300,8 @@
       "id": "side-torso",
       "view": "side",
       "bone": "torso",
-      "path": "characters/mikhailych/0.1.0/side/torso.svg",
-      "sha256": "e00cbd854cddc0a19ac757eeae6fa0edb6295600c1dd2b093e5badf7799d5255",
+      "path": "characters/mikhailych/0.1.1/side/torso.svg",
+      "sha256": "c6fcc71c6525cdb68cc47a1e6623601b5a129e5316d3209ec57faa1a7551f424",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -313,14 +313,14 @@
         0
       ],
       "zIndex": 0,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "side-neck",
       "view": "side",
       "bone": "neck",
-      "path": "characters/mikhailych/0.1.0/side/neck.svg",
-      "sha256": "c2025e556994e056c17ef4f3690520422cd0e90daa65d5439e00d95cce6555da",
+      "path": "characters/mikhailych/0.1.1/side/neck.svg",
+      "sha256": "b10cefc75b5b93eb84cf40360d40b269c6f99d00893e7f89793781a17645ef06",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -332,7 +332,7 @@
         -103
       ],
       "zIndex": 2,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "side-head",

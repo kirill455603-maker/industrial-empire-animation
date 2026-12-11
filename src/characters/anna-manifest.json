@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "anna",
-  "revision": "0.1.0",
+  "revision": "0.1.1",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -15,8 +15,8 @@
       "id": "front-torso",
       "view": "front",
       "bone": "torso",
-      "path": "characters/anna/0.1.0/front/torso.svg",
-      "sha256": "e92edc63d4a48c54833ade2d53b745e1abd69f14488dce3bc8d56624025f4507",
+      "path": "characters/anna/0.1.1/front/torso.svg",
+      "sha256": "cf4a62a3aff6a1daaec0d806de58372e11d5d3ca6a4bffe95a033299f4abbf98",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -28,14 +28,14 @@
         0
       ],
       "zIndex": 0,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "front-neck",
       "view": "front",
       "bone": "neck",
-      "path": "characters/anna/0.1.0/front/neck.svg",
-      "sha256": "b4a28f05e885260a404d31eb2486282bce624f2a71b191c32389d8ebd431e05b",
+      "path": "characters/anna/0.1.1/front/neck.svg",
+      "sha256": "6f2f5f36c748b802988aca494e6f037a4093262d655d61ad870d3b95ddc97d76",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -47,14 +47,14 @@
         -103
       ],
       "zIndex": 2,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "front-head",
       "view": "front",
       "bone": "head",
-      "path": "characters/anna/0.1.0/front/head.svg",
-      "sha256": "d00f09880e71adbc60d039cf8c1180a343be16783ed2d1b431abc37ee8ce38cc",
+      "path": "characters/anna/0.1.1/front/head.svg",
+      "sha256": "f10d8c60420e631b9aeecc5aa1c2cab5c32f94d4d907fbad8c6e211d5694f4cb",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -66,7 +66,7 @@
         -22
       ],
       "zIndex": 4,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "front-leftUpperArm",
@@ -300,8 +300,8 @@
       "id": "side-torso",
       "view": "side",
       "bone": "torso",
-      "path": "characters/anna/0.1.0/side/torso.svg",
-      "sha256": "ebd73bca10960b91e681604b29fc49d49741e3acaf25afb66e142e8c73c778f7",
+      "path": "characters/anna/0.1.1/side/torso.svg",
+      "sha256": "5152f76b35a2ff53f62828892a2f2e9a2e40594f066f37629cd6bd4234c7b49a",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -313,14 +313,14 @@
         0
       ],
       "zIndex": 0,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "side-neck",
       "view": "side",
       "bone": "neck",
-      "path": "characters/anna/0.1.0/side/neck.svg",
-      "sha256": "206e753af30600a627ea321b26b243d748203cfef9767c7b996fdcdcd83d9691",
+      "path": "characters/anna/0.1.1/side/neck.svg",
+      "sha256": "a2063b9921bc6fe77d855438ba21bed987fdd0806c95171295862a61501a308b",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -332,7 +332,7 @@
         -103
       ],
       "zIndex": 2,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "side-head",

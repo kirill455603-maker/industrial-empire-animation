@@ -22,3 +22,13 @@ test('six new characters retain distinct silhouette geometry and authored attach
   if(view==='side'){assert.ok(get('leftUpperArm').zIndex<get('torso').zIndex);assert.ok(get('rightUpperArm').zIndex>get('torso').zIndex);}
  }
 });
+
+test('corrected revision changes only the 30 malformed layers and retains immutable original files',()=>{
+ const {manifests}=buildBaseAssets(BATCH_DESIGNS,rig,hash);let changed=0,unchanged=0;
+ for(const [id,m] of Object.entries(manifests)){
+  const prev=JSON.parse(read('src/characters/revisions/'+id+'-0.1.0.json'));assert.equal(prev.revision,'0.1.0');assert.equal(m.revision,'0.1.1');
+  for(const l of m.layers){const p=prev.layers.find(v=>v.id===l.id);assert.equal(hash(read('public/'+p.path)),p.sha256);assert.deepEqual(l.offset,p.offset);assert.deepEqual(l.pivot,p.pivot);assert.equal(l.zIndex,p.zIndex);
+   if(l.assetRevision==='0.1.1'){changed++;assert.notEqual(l.sha256,p.sha256);}else{unchanged++;assert.deepEqual(l,p);}
+  }
+ }assert.equal(changed,30);assert.equal(unchanged,150);
+});

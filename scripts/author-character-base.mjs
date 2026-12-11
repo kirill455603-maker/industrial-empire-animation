@@ -148,12 +148,12 @@ export const BATCH_DESIGNS={
 export function buildBaseAssets(designs,rig,hash){
  const out={},manifests={};
  const ink="#333039",light="#eee5d7",stroke=`stroke="${ink}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
- const P=(d,fill,extra="")=>`<path d="${d}" fill="${fill}" ${stroke} ${extra}/>`;
+ const P=(d,fill,extra="")=>{if(extra!==""&&extra!=='stroke-width="0"')throw Error("Unsupported path style");return `<path d="${d}" fill="${fill}" ${extra?stroke.replace('stroke-width="3.5"',extra):stroke} />`;};
  const line=(d,fill=ink,w=2.2)=>`<path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
  const E=(x,y,rx,ry,fill,outline=true)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${outline?stroke:""}/>`;
  const R=(x,y,w,h,rx,fill,outline=true)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${outline?stroke:""}/>`;
  for(const [id,d] of Object.entries(designs)){
-  const manifest={schemaVersion:1,characterId:id,revision:"0.1.0",rigVersion:rig.rigVersion,views:[...rig.views],origin:"Original parameterized vector character layers authored for Industrial Empire Animation",rights:"Original project prototype; no third-party art included; project licensing remains to be finalized",qualityStatus:"PROTOTYPE",layers:[]};
+  const manifest={schemaVersion:1,characterId:id,revision:"0.1.1",rigVersion:rig.rigVersion,views:[...rig.views],origin:"Original parameterized vector character layers authored for Industrial Empire Animation",rights:"Original project prototype; no third-party art included; project licensing remains to be finalized",qualityStatus:"PROTOTYPE",layers:[]};
   for(const view of rig.views){
    const side=view==="side",w=side?Math.round(d.body*.76):d.body,h=d.head,top=-d.headH;
    for(const bone of Object.keys(rig.boneParents)){
@@ -261,9 +261,10 @@ export function buildBaseAssets(designs,rig,hash){
      art+=line(side?`M ${-q-4} 26 H ${q+31}`:`M ${-q-5} 25 Q 0 30 ${q+5} 25`,"#aea18e",3);
      art+=line("M -9 5 H 9 M -9 11 H 9","#b2ab9d",2);
     }else throw Error("Unexpected bone "+bone);
-    const path=`characters/${id}/0.1.0/${view}/${bone}.svg`;
+    const assetRevision=bone==="torso"||bone==="neck"||(bone==="head"&&!side)?"0.1.1":"0.1.0";
+    const path=`characters/${id}/${assetRevision}/${view}/${bone}.svg`;
     const content=`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="650" viewBox="0 0 400 650" data-character="${id}" data-bone="${bone}" data-view="${view}"><g transform="translate(200 325)">${art}</g></svg>\n`;
-    out["public/"+path]=content;manifest.layers.push({id:view+"-"+bone,view,bone,path,sha256:hash(content),width:400,height:650,pivot:[200,325],offset,zIndex:z,assetRevision:"0.1.0"});
+    out["public/"+path]=content;manifest.layers.push({id:view+"-"+bone,view,bone,path,sha256:hash(content),width:400,height:650,pivot:[200,325],offset,zIndex:z,assetRevision});
    }
   }
   manifests[id]=manifest;out[`src/characters/${id}-manifest.json`]=JSON.stringify(manifest,null,2)+"\n";

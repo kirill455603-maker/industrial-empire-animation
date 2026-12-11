@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "semyonych",
-  "revision": "0.1.0",
+  "revision": "0.1.1",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -15,8 +15,8 @@
       "id": "front-torso",
       "view": "front",
       "bone": "torso",
-      "path": "characters/semyonych/0.1.0/front/torso.svg",
-      "sha256": "fade957356bd1d850ef7951afca7cd334d0616ce716ec913b9c8fc62c654f7ec",
+      "path": "characters/semyonych/0.1.1/front/torso.svg",
+      "sha256": "f8728de563b476867eaf14e99e4eba5892a6d7935e7e2bea869ab49337bbc38c",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -28,14 +28,14 @@
         0
       ],
       "zIndex": 0,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "front-neck",
       "view": "front",
       "bone": "neck",
-      "path": "characters/semyonych/0.1.0/front/neck.svg",
-      "sha256": "cc41e61394bc954c82fb211d83305bcdc8bdbf7e308e96964c6f778e08026b37",
+      "path": "characters/semyonych/0.1.1/front/neck.svg",
+      "sha256": "0df1e91c639fa596c697f462099394c120992400ecdf2e43160c7724f14479d4",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -47,14 +47,14 @@
         -103
       ],
       "zIndex": 2,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "front-head",
       "view": "front",
       "bone": "head",
-      "path": "characters/semyonych/0.1.0/front/head.svg",
-      "sha256": "8ac9e71496def1d6c7e88bfea9da21aeb23e94eea2d21588542841c88fee2415",
+      "path": "characters/semyonych/0.1.1/front/head.svg",
+      "sha256": "f04a9e5805e8918a2d48848dd10af67e7d3cb0b4e86d873ea06c345f0961da7e",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -66,7 +66,7 @@
         -22
       ],
       "zIndex": 4,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "front-leftUpperArm",
@@ -300,8 +300,8 @@
       "id": "side-torso",
       "view": "side",
       "bone": "torso",
-      "path": "characters/semyonych/0.1.0/side/torso.svg",
-      "sha256": "9c2550eb2685cdca6e9160eb2429956f782be3303f6f62e0bc5bc18ab0146e14",
+      "path": "characters/semyonych/0.1.1/side/torso.svg",
+      "sha256": "6f6ab0fd0a90571ef4dff7a90ed1a949be74460a3a476778e2484eab76705a87",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -313,14 +313,14 @@
         0
       ],
       "zIndex": 0,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "side-neck",
       "view": "side",
       "bone": "neck",
-      "path": "characters/semyonych/0.1.0/side/neck.svg",
-      "sha256": "af0e9e5b10103e9e3aea05cd42856085a7ea2a6c5fed906a06cbdd71de18f6d1",
+      "path": "characters/semyonych/0.1.1/side/neck.svg",
+      "sha256": "b6a309e847085fd2a7d524bc808a4036c2af53118e613d2e80f488c0d74dce48",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -332,7 +332,7 @@
         -103
       ],
       "zIndex": 2,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.1"
     },
     {
       "id": "side-head",
