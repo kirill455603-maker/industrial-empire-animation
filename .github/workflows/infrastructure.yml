@@ -94,6 +94,8 @@ jobs:
           else
             echo "Optional draft acceptance not requested for this commit; mandatory full renders unchanged."
           fi
+      - name: Render V2 expression sheet
+        run: timeout 5m npx --no-install remotion still src/index.ts V2ExpressionSheet out/v2-expression-sheet.png --frame=0
       - name: Render V2 style probe
         run: timeout 5m npx --no-install remotion still src/index.ts V2StyleProbe out/v2-style-probe.png --frame=0
       - uses: actions/upload-artifact@v4

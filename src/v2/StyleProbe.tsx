@@ -1,8 +1,10 @@
 import {AbsoluteFill} from 'remotion';
 import spec from './style-probe.json';
+import {expressionFor,EXPRESSION_IDS,type ExpressionId} from './expression-model.mjs';
 
 const ink=spec.palette.ink;
-const Worker=({older=false}:{older?:boolean})=>{
+export const Worker=({older=false,expression}:{older?:boolean;expression?:ExpressionId})=>{
+ const e=expression?expressionFor(older?'petrovich':'dima',expression):null;
  const cloth=older?'#687c72':'#587d93',skin=older?'#d8a580':'#efbb95';
  return <g stroke={ink} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round">
  <path d="M92 344 Q66 373 57 516 L53 650 Q224 676 397 650 L389 471 Q384 387 335 350 L278 329 L161 330Z" fill={cloth}/>
@@ -15,13 +17,21 @@ const Worker=({older=false}:{older?:boolean})=>{
  <path d="M88 173 Q57 160 60 196 Q66 232 94 222 M353 165 Q381 154 384 188 Q380 215 354 220" fill={skin}/>
  <path d="M91 125 Q103 65 212 56 Q331 52 351 127 L355 232 Q344 302 278 326 Q220 349 157 319 Q90 294 83 230Z" fill={skin}/>
  {older?<g><path d="M85 165 Q72 74 157 57 Q242 35 324 76 Q346 87 354 139 L332 153 Q311 99 261 107 Q205 80 153 112 L115 154Z" fill="#a9a59a"/><path d="M96 143 Q135 94 203 91 M106 157 Q141 111 204 107" fill="none" stroke="#e0d9c8" strokeWidth={4}/></g>:<path d="M83 171 L70 113 L96 116 L89 79 L129 85 L144 40 L176 61 L211 29 L238 57 L281 36 L289 64 L338 59 L329 87 L363 106 Q327 133 291 110 Q249 93 214 119 Q163 145 121 132 L107 175Z" fill="#69503b"/>}
+ {e?<g><g fill="#fff5e3"><ellipse cx="153" cy="189" rx="33" ry={e.eyeHeight}/><ellipse cx="265" cy="184" rx="32" ry={e.eyeHeight}/></g>
+ <g fill={ink} stroke="none"><ellipse cx={153+e.pupilX} cy={189+e.pupilY} rx="10" ry={Math.min(14,e.eyeHeight-4)}/><ellipse cx={265+e.pupilX} cy={184+e.pupilY} rx="10" ry={Math.min(14,e.eyeHeight-4)}/></g>
+ <path d={e.leftBrow+' '+e.rightBrow} fill="none" strokeWidth={12}/></g>:<>
  <g fill="#fff5e3">
  {older?<><path d="M121 177 Q148 165 179 176 L176 205 Q151 227 124 201Z"/><path d="M237 176 Q269 165 302 176 L295 201 Q269 226 240 203Z"/></>:<><ellipse cx="153" cy="189" rx="33" ry="38"/><ellipse cx="265" cy="184" rx="32" ry="38"/></>}
  </g>
  <g fill={ink} stroke="none"><ellipse cx={older?164:164} cy="190" rx="10" ry="14"/><ellipse cx="275" cy="185" rx="10" ry="14"/></g>
  <path d={older?'M118 160 Q152 148 179 160 M237 153 Q269 145 302 160':'M121 143 L178 154 M238 150 L294 135'} fill="none" strokeWidth={12}/>
+ </>}
  <path d="M213 180 Q200 215 227 225 Q239 222 242 215" fill="none" strokeWidth={5}/>
+ {e?<g>
+ {older?<><g transform="translate(0 13) scale(1 .96)"><path d={e.mouth} fill={e.mouthFill?'#533533':'none'} strokeWidth={5}/>{e.teeth?<path d="M182 260 Q220 278 254 251 L250 268 Q220 281 187 271Z" fill="#fff3df" stroke="none"/>:null}</g><path d="M169 240 Q187 222 214 237 Q240 224 270 242 Q247 260 214 250 Q187 262 169 240Z" fill="#81796c"/></>:<><path d={e.mouth} fill={e.mouthFill?'#533533':'none'} strokeWidth={5}/>{e.teeth?<path d="M176 253 Q220 270 257 247 L252 267 Q219 278 184 267Z" fill="#fff3df" stroke="none"/>:null}</>}
+ </g>:<>
  {older?<><path d="M169 247 Q187 229 214 244 Q240 231 270 249 Q247 272 214 259 Q187 271 169 247Z" fill="#81796c"/><path d="M183 282 Q221 289 256 277" fill="none" strokeWidth={5}/><path d="M124 233 l12 6 M283 230 l13 -5 M147 302 l12 4" fill="none" stroke="#ad795b" strokeWidth={4}/></>:<><path d="M165 247 Q219 274 269 238 Q260 299 219 301 Q178 295 165 247Z" fill="#533533"/><path d="M176 253 Q220 270 257 247 L252 267 Q219 278 184 267Z" fill="#fff3df" stroke="none"/></>}
+ </>}
  <g stroke="none" fill="#c98169" opacity=".62"><ellipse cx="117" cy="237" rx="19" ry="9"/><ellipse cx="312" cy="230" rx="18" ry="9"/></g>
  </g>;
 };
@@ -43,4 +53,13 @@ export const StyleProbe=()=> <AbsoluteFill style={{background:spec.palette.paper
  <div style={{position:'absolute',top:1470,left:55,right:55,display:'flex',justifyContent:'space-between',fontSize:35,fontWeight:800}}><span>Дима</span><span>Петрович</span></div>
  <div style={{position:'absolute',top:1575,left:80,right:80,background:ink,color:'#fff6e8',padding:'25px 32px',fontWeight:900,fontSize:52,textAlign:'center',lineHeight:1.15,transform:'rotate(-1deg)'}}>А <span style={{color:spec.palette.accent}}>чертёж</span> ты посмотрел?</div>
  <div style={{position:'absolute',bottom:62,left:60,fontSize:24,color:'#fff6e8'}}>STYLE PROBE 0.1 · НЕ ПРИНЯТО</div>
+ </AbsoluteFill>;
+
+export const V2ExpressionSheet=()=> <AbsoluteFill style={{background:'#dfbd98',color:ink,fontFamily:'sans-serif',padding:'32px 48px'}}>
+ <div style={{fontWeight:900,fontSize:42}}>V2 · Эмоции</div>
+ <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,fontSize:30,fontWeight:700,marginTop:8,textAlign:'center'}}><span>Дима</span><span>Петрович</span></div>
+ {EXPRESSION_IDS.map(id=><div key={id} style={{height:350,flexShrink:0,position:'relative',display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,borderBottom:'2px solid #ac9178'}}>
+ {(['dima','petrovich'] as const).map(character=><svg key={character} width="100%" height="300" viewBox="42 16 350 344" style={{alignSelf:'start'}}><Worker older={character==='petrovich'} expression={id}/></svg>)}
+ <div style={{position:'absolute',bottom:8,left:0,right:0,textAlign:'center',fontWeight:800,fontSize:28}}>{expressionFor('dima',id).label}</div>
+ </div>)}
  </AbsoluteFill>;
