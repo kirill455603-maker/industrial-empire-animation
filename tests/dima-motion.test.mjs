@@ -2,26 +2,40 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {legPose,sidePose,frontPose,WALK_CYCLE,STEP_TRAVEL,LEG_UPPER,LEG_LOWER} from '../src/characters/dima-motion.mjs';
 const eps=1e-7;
-test('side gait reaches the authored ankle target and keeps planted foot stationary',()=>{
+const sole=(leg,px)=>{const a=leg.pitch*Math.PI/180;return [leg.x+px*Math.cos(a)-38*Math.sin(a),leg.y+px*Math.sin(a)+38*Math.cos(a)+leg.bob];};
+test('heel-to-toe gait reaches ankle target, stays above floor and preserves support',()=>{
   for(const shift of [0,.5]){
-    let previous=null;
-    for(let frame=0;frame<90;frame++){
+    let previous=null,minKnee=180,heel=false,toe=false,flat=false;
+    for(let frame=0;frame<90;frame+=.125){
       const leg=legPose(frame,shift),pose=sidePose(frame);
       const a=leg.thigh*Math.PI/180,b=(leg.thigh+leg.knee)*Math.PI/180;
       assert.ok(Math.abs(-LEG_UPPER*Math.sin(a)-LEG_LOWER*Math.sin(b)-leg.x)<eps);
       assert.ok(Math.abs(LEG_UPPER*Math.cos(a)+LEG_LOWER*Math.cos(b)-leg.y)<eps);
       assert.ok(leg.knee>=0 && leg.knee<100);
       assert.ok(Math.abs(leg.thigh+leg.knee+leg.foot-leg.pitch)<eps);
-      const world=pose.x+1.95*leg.x;
+      const [cx,cy]=sole(leg,leg.contactX),world=pose.x+1.95*cx;
+      for(const px of [-24,59])assert.ok(sole(leg,px)[1]<=212+eps,'sole below ground');
       if(leg.inStance){
-        assert.ok(Math.abs(leg.y+leg.bob-169)<eps);
-        assert.equal(leg.pitch,0);
-        if(previous?.inStance&&leg.phase>previous.phase)assert.ok(Math.abs(world-previous.world)<eps);
+        assert.ok(Math.abs(cy-212)<eps);
+        minKnee=Math.min(minKnee,leg.knee);
+        heel ||= leg.pitch < -5;
+        toe ||= leg.pitch > 5;
+        flat ||= leg.pitch===0;
+        if(previous?.inStance&&leg.phase>previous.phase&&leg.contactX===previous.contactX)assert.ok(Math.abs(world-previous.world)<eps);
+      }
+      if(previous){
+        assert.ok(Math.hypot(leg.x-previous.x,leg.y-previous.y)<2,'ankle path jumps');
+        assert.ok(Math.abs(leg.pitch-previous.pitch)<2,'foot pitch jumps');
       }
       previous={...leg,world};
     }
+    assert.ok(heel&&toe&&flat,'missing stance phase');
+    assert.ok(minKnee<26,'support leg remains too bent');
   }
   assert.ok(Math.abs(sidePose(WALK_CYCLE).x-sidePose(0).x-STEP_TRAVEL*1.95)<eps);
+});
+test('body lean is periodic, small and forward-facing',()=>{
+  for(let f=0;f<90;f++){assert.ok(sidePose(f).bodyLean>0&&sidePose(f).bodyLean<4);assert.ok(Math.abs(sidePose(f).bodyLean-sidePose(f+WALK_CYCLE).bodyLean)<eps);}
 });
 test('gesture eases in and out instead of starting raised',()=>{
   assert.equal(frontPose(0).angles.rightUpperArm,-8);

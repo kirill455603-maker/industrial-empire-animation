@@ -49,13 +49,21 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
     const isArm=bone.endsWith('UpperArm'),isLeg=bone.endsWith('Thigh');
     const lower=bone.endsWith('Forearm')||bone.endsWith('Shin');
     const child=(isArm?bone.replace('UpperArm','Forearm'):bone.replace('Thigh','Shin')) as Bone;
-    return <div key={bone} style={{position:'absolute',left:layer.offset[0],top:layer.offset[1],width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${angles[bone] ?? 0}deg)`}}>
-      {isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
+    // Lean the upper body about the hip line without rotating the planted legs.
+    const upper=bone==='neck'||isArm;
+    const inset=isArm&&!walking?(bone.startsWith('left')?7:-7):0;
+    const ox=layer.offset[0]+inset,oy=layer.offset[1];
+    const rad=motion.bodyLean*Math.PI/180;
+    const left=upper?ox*Math.cos(rad)-(oy-111)*Math.sin(rad):ox;
+    const top=upper?111+ox*Math.sin(rad)+(oy-111)*Math.cos(rad):oy;
+    const rotation=(angles[bone]??0)+(upper?motion.bodyLean:0);
+    return <div key={bone} style={{position:'absolute',left,top,width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${rotation}deg)`}}>
+      {isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0,transform:bone==='torso'?`rotate(${motion.bodyLean}deg)`:undefined,transformOrigin:bone==='torso'?`${layer.pivot[0]}px ${layer.pivot[1]+111}px`:undefined}}/>:null}
       {bone==='head' ? <Face view={view} blink={(local>=18&&local<=21)||(local>=63&&local<=66)} surprised={!walking&&local>=30&&local<47} viseme={viseme}/> : null}
       {bones.filter(child=>rig.boneParents[child]===bone).map(renderBone)}
     </div>;
   };
-  return <div style={{position:'absolute',left:motion.x,top:870+motion.bob*1.95,transform:'scale(1.95)',transformOrigin:'0 0'}}>
+  return <div style={{position:'absolute',left:motion.x,top:(walking?855:870)+motion.bob*1.95,transform:'scale(1.95)',transformOrigin:'0 0'}}>
     {renderBone('torso')}
   </div>;
 };
@@ -71,7 +79,7 @@ export const DimaPrototype = () => {
     <div style={{position:'absolute',left:(view==='side'?sidePose(local).x:540)-180,top:1490,width:360,height:38,background:'#344951',opacity:.22,borderRadius:'50%'}}/>
     <ArticulatedDima view={view} local={local}/>
     <div style={{position:'absolute',left:62,right:62,bottom:72,padding:'28px 34px',borderRadius:24,background:'#293742',color:'#f5e8d2'}}>
-      <div style={{fontSize:35,fontWeight:700}}>{view==='front'?'Фронтальный · жест':'Боковой · шаг с опорой'}</div>
+      <div style={{fontSize:35,fontWeight:700}}>{view==='front'?'Фронтальный · жест':'Боковой · перекат стопы'}</div>
       <div style={{fontSize:24,marginTop:10}}>Технический прототип · без озвучки · {frame+1}/180</div>
     </div>
   </AbsoluteFill>;
