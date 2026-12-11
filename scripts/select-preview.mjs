@@ -1,7 +1,8 @@
 // Scope: current character prototype videos and control sheets, not mandatory CI.
-export const FULL_TARGETS=Object.freeze(['DimaPrototype','DimaHandSheet','PetrovichRigTest','PetrovichModelSheet']);
-const dimaTargets=FULL_TARGETS.slice(0,2),petTargets=FULL_TARGETS.slice(2);
-export function buildDependencyIndex(dima,petrovich,hands){
+export const FULL_TARGETS=Object.freeze(['DimaPrototype','DimaHandSheet','PetrovichRigTest','PetrovichModelSheet','CharacterBatchMotion','CharacterBatchSheet']);
+const dimaTargets=FULL_TARGETS.slice(0,2),petTargets=FULL_TARGETS.slice(2,4),batchTargets=FULL_TARGETS.slice(4);
+export const BATCH_IDS=Object.freeze(['viktor','alexander','mikhailych','anna','semyonych','elena']);
+export function buildDependencyIndex(dima,petrovich,hands,batch){
  const index=Object.create(null);
  function add(path,targets){index[path]=Object.freeze([...new Set([...(index[path]??[]),...targets])]);}
  function assets(data,id,field,targets){
@@ -15,6 +16,10 @@ export function buildDependencyIndex(dima,petrovich,hands){
  assets(dima,'dima','layers',dimaTargets);assets(hands,'dima','entries',dimaTargets);assets(petrovich,'petrovich','layers',petTargets);
  add('src/characters/dima-manifest.json',dimaTargets);add('src/characters/dima-hand-poses.json',dimaTargets);add('src/characters/petrovich-manifest.json',petTargets);
  for(const view of ['front','side'])add('public/characters/petrovich/concept-0.1.0/'+view+'.svg',petTargets);
+ if(batch!==undefined){
+  if(!Array.isArray(batch)||batch.length!==BATCH_IDS.length||new Set(batch.map(m=>m?.characterId)).size!==BATCH_IDS.length)throw Error('Incomplete batch inventory');
+  for(const id of BATCH_IDS){const manifest=batch.find(m=>m?.characterId===id);assets(manifest,id,'layers',batchTargets);add('src/characters/'+id+'-manifest.json',batchTargets);}
+ }
  return Object.freeze(index);
 }
 export function selectPreview(changedPaths,dependencyIndex){
@@ -27,7 +32,7 @@ export function selectPreview(changedPaths,dependencyIndex){
   const mapped=dependencyIndex[path];if(!Array.isArray(mapped)||!mapped.length||mapped.some(t=>!FULL_TARGETS.includes(t)))return full('Incomplete dependency mapping: '+path);
   mapped.forEach(t=>targets.add(t));
  }
- if(targets.size===FULL_TARGETS.length)return full('Both character groups affected');
+ if([dimaTargets,petTargets,batchTargets].filter(group=>group.some(t=>targets.has(t))).length>1)return full('Multiple character groups affected');
  return {mode:'targeted',targets:FULL_TARGETS.filter(t=>targets.has(t)),reason:'All changed paths mapped to one character group'};
 }
 export function parseNameStatus(raw){
@@ -39,6 +44,6 @@ export function parseNameStatus(raw){
 export function previewArgs(target,dir){
  if(!FULL_TARGETS.includes(target))throw Error('Unknown preview target');
  if(target.endsWith('Sheet'))return ['--no-install','remotion','still','src/index.ts',target,dir+'/'+target+'.png','--frame=0','--scale=0.5'];
- const composition=target==='DimaPrototype'?'DimaDraft':'PetrovichDraft';
+ const composition=target==='DimaPrototype'?'DimaDraft':target==='CharacterBatchMotion'?'CharacterBatchDraft':'PetrovichDraft';
  return ['--no-install','remotion','render','src/index.ts',composition,dir+'/'+target+'.mp4','--codec=h264','--audio-codec=aac','--enforce-audio-track','--concurrency=2','--scale=0.5'];
 }

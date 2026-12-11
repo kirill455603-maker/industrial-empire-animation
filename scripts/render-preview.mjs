@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {buildDependencyIndex,selectPreview,parseNameStatus,previewArgs} from './select-preview.mjs';
+import {buildDependencyIndex,selectPreview,parseNameStatus,previewArgs,BATCH_IDS} from './select-preview.mjs';
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:16*1024*1024,stdio:['ignore','pipe','pipe']});
 const json=path=>JSON.parse(readFileSync(path,'utf8'));
 let base='',planOnly=false;
@@ -14,7 +14,7 @@ try{
  if(!clean)throw Error('Dirty worktree');
  if(!/^[a-f0-9]{40}$/.test(base))throw Error('Missing or invalid base SHA');
  git('merge-base','--is-ancestor',base,commit);
- const index=buildDependencyIndex(json('src/characters/dima-manifest.json'),json('src/characters/petrovich-manifest.json'),json('src/characters/dima-hand-poses.json'));
+ const index=buildDependencyIndex(json('src/characters/dima-manifest.json'),json('src/characters/petrovich-manifest.json'),json('src/characters/dima-hand-poses.json'),BATCH_IDS.map(id=>json('src/characters/'+id+'-manifest.json')));
  selection=selectPreview(parseNameStatus(git('diff','--name-status','-z','--no-renames',base,commit,'--')),index);
 }catch(e){selection={...selection,reason:'Full fallback: '+e.message.split('\n')[0]};}
 const report={schemaVersion:1,kind:'DRAFT_NOT_READY',commit,base:/^[a-f0-9]{40}$/.test(base)?base:null,...selection,profile:{width:540,height:960,fps:15},results:[],status:'planned'};

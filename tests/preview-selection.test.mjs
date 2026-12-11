@@ -49,6 +49,7 @@ test('CLI uses actual git changes and falls back on dirty or unknown input',()=>
  try{
   git('init','-q');git('config','user.name','Preview test');git('config','user.email','test@example.invalid');
   for(const [path,data] of [['dima-manifest.json',dima],['petrovich-manifest.json',petrovich],['dima-hand-poses.json',hands]])write('src/characters/'+path,JSON.stringify(data));
+  for(const id of ['viktor','alexander','mikhailych','anna','semyonych','elena'])write('src/characters/'+id+'-manifest.json',JSON.stringify({characterId:id,layers:[{path:'characters/'+id+'/0.1.0/front/head.svg'}]}));
   const asset='public/'+dima.layers[0].path;write(asset,'<svg/>');git('add','.');git('commit','-qm','base');const base=git('rev-parse','HEAD');
   write(asset,'<svg><!--new--></svg>');assert.equal(plan(base).mode,'full');git('add','.');git('commit','-qm','asset');assert.deepEqual(plan(base).targets,['DimaPrototype','DimaHandSheet']);
   assert.equal(plan('bad').mode,'full');git('rm',asset);git('commit','-qm','remove');assert.equal(plan(base).mode,'full');
