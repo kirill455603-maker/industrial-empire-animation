@@ -32,19 +32,22 @@ export function legPose(frame,shift=0){
 }
 export function sidePose(frame){
   const l=legPose(frame,0),r=legPose(frame,.5);
-  const swing=Math.sin(tau*frame/WALK_CYCLE);
-  return {x:255+frame/WALK_CYCLE*STEP_TRAVEL*1.95,bob:l.bob,bodyLean:2.4+.9*Math.cos(tau*2*frame/WALK_CYCLE),
+  // Heel strike is phase zero; the opposite shoulder leads the stride.
+  const phase=tau*frame/WALK_CYCLE;
+  const swing=Math.cos(phase);
+  const bodyLean=2.4+1.3*Math.cos(2*phase-.3);
+  return {x:255+frame/WALK_CYCLE*STEP_TRAVEL*1.95,bob:l.bob,bodyLean,
     angles:{leftThigh:l.thigh,leftShin:l.knee,leftFoot:l.foot,
       rightThigh:r.thigh,rightShin:r.knee,rightFoot:r.foot,
-      leftUpperArm:14*swing,rightUpperArm:-14*swing,
-      leftForearm:-12-7*Math.max(0,swing),rightForearm:-12-7*Math.max(0,-swing),
-      head:1.8*Math.sin(tau*frame/WALK_CYCLE-.5)}};
+      leftUpperArm:20*swing,rightUpperArm:-20*swing,
+      leftForearm:-17+5*swing,rightForearm:-17-5*swing,
+      head:-bodyLean+1.5*Math.sin(2*phase-.5)}};
 }
 export function frontPose(frame){
   const ramp=(a,b)=>smooth(clamp((frame-a)/(b-a),0,1));
   const raise=ramp(5,22)*(1-ramp(66,86));
   const emphasis=Math.sin(tau*(frame-22)/28)*raise;
-  return {x:540,bob:1.5*Math.sin(tau*frame/75),bodyLean:0,
+  return {x:540,bob:1.5*Math.sin(tau*frame/75),bodyLean:raise===0?0:-2.7*raise+.65*emphasis,
     angles:{rightUpperArm:-8-39*raise-6*emphasis,rightForearm:-10-39*raise-8*emphasis,
       rightHand:6*emphasis,leftUpperArm:7+3*raise,leftForearm:5+4*raise,head:-3*raise+1.5*emphasis}};
 }
