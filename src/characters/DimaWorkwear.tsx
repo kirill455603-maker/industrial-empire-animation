@@ -2,8 +2,8 @@
 import {pelvisGeometry,PELVIS_STROKE} from './dima-pelvis.mjs';
 type View='front'|'side';
 const ink='#292832',blue='#47779c',pants='#3e607b';
-export const DimaPelvis=({view,angle}:{view:View;angle:number})=>{
-  const g=pelvisGeometry(view,angle);
+export const DimaPelvis=({view,angle,leftAngle=0}:{view:View;angle:number;leftAngle?:number})=>{
+  const g=pelvisGeometry(view,angle,leftAngle);
   const front=view==='front';
   return <svg viewBox="-110 65 220 140" width={220} height={140} style={{position:'absolute',left:-110,top:65,overflow:'visible',zIndex:0}} aria-hidden="true">
     <g strokeLinecap="round" strokeLinejoin="round">

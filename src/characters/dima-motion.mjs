@@ -36,7 +36,7 @@ export function sidePose(frame){
   const phase=tau*frame/WALK_CYCLE;
   const swing=Math.cos(phase);
   const bodyLean=2.4+1.3*Math.cos(2*phase-.3);
-  return {x:255+frame/WALK_CYCLE*STEP_TRAVEL*1.95,bob:l.bob,bodyLean,
+  return {x:255+frame/WALK_CYCLE*STEP_TRAVEL*1.95,hipShift:0,bob:l.bob,bodyLean,
     angles:{leftThigh:l.thigh,leftShin:l.knee,leftFoot:l.foot,
       rightThigh:r.thigh,rightShin:r.knee,rightFoot:r.foot,
       leftUpperArm:20*swing,rightUpperArm:-20*swing,
@@ -47,7 +47,20 @@ export function frontPose(frame){
   const ramp=(a,b)=>smooth(clamp((frame-a)/(b-a),0,1));
   const raise=ramp(5,22)*(1-ramp(66,86));
   const emphasis=Math.sin(tau*(frame-22)/28)*raise;
-  return {x:540,bob:1.5*Math.sin(tau*frame/75),bodyLean:raise===0?0:-2.7*raise+.65*emphasis,
-    angles:{rightUpperArm:-8-39*raise-6*emphasis,rightForearm:-10-39*raise-8*emphasis,
+  // Shift toward the non-gesturing leg; solve each projected leg against a fixed ankle.
+  const hipShift=raise===0?0:-8*raise+emphasis;
+  const bob=.4+1.1*raise+.12*Math.sin(tau*frame/75);
+  const x=-hipShift,y=LEG_UPPER+LEG_LOWER-bob;
+  const bend=Math.acos(clamp((x*x+y*y-LEG_UPPER**2-LEG_LOWER**2)/(2*LEG_UPPER*LEG_LOWER),-1,1));
+  const legs={};
+  for(const [side,sign] of [['left',-1],['right',1]]){
+    const knee=sign*bend;
+    const thigh=Math.atan2(-x,y)-Math.atan2(LEG_LOWER*Math.sin(knee),LEG_UPPER+LEG_LOWER*Math.cos(knee));
+    legs[side+'Thigh']=thigh*radToDeg;
+    legs[side+'Shin']=knee*radToDeg;
+    legs[side+'Foot']=-(thigh+knee)*radToDeg;
+  }
+  return {x:540,hipShift,bob,bodyLean:raise===0?0:-2.7*raise+.65*emphasis,
+    angles:{...legs,rightUpperArm:-8-39*raise-6*emphasis,rightForearm:-10-39*raise-8*emphasis,
       rightHand:6*emphasis,leftUpperArm:7+3*raise,leftForearm:5+4*raise,head:-3*raise+1.5*emphasis}};
 }

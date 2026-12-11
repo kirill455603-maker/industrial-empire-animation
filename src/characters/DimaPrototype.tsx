@@ -60,13 +60,13 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
     const top=upper?111+ox*Math.sin(rad)+(oy-111)*Math.cos(rad):oy;
     const rotation=(angles[bone]??0)+(upper?motion.bodyLean:0);
     return <div key={bone} style={{position:'absolute',left,top,width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${rotation}deg)`}}>
-      {bone==='torso'?<DimaPelvis view={view} angle={angles.rightThigh??0}/>:null}
+      {bone==='torso'?<DimaPelvis view={view} angle={angles.rightThigh??0} leftAngle={angles.leftThigh??0}/>:null}
       {bone==='torso'?<DimaJacket view={view} lean={motion.bodyLean}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:(bone==='leftHand'||bone==='rightHand')?<DimaMorphHand frame={local} view={view} bone={bone}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
       {bone==='head' ? <Face view={view} blink={(local>=18&&local<=21)||(local>=63&&local<=66)} surprised={!walking&&local>=30&&local<47} viseme={viseme}/> : null}
       {bones.filter(child=>rig.boneParents[child]===bone).map(renderBone)}
     </div>;
   };
-  return <div style={{position:'absolute',left:motion.x,top:(walking?855-(GROUND_Y-212)*1.95:870)+motion.bob*1.95,transform:'scale(1.95)',transformOrigin:'0 0'}}>
+  return <div style={{position:'absolute',left:motion.x+motion.hipShift*1.95,top:(walking?855-(GROUND_Y-212)*1.95:870)+motion.bob*1.95,transform:'scale(1.95)',transformOrigin:'0 0'}}>
     {renderBone('torso')}
   </div>;
 };

@@ -10,14 +10,16 @@ export function thighEdge(hipX,angle,edge,depth){
   const a=rad(angle),x=edge*PELVIS_EDGE_RADIUS;
   return [hipX+x*Math.cos(a)-depth*Math.sin(a),HIP_Y+x*Math.sin(a)+depth*Math.cos(a)];
 }
-export function pelvisGeometry(view,nearAngle=0){
+export function pelvisGeometry(view,nearAngle=0,leftAngle=0){
   if(view==='front'){
-    // Keep the outside edges flush with the 70px outlined thighs.
-    return {
-      fill:'M-70 83 Q0 77 70 83 Q76.25 94 76.25 111 L76.25 150 L9.75 150 C9.75 134 -9.75 134 -9.75 150 L-76.25 150 L-76.25 111 Q-76.25 94 -70 83Z',
-      outline:'M-70 83 Q-76.25 94 -76.25 111 L-76.25 150 M70 83 Q76.25 94 76.25 111 L76.25 150 M-9.75 150 C-9.75 134 9.75 134 9.75 150',
-      leftJoin:[-76.25,150],rightJoin:[76.25,150]
-    };
+    const leftJoin=thighEdge(-43,leftAngle,-1,39),rightJoin=thighEdge(43,nearAngle,1,39);
+    const li=thighEdge(-43,leftAngle,1,39),ri=thighEdge(43,nearAngle,-1,39);
+    const lc=thighEdge(-43,leftAngle,-1,21),rc=thighEdge(43,nearAngle,1,21);
+    const lic=thighEdge(-43,leftAngle,1,23),ric=thighEdge(43,nearAngle,-1,23);
+    const left=`C-76.25 99 ${fmt(lc)} ${fmt(leftJoin)}`;
+    const right=`C76.25 99 ${fmt(rc)} ${fmt(rightJoin)}`;
+    return {fill:`M-70 83 Q0 77 70 83 ${right} L${fmt(ri)} C${fmt(ric)} ${fmt(lic)} ${fmt(li)} L${fmt(leftJoin)} C${fmt(lc)} -76.25 99 -70 83Z`,
+      outline:`M-70 83 ${left} M70 83 ${right} M${fmt(li)} C${fmt(lic)} ${fmt(ric)} ${fmt(ri)}`,leftJoin,rightJoin};
   }
   if(view!=='side')throw new Error('Unsupported pelvis view');
   const leftJoin=thighEdge(7,nearAngle,-1,35),rightJoin=thighEdge(7,nearAngle,1,35);
