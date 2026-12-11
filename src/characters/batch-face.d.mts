@@ -21,3 +21,5 @@ export function faceGeometry(view: View, options?: FaceControls): {
   gaze: number;
   mouth: {width: number; upper: number; lower: number; teeth: number};
 };
+
+export function sampleFaceReviewControls(frame:number, names:readonly string[], emotion:string, duration?:number):FaceControls;

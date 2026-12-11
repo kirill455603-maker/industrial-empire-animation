@@ -73,6 +73,14 @@ function aimChain(upper,lower,target,sign){
  return [(thigh-upperRest)*degreesPerRadian,(knee+upperRest-lowerRest)*degreesPerRadian];
 }
 
+// Keep the wrist outboard while it passes shoulder height. A straight
+// wrist path crosses the elbow solver's folded singularity on some rigs.
+function phoneWristPath(rest,target,clearance,t){
+ const start=1-t;
+ const control=[clearance,(rest[1]+target[1])/2];
+ return rest.map((n,i)=>start*start*n+2*start*t*control[i]+t*t*target[i]);
+}
+
 const bodyPoses=Object.freeze(['bending','sitting','holding-tool','machine-work','phone']);
 export function listBodyPoses(){
  return bodyPoses;
@@ -103,13 +111,22 @@ export function sampleBodyPose(manifest, view, name, weight = 1) {
     const [earX,earY]=earAnchor(manifest.characterId,view);
     // The test phone's center is 30 px beyond the wrist along the hand axis.
     target=[neckX+headX+earX-shoulder[0],neckY+headY+earY+30-shoulder[1]];
-    pitch=180;
+    // Keep a small elbow bend even if an ear lies outside the reach envelope.
+    const reach=arm*.98;
+    const distance=Math.hypot(...target);
+    if(distance>reach)target=target.map(n=>n*reach/distance);
+    pitch=-180;
    }else if(name==='machine-work'){
     target=[view==='side'?arm*.72+direction*4:direction*arm*.09,arm*.47+direction*4];
    }
    const rest=[elbow[0]+wrist[0],elbow[1]+wrist[1]];
-   const at=rest.map((n,i)=>n+(target[i]-n)*ratio);
-   const [upper,lower]=aimChain(elbow,wrist,at,view==='side'?-1:direction);
+   const phone=name==='phone';
+   const clearance=arm*(view==='side'?1.1:.66);
+   const at=phone?phoneWristPath(rest,target,clearance,ratio):rest.map((n,i)=>n+(target[i]-n)*ratio);
+   let [upper,lower]=aimChain(elbow,wrist,at,view==='side'?-1:direction);
+   // At the end of the arc, an ear can lie across the vertical axis.
+   // Preserve the angle branch used to approach it.
+   if(phone&&at[1]<0&&at[0]*clearance<0)upper-=Math.sign(clearance)*360;
    pose.angles[side+'UpperArm']=upper;
    pose.angles[side+'Forearm']=lower;
    pose.angles[side+'Hand']=pitch*ratio-upper-lower;

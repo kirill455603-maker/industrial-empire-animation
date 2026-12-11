@@ -54,6 +54,10 @@ jobs:
           timeout 5m npx --no-install remotion still src/index.ts DimaHandSheet out/dima-hand-sheet.png --frame=0
           ffmpeg -v error -y -i out/dima.mp4 -vf "select='eq(n,19)+eq(n,47)+eq(n,65)'" -fps_mode vfr out/dima-morph-%02d.png
           node scripts/verify-dima.mjs
+      - name: Render Dima with shared facial controls in both views
+        run: |
+          timeout 10m npx --no-install remotion render src/index.ts DimaCP2 out/dima-cp2.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          node scripts/verify-batch-motion.mjs out/dima-cp2.mp4
       - name: Render Petrovich model sheet
         run: timeout 5m npx --no-install remotion still src/index.ts PetrovichModelSheet out/petrovich-model.png --frame=0
       - name: Render Petrovich rig test

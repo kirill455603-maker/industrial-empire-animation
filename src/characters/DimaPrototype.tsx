@@ -6,13 +6,13 @@ import rig from './rig-contract.json';
 import manifest from './dima-manifest.json';
 import {GROUND_Y} from './dima-motion.mjs';
 import {sampleAction} from './motion-library.mjs';
-import {sourceFrame} from './prototype-clock.mjs';
+import {sourceFrame,PROTOTYPE_CLOCK} from './prototype-clock.mjs';
 import {ContinuousGarment} from './ContinuousGarment';
 import {DimaPelvis,DimaJacket} from './DimaWorkwear';
 import {DimaMorphHand} from './DimaMorphHand';
 import {facePose,eyeGeometry,breathingPose,upperBodyPoint} from './dima-face.mjs';
 import {useId} from 'react';
-import {faceGeometry, type FaceControls} from './batch-face.mjs';
+import {faceGeometry, sampleFaceReviewControls, type FaceControls} from './batch-face.mjs';
 
 type Bone = keyof typeof rig.boneParents;
 type View = 'front' | 'side';
@@ -60,7 +60,7 @@ export const DimaFace = ({view,frame,controls}: {view:View; frame:number; contro
   </svg>;
 };
 
-const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
+const ArticulatedDima = ({view, local, faceReview}: {view:View; local:number; faceReview:boolean}) => {
   const walking = view === 'side';
   const motion=sampleAction('dima',view,walking?'walking':'standing-gesture',local);
   const breath=breathingPose(view,local);
@@ -72,7 +72,7 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
     return <>
       {bone==='torso'?<DimaPelvis view={view} angle={angles.rightThigh??0} leftAngle={angles.leftThigh??0}/>:null}
       {bone==='torso'?<DimaJacket view={view} lean={motion.lean} breath={breath}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:(bone==='leftHand'||bone==='rightHand')?<DimaMorphHand frame={local} view={view} bone={bone}/>:!lower?<RigLayerImage layer={layer}/>:null}
-      {bone==='head' ? <DimaFace view={view} frame={local}/> : null}
+      {bone==='head' ? <DimaFace view={view} frame={local} controls={faceReview?sampleFaceReviewControls(local,rig.visemes,'neutral',PROTOTYPE_CLOCK.split):undefined}/> : null}
     </>;
   };
   return <div style={{position:'absolute',left:motion.x+motion.hipShift*1.95,top:(walking?855-(GROUND_Y-212)*1.95:870)+motion.bob*1.95,transform:'scale(1.95)',transformOrigin:'0 0'}}>
@@ -84,7 +84,7 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
   </div>;
 };
 
-export const DimaPrototype = ({frameStep=1}:{frameStep?:1|2} = {}) => {
+export const DimaPrototype = ({frameStep=1,faceReview=false}:{frameStep?:1|2;faceReview?:boolean} = {}) => {
   const frame = sourceFrame(useCurrentFrame(),frameStep);
   const view:View = frame<90?'front':'side';
   const local=frame%90;
@@ -93,7 +93,7 @@ export const DimaPrototype = ({frameStep=1}:{frameStep?:1|2} = {}) => {
     <div style={{position:'absolute',left:62,top:126,fontSize:68,fontWeight:800}}>Дима</div>
     <div style={{position:'absolute',left:62,top:207,fontSize:30}}>23 года · молодой рабочий</div>
     <div style={{position:'absolute',left:(view==='side'?sampleAction('dima','side','walking',local).x:540)-180,top:1490,width:360,height:38,background:'#344951',opacity:.22,borderRadius:'50%'}}/>
-    <ArticulatedDima view={view} local={local}/>
+    <ArticulatedDima view={view} local={local} faceReview={faceReview}/>
     <div style={{position:'absolute',left:62,right:62,bottom:72,padding:'28px 34px',borderRadius:24,background:'#293742',color:'#f5e8d2'}}>
       <div style={{fontSize:35,fontWeight:700}}>{view==='front'?'Фронтальный · жест':'Боковой · перекат стопы'}</div>
       <div style={{fontSize:24,marginTop:10}}>Технический прототип · без озвучки · {frame+1}/180</div>

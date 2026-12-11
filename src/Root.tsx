@@ -16,6 +16,7 @@ export const Root = () => (
   <Composition id={profile.id} component={Smoke} width={profile.width}
     height={profile.height} fps={profile.fps} durationInFrames={profile.durationInFrames} />
   <Composition id="DimaPrototype" component={DimaPrototype} width={1080} height={1920} fps={PROTOTYPE_CLOCK.fps} durationInFrames={PROTOTYPE_CLOCK.frames} defaultProps={{frameStep:1}}/>
+  <Composition id="DimaCP2" component={DimaPrototype} width={1080} height={1920} fps={PROTOTYPE_CLOCK.fps} durationInFrames={PROTOTYPE_CLOCK.frames} defaultProps={{frameStep:1,faceReview:true}}/>
   <Composition id="DimaDraft" component={DimaPrototype} width={1080} height={1920} fps={DRAFT_CLOCK.fps} durationInFrames={DRAFT_CLOCK.frames} defaultProps={{frameStep:DRAFT_CLOCK.step}}/>
   <Composition id="DimaHandSheet" component={DimaHandSheet} width={1080} height={1920} fps={30} durationInFrames={1}/>
   <Composition id="PetrovichModelSheet" component={PetrovichModelSheet} width={1080} height={1920} fps={30} durationInFrames={1}/>

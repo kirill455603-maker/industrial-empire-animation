@@ -33,6 +33,17 @@ export function demoBlink(frame) {
   return Math.max(0, 1 - Math.abs(frame - 20) / 4, 1 - Math.abs(frame - 64) / 4);
 }
 
+// A review cue exercises every mouth group in either view without audio.
+export function sampleFaceReviewControls(frame, names, emotion, duration=90) {
+  const cue=frame*names.length/duration;
+  const index=Math.min(names.length-1,Math.floor(cue));
+  const returning=frame>=duration-6;
+  const progress=Math.min(1,returning?(frame-(duration-6))/4:(cue-index)*2.5);
+  return {emotion,viseme:returning?'rest':names[index],
+    previousViseme:names[returning?index:Math.max(0,index-1)],
+    blend:progress*progress*(3-2*progress),blink:demoBlink(frame),gaze:1.4*Math.sin(frame/10)};
+}
+
 export function faceGeometry(view, {emotion = 'neutral', previousEmotion = emotion, emotionBlend = 1, viseme = 'rest', previousViseme = viseme, blend = 1, blink = 0, gaze = 0} = {}) {
   if (view !== 'front' && view !== 'side') throw new Error('Invalid face view');
   if (!Object.hasOwn(emotions, emotion) || !Object.hasOwn(emotions, previousEmotion)) throw new Error('Unknown emotion');

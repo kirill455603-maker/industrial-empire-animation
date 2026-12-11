@@ -38,7 +38,7 @@ function locate(node: RigNode, bone: string): RigNode | undefined {
 
 export const POSE_SHEET_FRAMES = reviewCast.length;
 
-export function CharacterPoseSheet({body=false}:{body?:boolean}={}) {
+export function CharacterPoseSheet({body=false,phoneWeight=1}:{body?:boolean;phoneWeight?:number}={}) {
   const {name, manifest} = reviewCast[useCurrentFrame()];
   const names: readonly (StandingPose | BodyPose)[] = body
     ? listBodyPoses() : listPoses();
@@ -47,7 +47,7 @@ export function CharacterPoseSheet({body=false}:{body?:boolean}={}) {
     <div style={{display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, marginTop: 16}}>
       {names.flatMap(name => views.map(view => {
         const {pose,offsetFor,thighScale} = body
-          ? sampleBodyPose(manifest, view, name as BodyPose)
+          ? sampleBodyPose(manifest, view, name as BodyPose, name === 'phone' ? phoneWeight : 1)
           : {pose:samplePose(view, name as StandingPose), offsetFor:undefined, thighScale:undefined};
         const tree = name === 'machine-work' || name === 'sitting'
           ? buildRigTree(rig, manifest, view, pose, offsetFor)

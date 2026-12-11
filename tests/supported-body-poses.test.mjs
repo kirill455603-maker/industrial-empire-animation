@@ -75,3 +75,24 @@ test('prop poses keep the body planted and put both working hands in reach', () 
     }
   }
 });
+
+test('lifting the phone follows a continuous path without flipping the arm at the shoulder', () => {
+  for (const id of ids) {
+    const manifest = file(id + '-manifest');
+    for (const view of rig.views) {
+      let previous = world(manifest, view, 'phone', 0);
+      for (let step = 1; step <= 120; step++) {
+        const pose = world(manifest, view, 'phone', step / 120);
+        for (const bone of ['rightUpperArm', 'rightForearm', 'rightHand']) {
+          const delta = Math.abs(pose[bone].angle - previous[bone].angle);
+          assert.ok(delta < 6, `${id}/${view} step ${step}: ${bone} jumps ${delta.toFixed(1)}°`);
+        }
+        assert.ok(Math.hypot(
+          pose.rightHand.x - pose.rightUpperArm.x,
+          pose.rightHand.y - pose.rightUpperArm.y,
+        ) > 17, `${id}/${view} step ${step}: wrist crosses shoulder`);
+        previous = pose;
+      }
+    }
+  }
+});
