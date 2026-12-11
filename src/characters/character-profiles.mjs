@@ -7,7 +7,7 @@ const boot=q=>({kind:'contour',y:31,groundOffset:32.75,strokeRadius:1.75,
  curves:[[[q+28,13],[q+39,23],[q+33,31]],[[-q-5,31],[-q-9,20],[-q+2,-7]]]});
 const batchProfile=(id,{upper,lower,q,cycle,stance,travel,lift,arm,elbow,lean,gestureArm,gestureFore,hip,rise,fall})=>({
  id,rigVersion:'1.0.0',views:['front','side'],scale:1.95,parameters:{
- gait:{cycle,stance,travel,upper,lower,ankle:upper+lower-9,bob:1.1,lift,heelPitch:-6,toePitch:7,heelX:-q-5,toeX:q+33,hermite:true,startX:255,lean,leanWave:.9,arm,elbow,elbowWave:5,headWave:1,contact:boot(q)},
+ gait:{cycle,stance,travel,upper,lower,ankle:upper+lower-5,bob:1.1,lift,heelPitch:-6,toePitch:7,heelX:-q-5,toeX:q+33,hermite:true,startX:255,lean,leanWave:.9,arm,elbow,elbowWave:5,headWave:1,contact:boot(q)},
  gesture:{rise,fall,emphasis:[28,34],hip,hipEmphasis:.45,bobBase:.6,bob:1.2,bobWave:[.12,90],lean:-1.8,leanEmphasis:.35,ankleX:[0,0],headWave:[.8,90],compensateHead:true,
  angles:{rightUpperArm:[-4,gestureArm,-2],rightForearm:[-6,gestureFore,-4],rightHand:[0,0,3],leftUpperArm:[4,3,0],leftForearm:[4,2,0],head:[0,-2,1]}}
  }});

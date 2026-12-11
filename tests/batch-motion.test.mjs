@@ -40,3 +40,13 @@ test('batch walking has a reasonably extended knee at midstance',()=>{
   }
  }
 });
+
+test('batch walking carries weight without a sustained crouch throughout stance',()=>{
+ for(const id of ['viktor','alexander','mikhailych','anna','semyonych','elena']){
+  const p=getCharacterProfile(id), g=p.parameters.gait;
+  const stance=Array.from({length:120},(_,i)=>sampleLeg(p,i*g.cycle*g.stance/120));
+  const average=stance.reduce((sum,leg)=>sum+Math.abs(leg.knee),0)/stance.length;
+  assert.ok(average<31,id+' mean stance knee '+average+'°');
+  assert.ok(stance.every(leg=>Math.abs(leg.knee)>12),id+' stance leaves flexion margin');
+ }
+});
