@@ -1,29 +1,38 @@
 import {AbsoluteFill} from 'remotion';
 import spec from './style-probe.json';
 import {expressionFor,EXPRESSION_IDS,type ExpressionId} from './expression-model.mjs';
-import {MOUTHS,type PerformancePose} from './performance.mjs';
+import {MOUTHS,type PerformancePose,type GestureId} from './performance.mjs';
 
 import {shoulderTransform,type ArmSide} from './shoulders.mjs';
 
+import {armGeometry,BODY_WIDTH} from './arm-geometry.mjs';
+
 const ink=spec.palette.ink;
-const Arm=({side,angle,cloth,skin}:{side:ArmSide;angle:number;cloth:string;skin:string})=><g transform={shoulderTransform(side,angle)}>
- <path d="M-38 204 L12 204 Q23 219 14 238 Q13 254 -3 258 L-23 258 Q-40 255 -43 240 L-46 221 Q-48 210 -38 204Z" fill={skin}/>
- <path d="M5 219 Q-5 218 -7 232 M-27 241v9 M-17 242v10" fill="none" strokeWidth={3.5}/>
- <path d="M-34 -8 Q-31 -37 0 -36 Q29 -33 32 -4 L25 100 Q25 119 18 135 L15 211 Q-13 221 -43 208 L-40 130 Q-46 109 -42 80Z" fill={cloth}/>
- <path d="M-42 191 Q-12 202 16 195" fill="none" strokeWidth={4}/>
- <path d="M-32 19 Q-36 62 -31 103" fill="none" strokeWidth={3} opacity=".35"/>
+const Arm=({side,angle,gesture,cloth,skin}:{side:ArmSide;angle:number;gesture:GestureId;cloth:string;skin:string})=>{
+ const g=armGeometry(side,angle,gesture);
+ return <g transform={shoulderTransform(side,angle)}>
+ <path d={g.path} fill="none" stroke={ink} strokeWidth={69} strokeLinecap="round" strokeLinejoin="round"/>
+ <path d={g.path} fill="none" stroke={cloth} strokeWidth={56} strokeLinecap="round" strokeLinejoin="round"/>
+ <g transform={`translate(${g.wrist.x} ${g.wrist.y}) rotate(${g.bend})`}>
+ <path d="M-25 12 L20 12 Q31 17 26 32 Q23 45 9 49 L-11 49 Q-27 46 -30 32 L-32 22 Q-32 16 -25 12Z" fill={skin}/>
+ <path d="M17 25 Q8 21 5 35 M-13 35v8 M-4 36v9" fill="none" strokeWidth={3.5}/>
+ <path d="M-30 -9 Q0 -4 30 -9 L30 13 Q0 20 -30 13Z" fill={cloth} strokeWidth={5}/>
+ </g>
  </g>;
+};
 export const Worker=({older=false,expression,motion}:{older?:boolean;expression?:ExpressionId;motion?:PerformancePose})=>{
  const base=expression||motion?expressionFor(older?'petrovich':'dima',(motion?.expression??expression)!):null;
  const e=base&&motion?.mouth?{...base,...MOUTHS[motion.mouth]}:base;
  const blink=motion?.blink??1;
  const cloth=older?'#687c72':'#587d93',skin=older?'#d8a580':'#efbb95';
  return <g stroke={ink} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" transform={motion?`translate(0 ${motion.bob}) rotate(${motion.bodyTilt} 225 650)`:undefined}>
- <path d="M112 343 Q136 328 171 330 L278 329 Q313 331 335 349 Q355 380 345 459 L344 650 Q224 676 104 650 L102 462 Q96 383 112 343Z" fill={cloth}/>
- <Arm side="left" angle={motion?.leftArm??0} cloth={cloth} skin={skin}/>
- <Arm side="right" angle={motion?.rightArm??0} cloth={cloth} skin={skin}/>
+ <g transform={`translate(223 0) scale(${BODY_WIDTH[older?'petrovich':'dima']} 1) translate(-223 0)`}>
+ <path d={older?"M112 343 Q136 328 171 330 L278 329 Q313 331 335 349 Q355 380 348 459 L363 650 Q224 681 85 650 L99 462 Q96 383 112 343Z":"M112 343 Q136 328 171 330 L278 329 Q313 331 335 349 Q355 380 345 459 L344 650 Q224 676 104 650 L102 462 Q96 383 112 343Z"} fill={cloth}/>
+ <Arm side="left" angle={motion?.leftArm??0} gesture={motion?.gesture??"rest"} cloth={cloth} skin={skin}/>
+ <Arm side="right" angle={motion?.rightArm??0} gesture={motion?.gesture??"rest"} cloth={cloth} skin={skin}/>
  <path d="M164 331 L221 395 L282 331 M220 396 L223 650" fill="none"/>
  <path d="M160 465 L204 469 L204 518 L160 514Z M247 469 L289 465 L290 514 L247 518Z" fill={older?'#52655e':'#476a81'} strokeWidth={4}/>
+ </g>
  <path d="M177 300 L176 345 Q222 366 263 341 L265 299" fill={skin}/>
  <g transform={motion?`rotate(${motion.headTilt} 220 320)`:undefined}>
  <path d="M88 173 Q57 160 60 196 Q66 232 94 222 M353 165 Q381 154 384 188 Q380 215 354 220" fill={skin}/>
@@ -81,7 +90,7 @@ export const V2ShoulderSheet=()=> <AbsoluteFill style={{background:'#dfbd98',col
  <div style={{fontWeight:900,fontSize:42}}>V2 · Плечи и жесты</div>
  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,fontSize:30,fontWeight:700,textAlign:'center'}}><span>Дима</span><span>Петрович</span></div>
  {([['rest',0,0,'Покой'],['explain',0,-40,'Объясняет'],['question',38,0,'Спрашивает'],['shrug',27,-27,'Разводит руками']] as const).map(([gesture,leftArm,rightArm,label])=><div key={gesture} style={{height:437,flexShrink:0,position:'relative',display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,borderBottom:'2px solid #ac9178'}}>
- {([false,true] as const).map(older=><svg key={String(older)} width="100%" height="390" viewBox="-110 8 660 665"><Worker older={older} motion={{expression:'neutral',gesture,blink:1,headTilt:0,bodyTilt:0,bob:0,leftArm,rightArm,mouth:null}}/></svg>)}
+ {([false,true] as const).map(older=><svg key={String(older)} width="100%" height="390" viewBox="-155 8 756 665"><Worker older={older} motion={{expression:'neutral',gesture,blink:1,headTilt:0,bodyTilt:0,bob:0,leftArm,rightArm,mouth:null}}/></svg>)}
  <div style={{position:'absolute',bottom:8,left:0,right:0,textAlign:'center',fontWeight:800,fontSize:28}}>{label}</div>
  </div>)}
  </AbsoluteFill>;
