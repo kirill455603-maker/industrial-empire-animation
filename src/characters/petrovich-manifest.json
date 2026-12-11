@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "petrovich",
-  "revision": "0.2.0",
+  "revision": "0.3.0",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -369,7 +369,7 @@
         28,
         -29
       ],
-      "zIndex": -3,
+      "zIndex": -5,
       "assetRevision": "0.1.0"
     },
     {

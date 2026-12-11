@@ -48,6 +48,6 @@ export const PetrovichRigTest=()=>{
   <div style={{position:'absolute',left:60,top:215,fontSize:30}}>58 лет · опытный токарь</div>
   <div style={{position:'absolute',left:(view==='side'?walkPose(frame%90).x:540)-180,top:1450,width:360,height:38,background:'#344951',opacity:.22,borderRadius:'50%'}}/>
   <Figure view={view} frame={frame%90}/>
-  <div style={{position:'absolute',left:60,right:60,bottom:72,padding:30,borderRadius:24,background:'#293742',color:'#f5e8d2',fontSize:30}}>{view==='front'?'Фронтальный · проверка жеста':'Профиль · размеренная походка'}<div style={{fontSize:24,marginTop:12}}>Технический риг 0.2.0 · демонстрационные виземы · {frame+1}/180</div></div>
+  <div style={{position:'absolute',left:60,right:60,bottom:72,padding:30,borderRadius:24,background:'#293742',color:'#f5e8d2',fontSize:30}}>{view==='front'?'Фронтальный · проверка жеста':'Профиль · размеренная походка'}<div style={{fontSize:24,marginTop:12}}>Технический риг 0.3.0 · демонстрационные виземы · {frame+1}/180</div></div>
  </AbsoluteFill>;
 };
