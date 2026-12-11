@@ -46,6 +46,7 @@ jobs:
           timeout 5m npx --no-install remotion still src/index.ts DimaPrototype out/dima-contact.png --frame=100
           timeout 5m npx --no-install remotion still src/index.ts DimaPrototype out/dima-swing.png --frame=120
           timeout 5m npx --no-install remotion still src/index.ts DimaHandSheet out/dima-hand-sheet.png --frame=0
+          ffmpeg -v error -y -i out/dima.mp4 -vf "select='eq(n,19)+eq(n,47)+eq(n,65)'" -fps_mode vfr out/dima-morph-%02d.png
           node scripts/verify-dima.mjs
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}

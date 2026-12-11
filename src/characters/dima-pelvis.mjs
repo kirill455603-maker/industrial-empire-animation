@@ -11,8 +11,8 @@ export function pelvisGeometry(view,nearAngle=0){
   if(view==='front'){
     // Keep the outside edges flush with the 70px outlined thighs.
     return {
-      fill:'M-70 83 Q0 77 70 83 Q77 94 78 111 L78 150 L8 150 Q0 138 -8 150 L-78 150 L-78 111 Q-77 94 -70 83Z',
-      outline:'M-70 83 Q-77 94 -78 111 L-78 150 M70 83 Q77 94 78 111 L78 150 M-8 150 Q0 138 8 150',
+      fill:'M-70 83 Q0 77 70 83 Q77 94 78 111 L78 150 L8 150 C8 134 -8 134 -8 150 L-78 150 L-78 111 Q-77 94 -70 83Z',
+      outline:'M-70 83 Q-77 94 -78 111 L-78 150 M70 83 Q77 94 78 111 L78 150 M-8 150 C-8 134 8 134 8 150',
       leftJoin:[-78,150],rightJoin:[78,150]
     };
   }
@@ -20,7 +20,13 @@ export function pelvisGeometry(view,nearAngle=0){
   const leftJoin=thighEdge(7,nearAngle,-1,35),rightJoin=thighEdge(7,nearAngle,1,35);
   // Cover the rounded roots of both legs; the open lower boundary coincides
   // with the rotating near thigh, so no horizontal line crosses its fabric.
-  const sides=`M-43 83 Q-51 99 -48 114 Q-46 125 ${fmt(leftJoin)} M44 83 Q49 97 46 109 Q43 123 ${fmt(rightJoin)}`;
-  return {fill:`M-43 83 Q0 78 44 83 Q49 97 46 109 Q43 123 ${fmt(rightJoin)} L${fmt(leftJoin)} Q-46 125 -48 114 Q-51 99 -43 83Z`,
-    outline:sides,leftJoin,rightJoin};
+  // Match the near thigh tangent at the join; smooth cubic instead of a kink.
+  const a=rad(nearAngle),axis=[-Math.sin(a),Math.cos(a)];
+  const leftControl=leftJoin.map((v,i)=>v-18*axis[i]);
+  const rightControl=rightJoin.map((v,i)=>v-18*axis[i]);
+  // One cubic per outer edge, with the endpoint tangent parallel to the thigh.
+  const left=`C-51 99 ${fmt(leftControl)} ${fmt(leftJoin)}`;
+  const right=`C49 99 ${fmt(rightControl)} ${fmt(rightJoin)}`;
+  return {fill:`M-43 83 Q0 78 44 83 ${right} L${fmt(leftJoin)} C${fmt(leftControl)} -51 99 -43 83Z`,
+    outline:`M-43 83 ${left} M44 83 ${right}`,leftJoin,rightJoin,leftControl,rightControl};
 }

@@ -10,7 +10,7 @@ test('front pelvis aligns to both existing thigh edges and keeps the crotch betw
  const g=pelvisGeometry('front');
  assert.deepEqual(g.leftJoin,[l.offset[0]-THIGH_OUTER_RADIUS,150]);
  assert.deepEqual(g.rightJoin,[r.offset[0]+THIGH_OUTER_RADIUS,150]);
- assert.match(g.outline,/M-8 150 Q0 138 8 150/);
+ assert.match(g.outline,/M-8 150 C-8 134 8 134 8 150/);
  assert.ok(g.fill.endsWith('Z'));
 });
 test('profile pelvis follows the existing near hip throughout the entire walking cycle',()=>{
@@ -23,6 +23,10 @@ test('profile pelvis follows the existing near hip throughout the entire walking
    assert.deepEqual(join,thighEdge(hip.offset[0],a,edge,35));
    assert.ok(Math.abs(Math.hypot(join[0]-hip.offset[0],join[1]-HIP_Y)-Math.hypot(35,35))<1e-8);
    assert.ok(join.every(Number.isFinite));
+   const control=edge===-1?g.leftControl:g.rightControl;
+   const dx=join[0]-control[0],dy=join[1]-control[1],rad=a*Math.PI/180;
+   assert.ok(Math.abs(dx-18*(-Math.sin(rad)))<1e-8);
+   assert.ok(Math.abs(dy-18*Math.cos(rad))<1e-8);
   }
   assert.ok(Math.abs(Math.hypot(g.rightJoin[0]-g.leftJoin[0],g.rightJoin[1]-g.leftJoin[1])-70)<1e-8);
   assert.ok(!/NaN|Infinity/.test(g.fill+g.outline));
