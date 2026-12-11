@@ -1,3 +1,4 @@
 export function garmentGeometry(kind:'arm'|'leg',joint:readonly number[],distal:readonly number[],bend:number):{path:string;joint:number[];tip:number[];end:number[];width:number;inset:number};
 export function pelvisGeometry(view:'front'|'side',rightAngle?:number,leftAngle?:number):{leftJoin:number[];leftInner:number[];rightJoin:number[];rightInner:number[];leftInnerControl:number[];rightInnerControl:number[];fill:string;outline:string};
 export function profileHipGeometry(side:'left'|'right',angle:number):{leftJoin:number[];rightJoin:number[];leftControl:number[];rightControl:number[];zIndex:number;color:string;fill:string;outline:string};
+export function trouserGeometry(joint:readonly number[],distal:readonly number[],bend:number,foot:number):{path:string;hem:number[][];edges:{hip:number[];before:number[];control:number[];after:number[];calf:number[];approach:number[];hem:number[]}[]};

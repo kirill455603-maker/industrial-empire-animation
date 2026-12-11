@@ -41,3 +41,21 @@ export function profileHipGeometry(side,angle){
   fill:`M${fmt(start)} Q${(start[0]+finish[0])/2} 57 ${fmt(finish)} ${rc} L${fmt(leftJoin)} C${fmt(leftControl)} ${fmt([start[0],78])} ${fmt(start)} Z`,
   outline:`M${fmt(start)} ${lc} M${fmt(finish)} ${rc}`};
 }
+
+// Closed fabric silhouette: smooth knee, shoe-oriented hem. Coordinates are
+// in the thigh's local system, so the existing hip and gait stay unchanged.
+export function trouserGeometry(joint,distal,bend,foot){
+ const norm=p=>p.map(x=>x/Math.hypot(...p)),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(p,k)=>p.map(x=>x*k);
+ const u=norm(joint),v=norm(rotate(distal,rad(bend))),nu=[u[1],-u[0]],nv=[v[1],-v[0]];
+ const ankle=add(joint,rotate(distal,rad(bend))),angle=rad(bend+foot),shoe=p=>add(ankle,rotate(p,angle));
+ const dot=u[0]*v[0]+u[1]*v[1],miter=mul(add(nu,nv),27.5/(1+dot));
+ const edges=[-1,1].map(sign=>{
+  const hip=mul(nu,sign*27.5),control=add(joint,mul(miter,sign));
+  const before=add(control,mul(u,-22)),after=add(control,mul(v,22));
+  const calf=add(after,mul(v,31)),approach=shoe([sign*23,-17]),hem=shoe([sign*23,8]);
+  return {hip,before,control,after,calf,approach,hem};
+ });
+ const [l,r]=edges,capL=add(l.hip,mul(u,-27.5)),capR=add(r.hip,mul(u,-27.5));
+ const path=`M${fmt(l.hip)} L${fmt(l.before)} Q${fmt(l.control)} ${fmt(l.after)} C${fmt(l.calf)} ${fmt(l.approach)} ${fmt(l.hem)} Q${fmt(shoe([0,11]))} ${fmt(r.hem)} C${fmt(r.approach)} ${fmt(r.calf)} ${fmt(r.after)} Q${fmt(r.control)} ${fmt(r.before)} L${fmt(r.hip)} C${fmt(capR)} ${fmt(capL)} ${fmt(l.hip)} Z`;
+ return {path,hem:[l.hem,r.hem],edges};
+}

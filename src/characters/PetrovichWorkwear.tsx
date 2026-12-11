@@ -1,11 +1,28 @@
-import {garmentGeometry,pelvisGeometry,profileHipGeometry} from './petrovich-garment.mjs';
+import {garmentGeometry,pelvisGeometry,profileHipGeometry,trouserGeometry} from './petrovich-garment.mjs';
 type View='front'|'side';
 const ink='#292832';
-export const PetrovichGarment=({kind,joint,distal,bend,far}:{kind:'arm'|'leg';joint:number[];distal:number[];bend:number;far:boolean})=>{
+export const PetrovichGarment=({kind,joint,distal,bend,far,foot=0}:{kind:'arm'|'leg';joint:number[];distal:number[];bend:number;far:boolean;foot?:number})=>{
  const arm=kind==='arm',g=garmentGeometry(kind,joint,distal,bend),w=g.width;
  const color=arm?(far?'#465b68':'#657e8c'):(far?'#465b68':'#526b79');
  const light=far?'#70828c':'#91a0a5';
  const x=joint[0],y=joint[1],b=distal[1];
+ if(!arm){
+  const fabric=trouserGeometry(joint,distal,bend,foot);
+  return <svg viewBox="-180 -55 360 330" width={360} height={330} style={{position:'absolute',left:-180,top:-55,overflow:'visible',zIndex:0}} aria-hidden="true">
+   <path d={fabric.path} fill={color} stroke={ink} strokeWidth={4} strokeLinejoin="round"/>
+   <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d={`M${x*.43-12} ${y*.43} Q${x*.63-14} ${y*.63} ${x*.85-15} ${y*.85}`} stroke={light} strokeWidth={2}/>
+    <path d={`M${x*.44+12} ${y*.44} Q${x*.61+16} ${y*.61} ${x*.82+15} ${y*.82}`} stroke="#354b59" strokeWidth={2.5} opacity=".7"/>
+    <g transform={`translate(${x} ${y}) rotate(${bend})`}>
+     <path d={`M-12 22 Q-15 ${b*.43} -11 ${b-24}`} stroke={light} strokeWidth={2.5} opacity=".8"/>
+     <path d={`M13 25 Q16 ${b*.55} 12 ${b-24}`} stroke="#354b59" strokeWidth={2.5}/>
+     <g transform={`translate(${distal[0]} ${distal[1]}) rotate(${foot})`}>
+      <path d="M-17 -9 Q0 -5 17 -9" stroke="#354b59" strokeWidth={2}/>
+     </g>
+    </g>
+   </g>
+  </svg>;
+ }
  return <svg viewBox="-180 -55 360 330" width={360} height={330} style={{position:'absolute',left:-180,top:-55,overflow:'visible',zIndex:0}} aria-hidden="true">
   <g fill="none" strokeLinecap="round" strokeLinejoin="round">
    <path d={g.path} stroke={ink} strokeWidth={w+4}/>
