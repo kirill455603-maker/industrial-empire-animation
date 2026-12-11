@@ -1,8 +1,9 @@
+import {solveTwoBone} from './rig-kinematics.mjs';
 // Profile dimensions from the immutable Petrovich rig, not Dima's dimensions.
 export const CYCLE=60,TRAVEL=112,STANCE=.65,UPPER=91,LOWER=101,SCALE=1.95;
 export const ANKLE=190,GROUND=ANKLE+44.75;
 const tau=2*Math.PI,rad=a=>a*Math.PI/180,deg=a=>a*180/Math.PI;
-const smooth=t=>t*t*(3-2*t),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const smooth=t=>t*t*(3-2*t);
 // Maximum projected y of the actual profile boot path, including round 1.75px stroke.
 export function bootSupport(pitch){
  const a=rad(pitch),p=([x,y])=>x*Math.sin(a)+y*Math.cos(a);
@@ -18,8 +19,7 @@ export function legPose(frame,shift=0){
  const contactX=inStance?(t<.22?-31:t>.78?61:0):61-92*smooth(t);
  const a=rad(pitch),lift=inStance?0:20*Math.sin(Math.PI*t)**2;
  const x=baseX+contactX*(1-Math.cos(a))+43*Math.sin(a),y=GROUND-bob-lift-bootSupport(pitch);
- const knee=Math.acos(clamp((x*x+y*y-UPPER**2-LOWER**2)/(2*UPPER*LOWER),-1,1));
- const thigh=Math.atan2(-x,y)-Math.atan2(LOWER*Math.sin(knee),UPPER+LOWER*Math.cos(knee));
+ const {thigh,knee}=solveTwoBone(x,y,UPPER,LOWER);
  return {phase,inStance,bob,x,y,pitch,contactX,lift,thigh:deg(thigh),knee:deg(knee),foot:pitch-deg(thigh+knee)};
 }
 export function walkPose(frame){

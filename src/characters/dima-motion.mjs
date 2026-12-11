@@ -1,3 +1,4 @@
+import {solveTwoBone} from './rig-kinematics.mjs';
 // Deterministic two-segment gait, in the local pixel coordinate space of rig 1.0.
 export const WALK_CYCLE=45;
 export const STANCE=.6;
@@ -26,8 +27,7 @@ export function legPose(frame,shift=0){
   const p=pitch*Math.PI/180;
   const x=baseX+contactX-(contactX*Math.cos(p)-contactY*Math.sin(p));
   const y=STANDING_ANKLE_Y-bob-lift+contactY-(contactX*Math.sin(p)+contactY*Math.cos(p));
-  const knee=Math.acos(clamp((x*x+y*y-LEG_UPPER**2-LEG_LOWER**2)/(2*LEG_UPPER*LEG_LOWER),-1,1));
-  const thigh=Math.atan2(-x,y)-Math.atan2(LEG_LOWER*Math.sin(knee),LEG_UPPER+LEG_LOWER*Math.cos(knee));
+  const {thigh,knee}=solveTwoBone(x,y,LEG_UPPER,LEG_LOWER);
   return {phase,inStance,x,y,bob,contactX,contactY,lift,thigh:thigh*radToDeg,knee:knee*radToDeg,foot:pitch-(thigh+knee)*radToDeg,pitch};
 }
 export function sidePose(frame){
@@ -51,11 +51,9 @@ export function frontPose(frame){
   const hipShift=raise===0?0:-8*raise+emphasis;
   const bob=.4+1.1*raise+.12*Math.sin(tau*frame/75);
   const x=-hipShift,y=LEG_UPPER+LEG_LOWER-bob;
-  const bend=Math.acos(clamp((x*x+y*y-LEG_UPPER**2-LEG_LOWER**2)/(2*LEG_UPPER*LEG_LOWER),-1,1));
   const legs={};
   for(const [side,sign] of [['left',-1],['right',1]]){
-    const knee=sign*bend;
-    const thigh=Math.atan2(-x,y)-Math.atan2(LEG_LOWER*Math.sin(knee),LEG_UPPER+LEG_LOWER*Math.cos(knee));
+    const {thigh,knee}=solveTwoBone(x,y,LEG_UPPER,LEG_LOWER,sign);
     legs[side+'Thigh']=thigh*radToDeg;
     legs[side+'Shin']=knee*radToDeg;
     legs[side+'Foot']=-(thigh+knee)*radToDeg;

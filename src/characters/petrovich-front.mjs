@@ -1,11 +1,11 @@
+import {solveTwoBone} from './rig-kinematics.mjs';
 // Frontal stance: translate the pelvis, then solve each leg to its original ankle.
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const deg=180/Math.PI;
 function plantedLeg(dx,sign,hipShift,bob){
  const upper=Math.hypot(dx,91),lower=101,authored=Math.atan2(-dx,91),x=dx-hipShift,y=192-bob;
  if(hipShift===0&&bob===0)return {thigh:0,shin:0,foot:0};
- const knee=sign*Math.acos(Math.max(-1,Math.min(1,(x*x+y*y-upper*upper-lower*lower)/(2*upper*lower))));
- const thigh=Math.atan2(-x,y)-Math.atan2(lower*Math.sin(knee),upper+lower*Math.cos(knee));
+ const {thigh,knee}=solveTwoBone(x,y,upper,lower,sign);
  return {thigh:(thigh-authored)*deg,shin:(knee+authored)*deg,foot:-(thigh+knee)*deg};
 }
 export function frontPose(frame){
