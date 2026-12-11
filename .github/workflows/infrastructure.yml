@@ -117,6 +117,8 @@ jobs:
           node -e "const s=require('./out/v2-voiced-profile.json').streams;const v=s.find(x=>x.codec_type==='video'),a=s.find(x=>x.codec_type==='audio');if(!v||v.codec_name!=='h264'||v.width!==540||v.height!==960||Number(v.nb_frames)!==225||!a||a.codec_name!=='aac'||Math.abs(Number(a.duration)-15)>.15)process.exit(1)"
           ffmpeg -v error -y -i out/v2-voiced-preview.mp4 -map 0:a:0 -ac 1 -ar 48000 -c:a pcm_s16le out/v2-voiced-decoded.wav
           python3 -c "import wave,array,math; w=wave.open('out/v2-voiced-decoded.wav','rb'); a=array.array('h'); a.frombytes(w.readframes(w.getnframes())); assert max(map(abs,a))>200 and math.sqrt(sum(x*x for x in a)/len(a))>50"
+      - name: Render V2 shoulder gesture sheet
+        run: timeout 5m npx --no-install remotion still src/index.ts V2ShoulderSheet out/v2-shoulder-sheet.png --frame=0
       - name: Render V2 expression sheet
         run: timeout 5m npx --no-install remotion still src/index.ts V2ExpressionSheet out/v2-expression-sheet.png --frame=0
       - name: Render V2 style probe

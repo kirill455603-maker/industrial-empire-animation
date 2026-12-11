@@ -3,23 +3,26 @@ import spec from './style-probe.json';
 import {expressionFor,EXPRESSION_IDS,type ExpressionId} from './expression-model.mjs';
 import {MOUTHS,type PerformancePose} from './performance.mjs';
 
+import {shoulderTransform,type ArmSide} from './shoulders.mjs';
+
 const ink=spec.palette.ink;
+const Arm=({side,angle,cloth,skin}:{side:ArmSide;angle:number;cloth:string;skin:string})=><g transform={shoulderTransform(side,angle)}>
+ <path d="M-38 204 L12 204 Q23 219 14 238 Q13 254 -3 258 L-23 258 Q-40 255 -43 240 L-46 221 Q-48 210 -38 204Z" fill={skin}/>
+ <path d="M5 219 Q-5 218 -7 232 M-27 241v9 M-17 242v10" fill="none" strokeWidth={3.5}/>
+ <path d="M-34 -8 Q-31 -37 0 -36 Q29 -33 32 -4 L25 100 Q25 119 18 135 L15 211 Q-13 221 -43 208 L-40 130 Q-46 109 -42 80Z" fill={cloth}/>
+ <path d="M-42 191 Q-12 202 16 195" fill="none" strokeWidth={4}/>
+ <path d="M-32 19 Q-36 62 -31 103" fill="none" strokeWidth={3} opacity=".35"/>
+ </g>;
 export const Worker=({older=false,expression,motion}:{older?:boolean;expression?:ExpressionId;motion?:PerformancePose})=>{
  const base=expression||motion?expressionFor(older?'petrovich':'dima',(motion?.expression??expression)!):null;
  const e=base&&motion?.mouth?{...base,...MOUTHS[motion.mouth]}:base;
  const blink=motion?.blink??1;
  const cloth=older?'#687c72':'#587d93',skin=older?'#d8a580':'#efbb95';
  return <g stroke={ink} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" transform={motion?`translate(0 ${motion.bob}) rotate(${motion.bodyTilt} 225 650)`:undefined}>
- <path d="M92 344 Q66 373 57 516 L53 650 Q224 676 397 650 L389 471 Q384 387 335 350 L278 329 L161 330Z" fill={cloth}/>
+ <path d="M112 343 Q136 328 171 330 L278 329 Q313 331 335 349 Q355 380 345 459 L344 650 Q224 676 104 650 L102 462 Q96 383 112 343Z" fill={cloth}/>
+ <Arm side="left" angle={motion?.leftArm??0} cloth={cloth} skin={skin}/>
+ <Arm side="right" angle={motion?.rightArm??0} cloth={cloth} skin={skin}/>
  <path d="M164 331 L221 395 L282 331 M220 396 L223 650" fill="none"/>
- <g transform={motion?`rotate(${motion.leftArm} 123 440)`:undefined}>
- <path d="M88 430 Q68 503 84 574 L147 560 L159 456" fill={cloth}/>
- <path d="M111 563 Q128 546 152 557 L192 583 Q199 601 179 607 L135 597 Q105 610 98 590Z" fill={skin}/>
- </g>
- <g transform={motion?`rotate(${motion.rightArm} 326 435)`:undefined}>
- <path d="M343 425 Q372 503 361 563 L302 554 L295 454" fill={cloth}/>
- <path d="M305 553 Q329 539 348 562 Q370 582 352 598 L311 594 Q284 610 270 591Z" fill={skin}/>
- </g>
  <path d="M160 465 L204 469 L204 518 L160 514Z M247 469 L289 465 L290 514 L247 518Z" fill={older?'#52655e':'#476a81'} strokeWidth={4}/>
  <path d="M177 300 L176 345 Q222 366 263 341 L265 299" fill={skin}/>
  <g transform={motion?`rotate(${motion.headTilt} 220 320)`:undefined}>
@@ -71,5 +74,14 @@ export const V2ExpressionSheet=()=> <AbsoluteFill style={{background:'#dfbd98',c
  {EXPRESSION_IDS.map(id=><div key={id} style={{height:350,flexShrink:0,position:'relative',display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,borderBottom:'2px solid #ac9178'}}>
  {(['dima','petrovich'] as const).map(character=><svg key={character} width="100%" height="300" viewBox="42 16 350 344" style={{alignSelf:'start'}}><Worker older={character==='petrovich'} expression={id}/></svg>)}
  <div style={{position:'absolute',bottom:8,left:0,right:0,textAlign:'center',fontWeight:800,fontSize:28}}>{expressionFor('dima',id).label}</div>
+ </div>)}
+ </AbsoluteFill>;
+
+export const V2ShoulderSheet=()=> <AbsoluteFill style={{background:'#dfbd98',color:ink,fontFamily:'sans-serif',padding:'32px 48px'}}>
+ <div style={{fontWeight:900,fontSize:42}}>V2 · Плечи и жесты</div>
+ <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,fontSize:30,fontWeight:700,textAlign:'center'}}><span>Дима</span><span>Петрович</span></div>
+ {([['rest',0,0,'Покой'],['explain',0,-40,'Объясняет'],['question',38,0,'Спрашивает'],['shrug',27,-27,'Разводит руками']] as const).map(([gesture,leftArm,rightArm,label])=><div key={gesture} style={{height:437,flexShrink:0,position:'relative',display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,borderBottom:'2px solid #ac9178'}}>
+ {([false,true] as const).map(older=><svg key={String(older)} width="100%" height="390" viewBox="-110 8 660 665"><Worker older={older} motion={{expression:'neutral',gesture,blink:1,headTilt:0,bodyTilt:0,bob:0,leftArm,rightArm,mouth:null}}/></svg>)}
+ <div style={{position:'absolute',bottom:8,left:0,right:0,textAlign:'center',fontWeight:800,fontSize:28}}>{label}</div>
  </div>)}
  </AbsoluteFill>;
