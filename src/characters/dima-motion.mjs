@@ -39,8 +39,8 @@ export function sidePose(frame){
   return {x:255+frame/WALK_CYCLE*STEP_TRAVEL*1.95,hipShift:0,bob:l.bob,bodyLean,
     angles:{leftThigh:l.thigh,leftShin:l.knee,leftFoot:l.foot,
       rightThigh:r.thigh,rightShin:r.knee,rightFoot:r.foot,
-      leftUpperArm:20*swing,rightUpperArm:-20*swing,
-      leftForearm:-17+5*swing,rightForearm:-17-5*swing,
+      leftUpperArm:26*swing,rightUpperArm:-26*swing,
+      leftForearm:-23+8*swing,rightForearm:-23-8*swing,
       head:-bodyLean+1.5*Math.sin(2*phase-.5)}};
 }
 export function frontPose(frame){
