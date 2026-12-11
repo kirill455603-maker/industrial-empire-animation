@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "mikhailych",
-  "revision": "0.1.1",
+  "revision": "0.1.2",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -338,8 +338,8 @@
       "id": "side-head",
       "view": "side",
       "bone": "head",
-      "path": "characters/mikhailych/0.1.0/side/head.svg",
-      "sha256": "5195b8bcec64eefc76cb77096608413ce5026d302eae03dac2cc9e09b8420581",
+      "path": "characters/mikhailych/0.1.2/side/head.svg",
+      "sha256": "96305d7f5633fdb0b30478d9b972689c4861f73343e60f6dcb9c01e1a008cae0",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -351,7 +351,7 @@
         -22
       ],
       "zIndex": 4,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.2"
     },
     {
       "id": "side-leftUpperArm",

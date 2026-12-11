@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "viktor",
-  "revision": "0.1.1",
+  "revision": "0.1.2",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -338,8 +338,8 @@
       "id": "side-head",
       "view": "side",
       "bone": "head",
-      "path": "characters/viktor/0.1.0/side/head.svg",
-      "sha256": "80def6846905376736ad92fc9e6a53eac0fb95195d24586f04749317c62ef792",
+      "path": "characters/viktor/0.1.2/side/head.svg",
+      "sha256": "bed16b40bd26b847082d5d0301eb8f67a3071b1c0d33b792507d3693c6edfc46",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -351,7 +351,7 @@
         -22
       ],
       "zIndex": 4,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.2"
     },
     {
       "id": "side-leftUpperArm",

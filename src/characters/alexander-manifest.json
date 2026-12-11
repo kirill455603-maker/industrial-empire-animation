@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "alexander",
-  "revision": "0.1.1",
+  "revision": "0.1.2",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -338,8 +338,8 @@
       "id": "side-head",
       "view": "side",
       "bone": "head",
-      "path": "characters/alexander/0.1.0/side/head.svg",
-      "sha256": "a63ec8abba34241dcf190b68431165743460bb912d7a93fe9c4b624676644f55",
+      "path": "characters/alexander/0.1.2/side/head.svg",
+      "sha256": "68eaad9c0ead4fca5d1a4f64c2bc763c0517ce8ac1933de91556acb648369d47",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -351,7 +351,7 @@
         -22
       ],
       "zIndex": 4,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.2"
     },
     {
       "id": "side-leftUpperArm",

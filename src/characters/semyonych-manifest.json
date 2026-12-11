@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "semyonych",
-  "revision": "0.1.1",
+  "revision": "0.1.2",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -338,8 +338,8 @@
       "id": "side-head",
       "view": "side",
       "bone": "head",
-      "path": "characters/semyonych/0.1.0/side/head.svg",
-      "sha256": "2aafb6879ac03abdfa9a9393ff7e9752f1e579d68c03304e0fb6844f65848863",
+      "path": "characters/semyonych/0.1.2/side/head.svg",
+      "sha256": "217011a20be877d172c6d166e53482abd34cc45782930c72387c8a77635e7dd1",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -351,7 +351,7 @@
         -22
       ],
       "zIndex": 4,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.2"
     },
     {
       "id": "side-leftUpperArm",

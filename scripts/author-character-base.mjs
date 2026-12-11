@@ -145,6 +145,14 @@ export const BATCH_DESIGNS={
     "brow": -2
   }
 };
+function sideScalp(d){
+ const h=d.head,t=-d.headH;
+ if(d.face==='bald')return `M ${-h+7} ${t+37} Q ${-h+8} ${t+13} ${-h+30} ${t+8} Q ${-h+23} ${t+28} ${-h+26} ${t+45} Q ${-h+18} ${t+62} ${-h+12} -76 L ${-h+7} -64 Z`;
+ if(d.face==='bun')return `M ${-h+7} ${t+56} Q ${-h-7} ${t+15} ${-h+12} ${t+3} Q 1 ${t-15} ${h-11} ${t+12} Q ${h+2} ${t+32} ${h-6} ${t+56} Q ${h-23} ${t+42} ${h-33} ${t+23} Q ${-h+30} ${t+47} ${-h+7} ${t+56} Z`;
+ if(d.face==='short')return `M ${-h+4} -52 L ${-h+1} ${t+36} Q ${-h-4} ${t-9} -9 ${t-6} Q ${h+4} ${t-5} ${h-5} ${t+43} L ${h-7} ${t+49} Q ${h-27} ${t+39} ${h-38} ${t+21} Q ${-h+30} ${t+38} ${-h+24} ${t+45} L ${-h+20} -52 Z`;
+ const part=d.face==='beard'?h-38:d.face==='graymustache'?h-30:h-25;
+ return `M ${-h+7} ${t+38} Q ${-h+3} ${t-4} -9 ${t-6} Q ${h-2} ${t-5} ${h-6} ${t+25} L ${h-7} ${t+47} Q ${h-20} ${t+37} ${part} ${t+20} Q ${-h+30} ${t+32} ${-h+23} ${t+31} L ${-h+17} -69 L ${-h+8} -56 Z`;
+}
 export function buildBaseAssets(designs,rig,hash){
  const out={},manifests={};
  const ink="#333039",light="#eee5d7",stroke=`stroke="${ink}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
@@ -153,7 +161,7 @@ export function buildBaseAssets(designs,rig,hash){
  const E=(x,y,rx,ry,fill,outline=true)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${outline?stroke:""}/>`;
  const R=(x,y,w,h,rx,fill,outline=true)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${outline?stroke:""}/>`;
  for(const [id,d] of Object.entries(designs)){
-  const manifest={schemaVersion:1,characterId:id,revision:"0.1.1",rigVersion:rig.rigVersion,views:[...rig.views],origin:"Original parameterized vector character layers authored for Industrial Empire Animation",rights:"Original project prototype; no third-party art included; project licensing remains to be finalized",qualityStatus:"PROTOTYPE",layers:[]};
+  const manifest={schemaVersion:1,characterId:id,revision:"0.1.2",rigVersion:rig.rigVersion,views:[...rig.views],origin:"Original parameterized vector character layers authored for Industrial Empire Animation",rights:"Original project prototype; no third-party art included; project licensing remains to be finalized",qualityStatus:"PROTOTYPE",layers:[]};
   for(const view of rig.views){
    const side=view==="side",w=side?Math.round(d.body*.76):d.body,h=d.head,top=-d.headH;
    for(const bone of Object.keys(rig.boneParents)){
@@ -194,19 +202,19 @@ export function buildBaseAssets(designs,rig,hash){
      }
      // Individual hair silhouettes and facial features, authored independently by profile.
      if(d.face==="bald"){
-      art+=P(`M ${-h+7} ${top+44} Q ${-h+2} ${top+13} ${-h+25} ${top+11} Q ${-h+20} ${top+32} ${-h+25} ${top+53} L ${-h+12} -69 Z`,d.hair);
+      art+=P(side?sideScalp(d):`M ${-h+7} ${top+44} Q ${-h+2} ${top+13} ${-h+25} ${top+11} Q ${-h+20} ${top+32} ${-h+25} ${top+53} L ${-h+12} -69 Z`,d.hair);
       if(!side)art+=P(`M ${h-7} ${top+44} Q ${h-2} ${top+13} ${h-25} ${top+11} L ${h-25} ${top+53} L ${h-12} -69 Z`,d.hair);
       art+=line("M -23 -129 Q 0 -133 23 -129",d.shade,1.8);
      }else if(d.face==="bun"){
       if(side)art+=E(-h-5,top+42,24,28,d.hair);
       else art+=E(0,top+1,29,23,d.hair);
-      art+=P(`M ${-h+7} ${top+54} Q ${-h-9} ${top+1} 0 ${top-5} Q ${h+10} ${top+1} ${h-5} ${top+55} Q 22 ${top+30} 14 ${top+14} Q -13 ${top+43} ${-h+7} ${top+54} Z`,d.hair);
+      art+=P(side?sideScalp(d):`M ${-h+7} ${top+54} Q ${-h-9} ${top+1} 0 ${top-5} Q ${h+10} ${top+1} ${h-5} ${top+55} Q 22 ${top+30} 14 ${top+14} Q -13 ${top+43} ${-h+7} ${top+54} Z`,d.hair);
       art+=line(`M -45 ${top+19} Q -3 ${top+1} 32 ${top+16}`,"#ac7556");
      }else if(d.face==="short"){
-      art+=P(`M ${-h+4} -52 L ${-h-1} ${top+38} Q ${-h-4} ${top-7} 1 ${top-5} Q ${h+5} ${top-3} ${h-2} ${top+49} L 35 ${top+38} Q 10 ${top+24} 0 ${top+12} Q -24 ${top+38} -43 ${top+39} L -42 -51 Z`,d.hair);
+      art+=P(side?sideScalp(d):`M ${-h+4} -52 L ${-h-1} ${top+38} Q ${-h-4} ${top-7} 1 ${top-5} Q ${h+5} ${top-3} ${h-2} ${top+49} L 35 ${top+38} Q 10 ${top+24} 0 ${top+12} Q -24 ${top+38} -43 ${top+39} L -42 -51 Z`,d.hair);
       art+=line(`M -48 ${top+25} Q -14 ${top+3} 18 ${top+8}`,"#8a6c5a");
      }else{
-      art+=P(`M ${-h+6} ${top+55} L ${-h+5} ${top+23} Q ${-h+9} ${top-4} 0 ${top-5} Q ${h-5} ${top-2} ${h-5} ${top+26} L ${h-10} ${top+51} Q 20 ${top+22} 4 ${top+20} Q -12 ${top+29} ${-h+21} ${top+30} L ${-h+14} -62 Z`,d.hair);
+      art+=P(side?sideScalp(d):`M ${-h+6} ${top+55} L ${-h+5} ${top+23} Q ${-h+9} ${top-4} 0 ${top-5} Q ${h-5} ${top-2} ${h-5} ${top+26} L ${h-10} ${top+51} Q 20 ${top+22} 4 ${top+20} Q -12 ${top+29} ${-h+21} ${top+30} L ${-h+14} -62 Z`,d.hair);
       art+=line(`M -43 ${top+12} Q -4 ${top+1} 36 ${top+13}`,d.face==="graymustache"?"#d3cbbb":"#8c735b");
      }
      const ey=top+72;
@@ -261,7 +269,7 @@ export function buildBaseAssets(designs,rig,hash){
      art+=line(side?`M ${-q-4} 26 H ${q+31}`:`M ${-q-5} 25 Q 0 30 ${q+5} 25`,"#aea18e",3);
      art+=line("M -9 5 H 9 M -9 11 H 9","#b2ab9d",2);
     }else throw Error("Unexpected bone "+bone);
-    const assetRevision=bone==="torso"||bone==="neck"||(bone==="head"&&!side)?"0.1.1":"0.1.0";
+    const assetRevision=bone==="head"&&side?"0.1.2":bone==="torso"||bone==="neck"||(bone==="head"&&!side)?"0.1.1":"0.1.0";
     const path=`characters/${id}/${assetRevision}/${view}/${bone}.svg`;
     const content=`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="650" viewBox="0 0 400 650" data-character="${id}" data-bone="${bone}" data-view="${view}"><g transform="translate(200 325)">${art}</g></svg>\n`;
     out["public/"+path]=content;manifest.layers.push({id:view+"-"+bone,view,bone,path,sha256:hash(content),width:400,height:650,pivot:[200,325],offset,zIndex:z,assetRevision});

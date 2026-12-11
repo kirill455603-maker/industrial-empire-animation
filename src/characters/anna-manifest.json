@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "anna",
-  "revision": "0.1.1",
+  "revision": "0.1.2",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -338,8 +338,8 @@
       "id": "side-head",
       "view": "side",
       "bone": "head",
-      "path": "characters/anna/0.1.0/side/head.svg",
-      "sha256": "f16934d30292880663718805181d04aab1d7e397f629bb91837f4b134e9be4c8",
+      "path": "characters/anna/0.1.2/side/head.svg",
+      "sha256": "c383857eebc7197fb4895461d0551555a48c6865311feac9a530d8b79ce05cf0",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -351,7 +351,7 @@
         -22
       ],
       "zIndex": 4,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.2"
     },
     {
       "id": "side-leftUpperArm",

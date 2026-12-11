@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "elena",
-  "revision": "0.1.1",
+  "revision": "0.1.2",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -338,8 +338,8 @@
       "id": "side-head",
       "view": "side",
       "bone": "head",
-      "path": "characters/elena/0.1.0/side/head.svg",
-      "sha256": "3abebd5503910d45df734b5d85a49e5bf25060b94d7d96c1e43ab57b38ab86d3",
+      "path": "characters/elena/0.1.2/side/head.svg",
+      "sha256": "7b388e20837337a349292480f5c39c6d95e554005ef2565dd8e3c7b33ce04b3c",
       "width": 400,
       "height": 650,
       "pivot": [
@@ -351,7 +351,7 @@
         -22
       ],
       "zIndex": 4,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.1.2"
     },
     {
       "id": "side-leftUpperArm",
