@@ -24,13 +24,7 @@ jobs:
       - name: Require committed lockfile
         run: git ls-files --error-unmatch package-lock.json
       - name: Install media verification tools
-        run: |
-          if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends ffmpeg
-          fi
-          ffprobe -version
-          ffmpeg -version
+        run: bash scripts/install-ci-media-tools.sh
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
@@ -106,10 +100,6 @@ jobs:
       - name: V2 technical Russian voice probe
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_voice_probe.py
-          if ! command -v espeak-ng >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends espeak-ng
-          fi
           timeout 3m python3 scripts/v2-voice-probe.py
           timeout 5m npx --no-install remotion render src/index.ts V2VoicedPreview out/v2-voiced-preview.mp4 --props=out/v2-voice-props.json --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
           ffmpeg -v error -xerror -i out/v2-voiced-preview.mp4 -f null -
