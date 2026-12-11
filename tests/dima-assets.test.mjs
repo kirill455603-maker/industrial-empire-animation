@@ -28,4 +28,29 @@ test('Dima prototype has a distinct complete and versioned layer set per view',(
   }
 });
 
-test('new artwork revision preserves previous assets and distinguishes hands',()=>{const old=JSON.parse(readFileSync(new URL('../src/characters/revisions/dima-0.1.0.json',import.meta.url),'utf8'));assert.equal(old.revision,'0.1.0');assert.equal(m.revision,'0.2.0');for(const view of m.views){const layers=m.layers.filter(l=>l.view===view);assert.notEqual(layers.find(l=>l.bone==='leftHand').sha256,layers.find(l=>l.bone==='rightHand').sha256);for(const l of layers){const prev=old.layers.find(p=>p.id===l.id);const changed=l.bone==='head'||l.bone.endsWith('Hand');assert.equal(l.assetRevision,changed?'0.2.0':'0.1.0');assert.equal(l.sha256===prev.sha256,!changed);}}for(const l of old.layers){const bytes=readFileSync(new URL('../public/'+l.path,import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),l.sha256);}});
+test('hand revision preserves both prior asset sets and places thumbs at the authored outer edge',()=>{
+  const readRevision=(rev)=>JSON.parse(readFileSync(new URL('../src/characters/revisions/dima-'+rev+'.json',import.meta.url),'utf8'));
+  const v1=readRevision('0.1.0'),v2=readRevision('0.2.0');
+  assert.equal(m.revision,'0.3.0');
+  for(const prev of [v1,v2])for(const l of prev.layers){
+    const bytes=readFileSync(new URL('../public/'+l.path,import.meta.url));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),l.sha256);
+  }
+  for(const l of m.layers){
+    const prev=v2.layers.find(p=>p.id===l.id);
+    assert.ok(prev);
+    if(!l.bone.endsWith('Hand')){assert.deepEqual(l,prev);continue;}
+    const edge=l.view==='front'&&l.bone==='leftHand'?'left':'right';
+    assert.equal(l.assetRevision,'0.3.0');
+    assert.equal(l.thumbEdge,edge);
+    assert.notEqual(l.sha256,prev.sha256);
+    const svg=readFileSync(new URL('../public/'+l.path,import.meta.url),'utf8');
+    assert.ok(svg.includes('data-thumb-edge="'+edge+'"'));
+    assert.equal(svg.includes('transform="translate(54 0) scale(-1 1)"'),edge==='left');
+  }
+  for(const view of m.views){
+    const hands=m.layers.filter(l=>l.view===view&&l.bone.endsWith('Hand'));
+    assert.equal(hands.length,2);
+    assert.notEqual(hands[0].sha256,hands[1].sha256);
+  }
+});
