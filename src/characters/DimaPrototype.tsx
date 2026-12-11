@@ -6,7 +6,7 @@ import {frontPose,sidePose,GROUND_Y} from './dima-motion.mjs';
 import {ContinuousGarment} from './ContinuousGarment';
 import {DimaPelvis,DimaJacket} from './DimaWorkwear';
 import {DimaMorphHand} from './DimaMorphHand';
-import {facePose} from './dima-face.mjs';
+import {facePose,eyeGeometry,breathingPose,upperBodyPoint} from './dima-face.mjs';
 import {useId} from 'react';
 
 type Bone = keyof typeof rig.boneParents;
@@ -18,11 +18,8 @@ const Face = ({view,frame}: {view:View; frame:number}) => {
   const side=view==='side';
   const eyes=side?[143]:[75,135];
   const mouthX=side?149:105,mouthY=side?141:147;
-  const {eyeOpen,surprise,mouth}=facePose(view,frame);
-  const gaze=(side?3:1.5)*(1-surprise);
-  const eyeRy=Math.max(.1,(10+4*surprise)*eyeOpen);
-  const eyeOpacity=Math.min(1,eyeOpen*2);
-  const lidOpacity=Math.max(0,1-eyeOpen*2);
+  const pose=facePose(view,frame);
+  const {surprise,mouth,gazeX,gazeY}=pose;
   const browY=80-8*surprise,browControl=74-13*surprise;
   const {halfWidth:w,cornerY,upper,lower,fillOpacity,teethOpacity}=mouth;
   const mx0=mouthX-w,mx1=mouthX+w,my=mouthY+cornerY;
@@ -30,15 +27,17 @@ const Face = ({view,frame}: {view:View; frame:number}) => {
   return <svg viewBox="0 0 210 194" width={210} height={194} style={{position:'absolute',left:-105,top:-175,overflow:'visible'}} aria-hidden="true">
     <defs><clipPath id={clipId}><path d={outline}/></clipPath></defs>
     <g stroke={ink} strokeWidth={3} strokeLinecap="round" fill="none">
-      {eyes.map(x=><g key={x}>
-        <path d={`M${x-12} ${browY} Q${x} ${browControl} ${x+12} ${browY}`}/>
-        <g opacity={eyeOpacity}>
-          <ellipse cx={x} cy={95} rx={13} ry={eyeRy} fill="#fff5df"/>
-          <ellipse cx={x+gaze} cy={95+eyeOpen} rx={5} ry={Math.max(.05,6.5*eyeOpen)} fill={ink} stroke="none"/>
-        </g>
-        <path d={`M${x-12} 96 Q${x} 102 ${x+12} 96`} opacity={lidOpacity}/>
-        <ellipse cx={x} cy={121} rx={11} ry={5} fill="#d78c75" opacity=".45" stroke="none"/>
-      </g>)}
+      {eyes.map(x=>{
+        const eye=eyeGeometry(x,pose),eyeId=`${clipId}-eye-${x}`;
+        return <g key={x}>
+          <defs><clipPath id={eyeId}><path d={eye.path}/></clipPath></defs>
+          <path d={`M${x-12} ${browY} Q${x} ${browControl} ${x+12} ${browY}`}/>
+          <path d={eye.path} fill="#fff5df" stroke="none"/>
+          <ellipse cx={x+gazeX} cy={96+gazeY} rx={5} ry={6.5} fill={ink} stroke="none" clipPath={`url(#${eyeId})`}/>
+          <path d={eye.path} strokeLinejoin="round"/>
+          <ellipse cx={x} cy={121} rx={11} ry={5} fill="#d78c75" opacity=".45" stroke="none"/>
+        </g>;
+      })}
       <path d={outline} fill="#713f44" fillOpacity={fillOpacity} strokeLinejoin="round"/>
       <path d={`M${mx0+2} ${mouthY-2} H${mx1-2}`} stroke="#fff5df" strokeWidth={4} opacity={teethOpacity} clipPath={`url(#${clipId})`}/>
     </g>
@@ -48,6 +47,7 @@ const Face = ({view,frame}: {view:View; frame:number}) => {
 const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
   const walking = view === 'side';
   const motion=walking?sidePose(local):frontPose(local);
+  const breath=breathingPose(view,local);
   const angles:Partial<Record<Bone,number>>=motion.angles;
   const renderBone = (bone:Bone):ReactNode => {
     const layer = manifest.layers.find(l=>l.view===view && l.bone===bone);
@@ -59,13 +59,11 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
     const upper=bone==='neck'||isArm;
     const inset=isArm&&!walking?(bone.startsWith('left')?7:-7):0;
     const ox=layer.offset[0]+inset,oy=layer.offset[1];
-    const rad=motion.bodyLean*Math.PI/180;
-    const left=upper?ox*Math.cos(rad)-(oy-111)*Math.sin(rad):ox;
-    const top=upper?111+ox*Math.sin(rad)+(oy-111)*Math.cos(rad):oy;
+    const [left,top]=upper?upperBodyPoint(ox,oy,motion.bodyLean,breath):[ox,oy];
     const rotation=(angles[bone]??0)+(upper?motion.bodyLean:0);
     return <div key={bone} style={{position:'absolute',left,top,width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${rotation}deg)`}}>
       {bone==='torso'?<DimaPelvis view={view} angle={angles.rightThigh??0} leftAngle={angles.leftThigh??0}/>:null}
-      {bone==='torso'?<DimaJacket view={view} lean={motion.bodyLean}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:(bone==='leftHand'||bone==='rightHand')?<DimaMorphHand frame={local} view={view} bone={bone}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
+      {bone==='torso'?<DimaJacket view={view} lean={motion.bodyLean} breath={breath}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:(bone==='leftHand'||bone==='rightHand')?<DimaMorphHand frame={local} view={view} bone={bone}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
       {bone==='head' ? <Face view={view} frame={local}/> : null}
       {bones.filter(child=>rig.boneParents[child]===bone).map(renderBone)}
     </div>;

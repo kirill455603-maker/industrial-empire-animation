@@ -22,9 +22,9 @@ export const DimaPelvis=({view,angle,leftAngle=0}:{view:View;angle:number;leftAn
     </g>
   </svg>;
 };
-export const DimaJacket=({view,lean}:{view:View;lean:number})=>{
+export const DimaJacket=({view,lean,breath={x:1,y:1}}:{view:View;lean:number;breath?:{x:number;y:number}})=>{
  const front=view==='front';
- return <svg viewBox="-105 -100 210 235" width={210} height={235} style={{position:'absolute',left:-105,top:-100,overflow:'visible',zIndex:0,transform:`rotate(${lean}deg)`,transformOrigin:'105px 211px'}} aria-hidden="true">
+ return <svg viewBox="-105 -100 210 235" width={210} height={235} style={{position:'absolute',left:-105,top:-100,overflow:'visible',zIndex:0,transform:`rotate(${lean}deg) scale(${breath.x},${breath.y})`,transformOrigin:'105px 211px'}} aria-hidden="true">
   <g stroke={ink} strokeWidth={3.6} strokeLinecap="round" strokeLinejoin="round">
    {front?<g>
     <path d="M-43 -78 Q0 -88 43 -78 Q65 -72 77 -51 Q87 -28 80 -2 L66 66 Q72 82 70 92 Q0 99 -70 92 L-66 66 -80 -2 Q-88 -28 -77 -51 Q-65 -72 -43 -78Z" fill={blue}/>

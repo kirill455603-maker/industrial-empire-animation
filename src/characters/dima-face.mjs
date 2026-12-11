@@ -19,5 +19,26 @@ export function facePose(view,f){
   }
   if(f>=84)mouth=mix(shapes.consonants,shapes.rest,ramp(f,84,89));
  }
- return {eyeOpen,surprise,mouth:{...mouth}};
+ // Small deliberate shifts of attention, separate from the eyelid track.
+ const gazeX=view==='front'?(1.5-2.8*pulse(f,5,11,15,24)+1.4*pulse(f,48,55,59,70))*(1-surprise):3+.65*Math.sin(2*Math.PI*f/45);
+ const gazeY=.8*Math.sin(2*Math.PI*f/60)*(1-.5*surprise);
+ return {eyeOpen,surprise,gazeX,gazeY,mouth:{...mouth}};
+}
+
+// A single opaque opening clips the full-size pupil; the curves coincide when shut.
+export function eyeGeometry(x,{eyeOpen,surprise}){
+ const cornerY=96-eyeOpen,center=cornerY+6*(1-eyeOpen),radius=(10+4*surprise)*eyeOpen;
+ const top=center-2*radius,bottom=center+2*radius;
+ return {top,bottom,cornerY,path:`M${x-13} ${cornerY} Q${x} ${top} ${x+13} ${cornerY} Q${x} ${bottom} ${x-13} ${cornerY} Z`};
+}
+// Standing breath only. Preserve the accepted profile gait exactly.
+export function breathingPose(view,f){
+ if(!Number.isFinite(f)||!['front','side'].includes(view))throw new Error('Invalid breathing track');
+ const breath=view==='front'?(1-Math.cos(2*Math.PI*f/75))/2:0;
+ return {x:1+.008*breath,y:1+.012*breath};
+}
+// Match the jacket's rotate(lean) scale(x,y), with the hip as origin.
+export function upperBodyPoint(x,y,lean,breath){
+ const a=lean*Math.PI/180,dx=x*breath.x,dy=(y-111)*breath.y;
+ return [dx*Math.cos(a)-dy*Math.sin(a),111+dx*Math.sin(a)+dy*Math.cos(a)];
 }
