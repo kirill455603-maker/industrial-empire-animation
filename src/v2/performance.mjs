@@ -30,7 +30,7 @@ function sampleActor(id,frame,beat,shot){
  const sway=Math.sin(frame*.075+(id==='petrovich'?1.5:0));
  return {expression,gesture,blink,headTilt:(expression==='confused'? -5:expression==='surprise'?3:active?2:0)*envelope+sway*.7,
  bodyTilt:(id==='dima'?2:-1.3)*sway*envelope,bob:1.6*Math.sin(frame*.11+(id==='petrovich'?1:0)),
- leftArm:left*envelope,rightArm:right*envelope,
+ leftArm:left*envelope||0,rightArm:right*envelope||0,
  mouth:active?visemes[Math.floor((local-5)/5)%visemes.length]:null};
 }
 export function samplePerformance(frame){

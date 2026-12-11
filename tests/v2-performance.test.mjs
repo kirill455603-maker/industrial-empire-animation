@@ -25,3 +25,10 @@ test('body gesture envelopes move continuously within each shot and speaking rol
  assert.equal(samplePerformance(100).speaker,'dima');assert.equal(samplePerformance(200).speaker,'petrovich');assert.equal(samplePerformance(300).speaker,null);
  assert.equal(samplePerformance(400).speaker,'dima');
 });
+
+test('neutral gesture boundaries expose canonical positive zero for both arm angles',()=>{
+ for(let f=0;f<450;f++)for(const actor of Object.values(samplePerformance(f).actors)){
+  assert.equal(Object.is(actor.leftArm,-0),false);
+  assert.equal(Object.is(actor.rightArm,-0),false);
+ }
+});
