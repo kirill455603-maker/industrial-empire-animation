@@ -10,5 +10,5 @@ assert.equal(v.width,1080);assert.equal(v.height,1920);
 const [n,d]=v.avg_frame_rate.split('/').map(Number);assert.equal(n/d,30);
 assert.ok(Math.abs(Number(v.duration ?? info.format.duration)-6)<=1/30);
 execFileSync('ffmpeg',['-v','error','-xerror','-i',path,'-f','null','-'],{stdio:'inherit'});
-for(const file of ['out/dima-front.png','out/dima-side.png','out/dima-contact.png','out/dima-swing.png'])assert.ok(statSync(file).size>0);
+for(const file of ['out/dima-front.png','out/dima-side.png','out/dima-contact.png','out/dima-swing.png','out/dima-hand-sheet.png'])assert.ok(statSync(file).size>0);
 writeFileSync('out/dima-report.json',JSON.stringify({status:'passed',video:v,audio:a},null,2));

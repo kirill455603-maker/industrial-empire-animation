@@ -45,6 +45,7 @@ jobs:
           timeout 5m npx --no-install remotion still src/index.ts DimaPrototype out/dima-side.png --frame=125
           timeout 5m npx --no-install remotion still src/index.ts DimaPrototype out/dima-contact.png --frame=100
           timeout 5m npx --no-install remotion still src/index.ts DimaPrototype out/dima-swing.png --frame=120
+          timeout 5m npx --no-install remotion still src/index.ts DimaHandSheet out/dima-hand-sheet.png --frame=0
           node scripts/verify-dima.mjs
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
