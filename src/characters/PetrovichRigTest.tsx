@@ -7,6 +7,7 @@ import {idlePose,idleUpperPoint} from './petrovich-idle.mjs';
 import {frontPose} from './petrovich-front.mjs';
 import {PetrovichGarment,PetrovichWorkwear,PetrovichBootDetail,PetrovichFarHip} from './PetrovichWorkwear';
 import {PetrovichFace} from './PetrovichFace';
+import {PetrovichHand} from './PetrovichHand';
 
 type Bone=keyof typeof rig.boneParents;
 type View='front'|'side';
@@ -31,7 +32,7 @@ const Figure=({view,frame}:{view:View;frame:number})=>{
   const lean=walk?.lean??front?.lean??0,tilt=bone==='neck'||arm;
   const [leftPos,topPos]=tilt?(walking?upperPoint(layer.offset[0],layer.offset[1],lean):idleUpperPoint(layer.offset[0],layer.offset[1],lean,breath)):layer.offset;
   return <div key={bone} style={{position:'absolute',left:leftPos,top:topPos,width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${(angles[bone]??0)+(tilt?lean:0)}deg)`}}>
-   {bone==='torso'?<PetrovichWorkwear view={view} rightAngle={angles.rightThigh??0} leftAngle={angles.leftThigh??0} lean={lean} breath={breath}/>:upper&&childLayer&&distalLayer?<PetrovichGarment kind={arm?'arm':'leg'} joint={childLayer.offset} distal={distalLayer.offset} bend={angles[child]??0} far={far} foot={arm?0:angles[distal]??0}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
+   {bone==='torso'?<PetrovichWorkwear view={view} rightAngle={angles.rightThigh??0} leftAngle={angles.leftThigh??0} lean={lean} breath={breath}/>:upper&&childLayer&&distalLayer?<PetrovichGarment kind={arm?'arm':'leg'} joint={childLayer.offset} distal={distalLayer.offset} bend={angles[child]??0} far={far} foot={arm?0:angles[distal]??0}/>:view==='front'&&bone.endsWith('Hand')?<PetrovichHand side={left?'left':'right'} frame={frame}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
    {bone.endsWith('Foot')?<PetrovichBootDetail view={view} left={left} far={far}/>:null}
    {bone==='head'?<PetrovichFace view={view} frame={frame} pivot={layer.pivot}/>:null}
    {bone==='torso'&&walking?<PetrovichFarHip angle={angles.leftThigh??0}/>:null}
