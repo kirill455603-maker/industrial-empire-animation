@@ -1,4 +1,4 @@
-"""Technical-only Russian speech probe. No API keys, model downloads or paid service."""
+"""Technical Russian dialogue assembly shared by local CPU voice adapters."""
 import array
 import hashlib
 import json
@@ -65,7 +65,7 @@ def amplitude_frames(mix):
         values.append(0 if level < 120 else 1 if level < 1100 else 2 if level < 3300 else 3)
     return values
 
-def main():
+def main(synthesize=None, engine=None, prefix='v2', audio_name='dialogue.wav', provenance=None):
     spec = json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
     cfg = json.loads((ROOT/"src/v2/voice-profiles.json").read_text(encoding="utf-8"))
     if spec["duration"] != FRAMES or spec["fps"] != FPS:
@@ -76,7 +76,7 @@ def main():
     public.mkdir(parents=True, exist_ok=True)
     mix = array.array("h", [0]) * (FRAMES*SPF)
     records = []
-    version = run(["espeak-ng", "--version"], capture_output=True, text=True).stdout.strip()
+    version = engine or run(["espeak-ng", "--version"], capture_output=True, text=True).stdout.strip()
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
         for i, beat in enumerate(spec["beats"]):
@@ -84,7 +84,10 @@ def main():
                 continue
             profile = cfg["profiles"][beat["speaker"]]
             source, pcm = tmp/f"{i}-raw.wav", tmp/f"{i}-pcm.wav"
-            run(["espeak-ng", "-v", profile["voice"], "-s", str(profile["speed"]), "-p", str(profile["pitch"]), "-w", str(source), "--stdin"], input=beat["text"], text=True, encoding="utf-8")
+            if synthesize is None:
+                run(["espeak-ng", "-v", profile["voice"], "-s", str(profile["speed"]), "-p", str(profile["pitch"]), "-w", str(source), "--stdin"], input=beat["text"], text=True, encoding="utf-8")
+            else:
+                synthesize(beat["speaker"], beat["text"], source)
             cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(source)]
             tail = ["-ac", "1", "-ar", str(RATE), "-c:a", "pcm_s16le", str(pcm)]
             run(cmd+tail)
@@ -104,11 +107,11 @@ def main():
     for record in records:
         if not any(frames[record["startFrame"]:record["endFrame"]]):
             raise ValueError("Silent dialogue")
-    path = public/"dialogue.wav"
+    path = public/audio_name
     write_pcm(path,mix)
-    (out/"v2-voice-props.json").write_text(json.dumps({"voiceFrames":frames}),encoding="utf-8")
-    (out/"v2-voice-report.json").write_text(json.dumps({"status":"TECHNICAL_PROTOTYPE", "publicationApproved":False,"engine":version,"sampleRate":RATE,"durationSeconds":FRAMES/FPS,"sync":"amplitude-gate-not-phoneme","sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"lines":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    (out/"v2-dialogue.wav").write_bytes(path.read_bytes())
+    (out/f"{prefix}-voice-props.json").write_text(json.dumps({"voiceFrames":frames,"voiceSource": "piper" if synthesize else "espeak"}),encoding="utf-8")
+    (out/f"{prefix}-voice-report.json").write_text(json.dumps({"status":"TECHNICAL_PROTOTYPE", "publicationApproved":False,"engine":version,"provenance":provenance,"sampleRate":RATE,"durationSeconds":FRAMES/FPS,"sync":"amplitude-gate-not-phoneme","sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"lines":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (out/f"{prefix}-dialogue.wav").write_bytes(path.read_bytes())
 
 if __name__=="__main__":
     main()

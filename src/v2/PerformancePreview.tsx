@@ -4,7 +4,7 @@ import {WorkshopPlane,WorkshopGrain} from './Workshop';
 import {samplePerformance} from './performance.mjs';
 import spec from './style-probe.json';
 
-export const PerformancePreview=({voiceFrames}:{voiceFrames?:number[]})=>{
+export const PerformancePreview=({voiceFrames,voiceSource="espeak"}:{voiceFrames?:number[];voiceSource?:"espeak"|"piper"})=>{
  const frame=useCurrentFrame()*2,performance=samplePerformance(frame);
  const voiced=voiceFrames!==undefined&&voiceFrames.length===450;
  if(voiced&&performance.speaker){const level=Math.max(voiceFrames![frame]??0,voiceFrames![Math.min(frame+1,449)]??0);performance.actors[performance.speaker].mouth=level>=3?'wide':level===2?'open':level===1?'small':'closed';}
@@ -13,7 +13,7 @@ export const PerformancePreview=({voiceFrames}:{voiceFrames?:number[]})=>{
  const highlight=performance.text.includes('оптимизировал')?'оптимизировал':performance.text.includes('чертёж')?'чертёж':performance.text.includes('нужен')?'нужен':'';
  const split=highlight?performance.text.indexOf(highlight):-1;
  return <AbsoluteFill style={{background:spec.palette.paper,color:spec.palette.ink,fontFamily:'sans-serif'}}>
- {voiced?<Audio src={staticFile("v2-generated/dialogue.wav")}/>:null}
+ {voiced?<Audio src={staticFile(voiceSource==="piper"?"v2-generated/dialogue-piper.wav":"v2-generated/dialogue.wav")}/>:null}
  <svg width="100%" height="100%" viewBox="0 0 1080 1920">
  <WorkshopPlane plane="background"/>
  <WorkshopPlane plane="midground"/>
