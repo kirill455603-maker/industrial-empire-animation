@@ -93,3 +93,5 @@
 - 2026-12-11: R4.2b.2a GREEN CI №53 на 5851783 success (90/90, 240/240 SVG), RED №52 88/90 (2 ожидаемых отказа). R4.2b.2b начинается с тестов селектора пакета; общая композиция в следующем GREEN, без новых ресурсов и без изменений старых героев. CP2 открыта.
 
 - 2026-12-11: CI №54 RED, 90/92, два ожидаемых отказа (full вместо targeted, Unknown preview target). Реализованы пакетный рендер, селектор шести манифестов, проверка 180 кадров и декодирования в CI. CP2 открыта; старые видео не считаются побайтно идентичными до сверки хешей.
+
+- 2026-12-11: CI56 comparison of archived CI48/55 confirmed Dima 63/180 identical decoded frames, 117 differ (63–179); audio and profile match; Petrovich byte-identical. CI56 success 92/92; same SHA as CI55. Added opt-in diagnosis of direct stills and PSNR/SSIM; no character code changes. Results pending.

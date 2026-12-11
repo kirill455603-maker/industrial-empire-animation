@@ -14,6 +14,26 @@ function inspect(file){
  const audio=run('ffmpeg',['-v','error','-xerror','-i',file,'-map','0:a:0','-vn','-c:a','pcm_s16le','-f','hash','-hash','sha256','-']).trim();
  return {sha256:sha(file),frames,audio,profile:{width:v.width,height:v.height,fps:v.avg_frame_rate,sampleRate:a.sample_rate,channels:a.channels}};
 }
+// Independent stills bypass the H.264 encoder. Hash decoded RGBA, not PNG metadata.
+const stills=['dima-front.png','dima-contact.png','dima-swing.png','dima-side.png','dima-hand-sheet.png'];
+function stillHash(file){
+ return run('ffmpeg',['-v','error','-xerror','-i',file,'-map','0:v:0','-frames:v','1','-pix_fmt','rgba','-f','hash','-hash','sha256','-']).trim();
+}
+mkdirSync('out/regression',{recursive:true});
+function similarity(metric,base,other){
+ const path='out/regression/dima-'+metric+'.txt';
+ run('ffmpeg',['-v','error','-xerror','-i',base,'-i',other,'-filter_complex','[0:v]settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[a];[1:v]settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[b];[a][b]'+metric+'=stats_file='+path+':shortest=1','-an','-f','null','-']);
+ const key=metric==='psnr'?'psnr_avg':'All';
+ const values=readFileSync(path,'utf8').trim().split('\n').map(line=>{
+  const token=line.split(/\s+/).find(t=>t.startsWith(key+':'));
+  if(!token)throw Error('Missing '+metric+' statistic');
+  const value=token.slice(key.length+1);
+  return value==='inf'?Infinity:Number(value);
+ });
+ if(values.length!==180||values.some(v=>Number.isNaN(v)))throw Error('Unexpected '+metric+' frame statistics');
+ const finite=values.filter(Number.isFinite);
+ return {frames:values.length,exact:values.length-finite.length,minimum:finite.length?Math.min(...finite):'inf',minimumFrame:finite.length?values.indexOf(Math.min(...finite)):null,meanFinite:finite.length?finite.reduce((a,b)=>a+b,0)/finite.length:'inf'};
+}
 const report=[];
 for(const name of ['dima.mp4','petrovich-rig.mp4']){
  const b=inspect(join(baseline,name)),c=inspect(join(candidate,name));
@@ -24,4 +44,8 @@ for(const name of ['dima.mp4','petrovich-rig.mp4']){
  report.push({name,baselineSha256:b.sha256,candidateSha256:c.sha256,baselineFrames:b.frames.length,candidateFrames:c.frames.length,differentFrames:differences,sameAudio,sameProfile,classification:exact?'BYTE_IDENTICAL':!differences.length&&sameAudio&&sameProfile?'DECODED_IDENTICAL':'DECODED_DIFFERENCES'});
 }
 mkdirSync('out/regression',{recursive:true});writeFileSync('out/regression/media-comparison.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
-if(report.some(r=>r.classification==='DECODED_DIFFERENCES'))process.exitCode=1;
+const stillComparison=stills.map(name=>{const b=stillHash(join(baseline,name)),c=stillHash(join(candidate,name));return {name,baseline:b,candidate:c,decodedIdentical:b===c};});
+const detail={stills:stillComparison,psnr:similarity('psnr',join(baseline,'dima.mp4'),join(candidate,'dima.mp4')),ssim:similarity('ssim',join(baseline,'dima.mp4'),join(candidate,'dima.mp4'))};
+writeFileSync('out/regression/dima-detail.json',JSON.stringify(detail,null,2)+'\n');
+console.log(JSON.stringify(detail,null,2));
+if(report.some(r=>r.classification==='DECODED_DIFFERENCES')||stillComparison.some(r=>!r.decodedIdentical))process.exitCode=1;
