@@ -103,6 +103,20 @@ jobs:
           node -e "const s=require('./out/v2-performance-profile.json').streams[0]; if(s.codec_name!=='h264'||s.width!==540||s.height!==960||s.r_frame_rate!=='15/1'||Number(s.nb_frames)!==225) process.exit(1)"
           ffmpeg -v error -xerror -i out/v2-performance-preview.mp4 -f null -
           ffmpeg -v error -y -i out/v2-performance-preview.mp4 -vf "select='eq(n,18)+eq(n,60)+eq(n,105)+eq(n,150)+eq(n,210)'" -fps_mode vfr out/v2-performance-%02d.png
+      - name: V2 technical Russian voice probe
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_voice_probe.py
+          if ! command -v espeak-ng >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends espeak-ng
+          fi
+          timeout 3m python3 scripts/v2-voice-probe.py
+          timeout 5m npx --no-install remotion render src/index.ts V2VoicedPreview out/v2-voiced-preview.mp4 --props=out/v2-voice-props.json --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          ffmpeg -v error -xerror -i out/v2-voiced-preview.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_type,codec_name,duration,width,height,nb_frames -of json out/v2-voiced-preview.mp4 > out/v2-voiced-profile.json
+          node -e "const s=require('./out/v2-voiced-profile.json').streams;const v=s.find(x=>x.codec_type==='video'),a=s.find(x=>x.codec_type==='audio');if(!v||v.codec_name!=='h264'||v.width!==540||v.height!==960||Number(v.nb_frames)!==225||!a||a.codec_name!=='aac'||Math.abs(Number(a.duration)-15)>.15)process.exit(1)"
+          ffmpeg -v error -y -i out/v2-voiced-preview.mp4 -map 0:a:0 -ac 1 -ar 48000 -c:a pcm_s16le out/v2-voiced-decoded.wav
+          python3 -c "import wave,array,math; w=wave.open('out/v2-voiced-decoded.wav','rb'); a=array.array('h'); a.frombytes(w.readframes(w.getnframes())); assert max(map(abs,a))>200 and math.sqrt(sum(x*x for x in a)/len(a))>50"
       - name: Render V2 expression sheet
         run: timeout 5m npx --no-install remotion still src/index.ts V2ExpressionSheet out/v2-expression-sheet.png --frame=0
       - name: Render V2 style probe

@@ -20,6 +20,7 @@ import {V2WorkshopSheet} from './v2/Workshop';
 export const Root = () => (
   <>
   <Composition id="V2WorkshopSheet" component={V2WorkshopSheet} width={1080} height={1920} fps={30} durationInFrames={1}/>
+  <Composition id="V2VoicedPreview" component={PerformancePreview} width={540} height={960} fps={15} durationInFrames={225} defaultProps={{voiceFrames:[] as number[]}}/>
   <Composition id="V2PerformancePreview" component={PerformancePreview} width={540} height={960} fps={15} durationInFrames={225}/>
   <Composition id="V2ExpressionSheet" component={V2ExpressionSheet} width={1080} height={1920} fps={30} durationInFrames={1}/>
   <Composition id="V2StyleProbe" component={StyleProbe} width={1080} height={1920} fps={30} durationInFrames={1}/>
