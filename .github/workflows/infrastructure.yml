@@ -38,6 +38,12 @@ jobs:
         run: timeout 5m npm run render:still
       - name: Validate MP4
         run: npm run verify:smoke
+      - name: Render Dima rig prototype
+        run: |
+          timeout 15m npx --no-install remotion render src/index.ts DimaPrototype out/dima.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          timeout 5m npx --no-install remotion still src/index.ts DimaPrototype out/dima-front.png --frame=35
+          timeout 5m npx --no-install remotion still src/index.ts DimaPrototype out/dima-side.png --frame=125
+          node scripts/verify-dima.mjs
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
