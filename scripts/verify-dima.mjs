@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {statSync,writeFileSync} from 'node:fs';
+const path='out/dima.mp4';
+const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',path],{encoding:'utf8'}));
+const v=info.streams.find(s=>s.codec_type==='video'),a=info.streams.find(s=>s.codec_type==='audio');
+assert.ok(v && a);
+assert.equal(v.codec_name,'h264');assert.equal(a.codec_name,'aac');
+assert.equal(v.width,1080);assert.equal(v.height,1920);
+const [n,d]=v.avg_frame_rate.split('/').map(Number);assert.equal(n/d,30);
+assert.ok(Math.abs(Number(v.duration ?? info.format.duration)-6)<=1/30);
+execFileSync('ffmpeg',['-v','error','-xerror','-i',path,'-f','null','-'],{stdio:'inherit'});
+for(const file of ['out/dima-front.png','out/dima-side.png','out/dima-contact.png','out/dima-swing.png','out/dima-hand-sheet.png','out/dima-morph-01.png','out/dima-morph-02.png','out/dima-morph-03.png'])assert.ok(statSync(file).size>0);
+writeFileSync('out/dima-report.json',JSON.stringify({status:'passed',video:v,audio:a},null,2));

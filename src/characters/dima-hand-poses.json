@@ -1,0 +1,192 @@
+{
+  "characterId": "dima",
+  "revision": "0.1.0",
+  "baseRevision": "0.3.0",
+  "poses": [
+    "relaxed",
+    "open",
+    "fist"
+  ],
+  "entries": [
+    {
+      "view": "front",
+      "bone": "leftHand",
+      "pose": "relaxed",
+      "thumbEdge": "left",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/0.3.0/front/leftHand.svg",
+      "sha256": "30ae853e4ef06b7bcea689c40b9deda89325b7d9bc33cb2e9ed8911c2ad5d1d7",
+      "assetRevision": "0.3.0"
+    },
+    {
+      "view": "front",
+      "bone": "leftHand",
+      "pose": "open",
+      "thumbEdge": "left",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/hands/0.1.0/front/leftHand-open.svg",
+      "sha256": "3c72da241f2c53181805b081262ec9a5a9b937825559dce4ed297108dbbfbbdb",
+      "assetRevision": "0.1.0"
+    },
+    {
+      "view": "front",
+      "bone": "leftHand",
+      "pose": "fist",
+      "thumbEdge": "left",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/hands/0.1.0/front/leftHand-fist.svg",
+      "sha256": "9d057fe48ba47f20ca2205d1299d29be8c45b8b42de56f01360d71b6e6b7a486",
+      "assetRevision": "0.1.0"
+    },
+    {
+      "view": "front",
+      "bone": "rightHand",
+      "pose": "relaxed",
+      "thumbEdge": "right",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/0.3.0/front/rightHand.svg",
+      "sha256": "506a1d792b62c058b248394f561c403402bb0b9889302d3bbda99413d68aeb32",
+      "assetRevision": "0.3.0"
+    },
+    {
+      "view": "front",
+      "bone": "rightHand",
+      "pose": "open",
+      "thumbEdge": "right",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/hands/0.1.0/front/rightHand-open.svg",
+      "sha256": "e74e8628cb2a37ad93dd5bbdd6f1410b87f8566b6f6da0d722ab6f48a3ab17b6",
+      "assetRevision": "0.1.0"
+    },
+    {
+      "view": "front",
+      "bone": "rightHand",
+      "pose": "fist",
+      "thumbEdge": "right",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/hands/0.1.0/front/rightHand-fist.svg",
+      "sha256": "65662168079f689c2287c206dd5f06b8205d65c4e3e7d3383bc3ef5f7bd546d3",
+      "assetRevision": "0.1.0"
+    },
+    {
+      "view": "side",
+      "bone": "leftHand",
+      "pose": "relaxed",
+      "thumbEdge": "right",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/0.3.0/side/leftHand.svg",
+      "sha256": "953ea03fa2c42281332145fd69ff03987ea2cf4fcc12c78c34dcb17d79dad777",
+      "assetRevision": "0.3.0"
+    },
+    {
+      "view": "side",
+      "bone": "leftHand",
+      "pose": "open",
+      "thumbEdge": "right",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/hands/0.1.0/side/leftHand-open.svg",
+      "sha256": "7f05aa5fa43b51f21681f9fa9394aed7a0d7f75de3f8acc41101f7b08b0f4a25",
+      "assetRevision": "0.1.0"
+    },
+    {
+      "view": "side",
+      "bone": "leftHand",
+      "pose": "fist",
+      "thumbEdge": "right",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/hands/0.1.0/side/leftHand-fist.svg",
+      "sha256": "991b0589af373d4e616967a64932d8ea4f3d92f2bb668a5f611ad53280dd2ac2",
+      "assetRevision": "0.1.0"
+    },
+    {
+      "view": "side",
+      "bone": "rightHand",
+      "pose": "relaxed",
+      "thumbEdge": "right",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/0.3.0/side/rightHand.svg",
+      "sha256": "d931c1dc899ccbd80230a86a8463ef68d32f1e4b21fb361e8ebf8d3d0282ac1a",
+      "assetRevision": "0.3.0"
+    },
+    {
+      "view": "side",
+      "bone": "rightHand",
+      "pose": "open",
+      "thumbEdge": "right",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/hands/0.1.0/side/rightHand-open.svg",
+      "sha256": "746d346f4501eeefba432371d688c564c3699707311c0871650ccb7c4bba7c0d",
+      "assetRevision": "0.1.0"
+    },
+    {
+      "view": "side",
+      "bone": "rightHand",
+      "pose": "fist",
+      "thumbEdge": "right",
+      "width": 54,
+      "height": 61,
+      "pivot": [
+        27,
+        8
+      ],
+      "path": "characters/dima/hands/0.1.0/side/rightHand-fist.svg",
+      "sha256": "8b6c655dc4f57dbc19b7add62be787071d2ee4a368ec7d869a1440b3bcdfcbc8",
+      "assetRevision": "0.1.0"
+    }
+  ]
+}
