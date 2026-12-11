@@ -1,5 +1,6 @@
 import {AbsoluteFill,useCurrentFrame} from 'remotion';
 import {Worker} from './StyleProbe';
+import {WorkshopPlane,WorkshopGrain} from './Workshop';
 import {samplePerformance} from './performance.mjs';
 import spec from './style-probe.json';
 
@@ -11,14 +12,11 @@ export const PerformancePreview=()=>{
  const split=highlight?performance.text.indexOf(highlight):-1;
  return <AbsoluteFill style={{background:spec.palette.paper,color:spec.palette.ink,fontFamily:'sans-serif'}}>
  <svg width="100%" height="100%" viewBox="0 0 1080 1920">
- <defs><pattern id="v2grain" width="79" height="67" patternUnits="userSpaceOnUse"><path d="M4 13h2m21 19h1m36 17h3M51 5h1M13 57h2" stroke="#695442" strokeWidth="2" opacity=".13" strokeLinecap="round"/></pattern></defs>
- <rect width="1080" height="1920" fill="#dfbd98"/>
- <rect y="235" width="1080" height="1250" fill="#82908b"/>
- <path d="M0 620H1080M0 1110H1080" stroke="#536663" strokeWidth="15" opacity=".6"/>
- <g stroke="#52605d" strokeWidth="10"><rect x="92" y="338" width="338" height="274" rx="8" fill="#d2c8a9"/><path d="M261 340V612M92 475H430"/><rect x="720" y="680" width="265" height="480" rx="12" fill="#647777"/><path d="M740 925H968M740 1020H968" fill="none"/><rect x="794" y="736" width="117" height="87" fill="#a5aca0"/></g>
+ <WorkshopPlane plane="background"/>
+ <WorkshopPlane plane="midground"/>
  {two?<><g transform="translate(22 630) scale(1.15)"><Worker motion={performance.actors.dima}/></g><g transform="translate(530 618) scale(1.17)"><Worker older motion={performance.actors.petrovich}/></g></>:<g transform={`translate(${540-220*zoom} ${reaction?490:360}) scale(${zoom})`}><Worker older={older} motion={older?performance.actors.petrovich:performance.actors.dima}/></g>}
- <path d="M0 1450 Q540 1438 1080 1450V1920H0Z" fill="#9c7d60" stroke={spec.palette.ink} strokeWidth="9"/>
- <rect width="1080" height="1920" fill="url(#v2grain)" pointerEvents="none"/>
+ <WorkshopPlane plane="foreground"/>
+ <WorkshopGrain/>
  </svg>
  <div style={{position:'absolute',top:'3.3%',left:'5.5%',right:'5.5%',fontWeight:900,fontSize:18,letterSpacing:1}}>INDUSTRIAL EMPIRE · V2</div>
  <div style={{position:'absolute',top:'6%',left:'5.5%',fontSize:25,fontWeight:800}}>Опытный специалист</div>

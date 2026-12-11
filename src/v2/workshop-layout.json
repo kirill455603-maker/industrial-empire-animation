@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "mechanical-workshop",
+  "revision": "0.1.0",
+  "qualityStatus": "PROTOTYPE",
+  "view": "fixed-near-front",
+  "width": 1080,
+  "height": 1920,
+  "origin": "Original procedural vector artwork for Industrial Empire Animation",
+  "rights": "Original project prototype; no third-party art included; project licensing remains to be finalized",
+  "assets": [
+    {
+      "id": "workshop-wall",
+      "kind": "location",
+      "plane": "background",
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 1920
+    },
+    {
+      "id": "lathe-16k20",
+      "kind": "equipment",
+      "plane": "midground",
+      "x": 40,
+      "y": 790,
+      "width": 1000,
+      "height": 492,
+      "state": "idle"
+    },
+    {
+      "id": "workbench",
+      "kind": "furniture",
+      "plane": "foreground",
+      "x": 0,
+      "y": 1450,
+      "width": 1080,
+      "height": 470
+    },
+    {
+      "id": "drawing",
+      "kind": "prop",
+      "plane": "foreground",
+      "x": 60,
+      "y": 1466,
+      "width": 240,
+      "height": 64
+    },
+    {
+      "id": "caliper",
+      "kind": "prop",
+      "plane": "foreground",
+      "x": 770,
+      "y": 1472,
+      "width": 235,
+      "height": 46
+    }
+  ],
+  "anchors": {
+    "drawing": [
+      180,
+      1498
+    ],
+    "caliper": [
+      887,
+      1495
+    ],
+    "latheChuck": [
+      306,
+      921
+    ]
+  }
+}

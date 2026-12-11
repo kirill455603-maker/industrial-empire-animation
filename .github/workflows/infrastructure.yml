@@ -94,6 +94,8 @@ jobs:
           else
             echo "Optional draft acceptance not requested for this commit; mandatory full renders unchanged."
           fi
+      - name: Render V2 workshop sheet
+        run: timeout 5m npx --no-install remotion still src/index.ts V2WorkshopSheet out/v2-workshop-sheet.png --frame=0
       - name: Render V2 performance animatic
         run: |
           timeout 5m npx --no-install remotion render src/index.ts V2PerformancePreview out/v2-performance-preview.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
