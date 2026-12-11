@@ -16,7 +16,7 @@ import {useId} from 'react';
 type Bone = keyof typeof rig.boneParents;
 type View = 'front' | 'side';
 const ink = '#292832';
-const Face = ({view,frame}: {view:View; frame:number}) => {
+export const DimaFace = ({view,frame}: {view:View; frame:number}) => {
   const clipId=useId();
   const side=view==='side';
   const eyes=side?[143]:[75,135];
@@ -59,7 +59,7 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
     return <>
       {bone==='torso'?<DimaPelvis view={view} angle={angles.rightThigh??0} leftAngle={angles.leftThigh??0}/>:null}
       {bone==='torso'?<DimaJacket view={view} lean={motion.lean} breath={breath}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:(bone==='leftHand'||bone==='rightHand')?<DimaMorphHand frame={local} view={view} bone={bone}/>:!lower?<RigLayerImage layer={layer}/>:null}
-      {bone==='head' ? <Face view={view} frame={local}/> : null}
+      {bone==='head' ? <DimaFace view={view} frame={local}/> : null}
     </>;
   };
   return <div style={{position:'absolute',left:motion.x+motion.hipShift*1.95,top:(walking?855-(GROUND_Y-212)*1.95:870)+motion.bob*1.95,transform:'scale(1.95)',transformOrigin:'0 0'}}>
