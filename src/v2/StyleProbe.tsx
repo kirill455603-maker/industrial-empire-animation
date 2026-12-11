@@ -1,0 +1,46 @@
+import {AbsoluteFill} from 'remotion';
+import spec from './style-probe.json';
+
+const ink=spec.palette.ink;
+const Worker=({older=false}:{older?:boolean})=>{
+ const cloth=older?'#687c72':'#587d93',skin=older?'#d8a580':'#efbb95';
+ return <g stroke={ink} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round">
+ <path d="M92 344 Q66 373 57 516 L53 650 Q224 676 397 650 L389 471 Q384 387 335 350 L278 329 L161 330Z" fill={cloth}/>
+ <path d="M164 331 L221 395 L282 331 M220 396 L223 650" fill="none"/>
+ <path d="M88 430 Q68 503 84 574 L147 560 L159 456 M343 425 Q372 503 361 563 L302 554 L295 454" fill={cloth}/>
+ <path d="M111 563 Q128 546 152 557 L192 583 Q199 601 179 607 L135 597 Q105 610 98 590Z" fill={skin}/>
+ <path d="M305 553 Q329 539 348 562 Q370 582 352 598 L311 594 Q284 610 270 591Z" fill={skin}/>
+ <path d="M160 465 L204 469 L204 518 L160 514Z M247 469 L289 465 L290 514 L247 518Z" fill={older?'#52655e':'#476a81'} strokeWidth={4}/>
+ <path d="M177 300 L176 345 Q222 366 263 341 L265 299" fill={skin}/>
+ <path d="M88 173 Q57 160 60 196 Q66 232 94 222 M353 165 Q381 154 384 188 Q380 215 354 220" fill={skin}/>
+ <path d="M91 125 Q103 65 212 56 Q331 52 351 127 L355 232 Q344 302 278 326 Q220 349 157 319 Q90 294 83 230Z" fill={skin}/>
+ {older?<g><path d="M85 165 Q72 74 157 57 Q242 35 324 76 Q346 87 354 139 L332 153 Q311 99 261 107 Q205 80 153 112 L115 154Z" fill="#a9a59a"/><path d="M96 143 Q135 94 203 91 M106 157 Q141 111 204 107" fill="none" stroke="#e0d9c8" strokeWidth={4}/></g>:<path d="M83 171 L70 113 L96 116 L89 79 L129 85 L144 40 L176 61 L211 29 L238 57 L281 36 L289 64 L338 59 L329 87 L363 106 Q327 133 291 110 Q249 93 214 119 Q163 145 121 132 L107 175Z" fill="#69503b"/>}
+ <g fill="#fff5e3">
+ {older?<><path d="M121 177 Q148 165 179 176 L176 205 Q151 227 124 201Z"/><path d="M237 176 Q269 165 302 176 L295 201 Q269 226 240 203Z"/></>:<><ellipse cx="153" cy="189" rx="33" ry="38"/><ellipse cx="265" cy="184" rx="32" ry="38"/></>}
+ </g>
+ <g fill={ink} stroke="none"><ellipse cx={older?164:164} cy="190" rx="10" ry="14"/><ellipse cx="275" cy="185" rx="10" ry="14"/></g>
+ <path d={older?'M118 160 Q152 148 179 160 M237 153 Q269 145 302 160':'M121 143 L178 154 M238 150 L294 135'} fill="none" strokeWidth={12}/>
+ <path d="M213 180 Q200 215 227 225 Q239 222 242 215" fill="none" strokeWidth={5}/>
+ {older?<><path d="M169 247 Q187 229 214 244 Q240 231 270 249 Q247 272 214 259 Q187 271 169 247Z" fill="#81796c"/><path d="M183 282 Q221 289 256 277" fill="none" strokeWidth={5}/><path d="M124 233 l12 6 M283 230 l13 -5 M147 302 l12 4" fill="none" stroke="#ad795b" strokeWidth={4}/></>:<><path d="M165 247 Q219 274 269 238 Q260 299 219 301 Q178 295 165 247Z" fill="#533533"/><path d="M176 253 Q220 270 257 247 L252 267 Q219 278 184 267Z" fill="#fff3df" stroke="none"/></>}
+ <g stroke="none" fill="#c98169" opacity=".62"><ellipse cx="117" cy="237" rx="19" ry="9"/><ellipse cx="312" cy="230" rx="18" ry="9"/></g>
+ </g>;
+};
+export const StyleProbe=()=> <AbsoluteFill style={{background:spec.palette.paper,fontFamily:'sans-serif',color:ink}}>
+ <svg width="1080" height="1920" viewBox="0 0 1080 1920" aria-label="Оригинальная графическая проба двух персонажей">
+ <defs><pattern id="paper" width="79" height="67" patternUnits="userSpaceOnUse"><path d="M4 13h2m21 19h1m36 17h3M51 5h1M13 57h2" stroke="#695442" strokeWidth="2" opacity=".13" strokeLinecap="round"/></pattern></defs>
+ <rect width="1080" height="1920" fill="#dfbd98"/>
+ <rect y="280" width="1080" height="1090" fill="#82908b"/>
+ <path d="M0 620H1080M0 1110H1080" stroke="#536663" strokeWidth="15" opacity=".6"/>
+ <g stroke="#52605d" strokeWidth="10"><rect x="92" y="338" width="338" height="274" rx="8" fill="#d2c8a9"/><path d="M261 340V612M92 475H430"/><rect x="720" y="680" width="265" height="480" rx="12" fill="#647777"/><path d="M740 925H968M740 1020H968" fill="none"/><rect x="794" y="736" width="117" height="87" fill="#a5aca0"/></g>
+ <g transform="translate(22 636) scale(1.15)"><Worker/></g>
+ <g transform="translate(530 618) scale(1.17)"><Worker older/></g>
+ <path d="M0 1405 Q540 1393 1080 1405V1920H0Z" fill="#9c7d60" stroke={ink} strokeWidth="9"/>
+ <rect width="1080" height="1920" fill="url(#paper)" pointerEvents="none"/>
+ </svg>
+ <div style={{position:'absolute',top:64,left:60,right:60,fontSize:32,fontWeight:800,letterSpacing:2}}>INDUSTRIAL EMPIRE · ART DIRECTION V2</div>
+ <div style={{position:'absolute',top:117,left:60,fontSize:58,fontWeight:900}}>Заводские будни</div>
+ <div style={{position:'absolute',top:200,left:60,fontSize:30}}>Проба стиля · фиксированный ракурс</div>
+ <div style={{position:'absolute',top:1470,left:55,right:55,display:'flex',justifyContent:'space-between',fontSize:35,fontWeight:800}}><span>Дима</span><span>Петрович</span></div>
+ <div style={{position:'absolute',top:1575,left:80,right:80,background:ink,color:'#fff6e8',padding:'25px 32px',fontWeight:900,fontSize:52,textAlign:'center',lineHeight:1.15,transform:'rotate(-1deg)'}}>А <span style={{color:spec.palette.accent}}>чертёж</span> ты посмотрел?</div>
+ <div style={{position:'absolute',bottom:62,left:60,fontSize:24,color:'#fff6e8'}}>STYLE PROBE 0.1 · НЕ ПРИНЯТО</div>
+ </AbsoluteFill>;

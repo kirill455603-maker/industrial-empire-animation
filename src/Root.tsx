@@ -11,8 +11,11 @@ import {CharacterBatchSheet} from './characters/CharacterBatchSheet';
 import {CharacterPoseSheet, POSE_SHEET_FRAMES} from './characters/CharacterPoseSheet';
 import {CharacterFaceSheet, FACE_SHEET_FRAMES} from './characters/CharacterFaceSheet';
 
+import {StyleProbe} from './v2/StyleProbe';
+
 export const Root = () => (
   <>
+  <Composition id="V2StyleProbe" component={StyleProbe} width={1080} height={1920} fps={30} durationInFrames={1}/>
   <Composition id={profile.id} component={Smoke} width={profile.width}
     height={profile.height} fps={profile.fps} durationInFrames={profile.durationInFrames} />
   <Composition id="DimaPrototype" component={DimaPrototype} width={1080} height={1920} fps={PROTOTYPE_CLOCK.fps} durationInFrames={PROTOTYPE_CLOCK.frames} defaultProps={{frameStep:1}}/>

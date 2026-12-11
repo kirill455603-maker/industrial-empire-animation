@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "view": "fixed-near-front",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 450,
+  "palette": {
+    "ink": "#302b2b",
+    "paper": "#e7c7a2",
+    "steel": "#697d7d",
+    "shadow": "#526566",
+    "accent": "#efb34d",
+    "skin": "#e5b28a"
+  },
+  "characters": [
+    "dima",
+    "petrovich"
+  ],
+  "beats": [
+    {
+      "start": 0,
+      "end": 90,
+      "speaker": null,
+      "text": ""
+    },
+    {
+      "start": 90,
+      "end": 180,
+      "speaker": "dima",
+      "text": "Петрович, я программу оптимизировал!"
+    },
+    {
+      "start": 180,
+      "end": 270,
+      "speaker": "petrovich",
+      "text": "А чертёж ты посмотрел?"
+    },
+    {
+      "start": 270,
+      "end": 360,
+      "speaker": null,
+      "text": ""
+    },
+    {
+      "start": 360,
+      "end": 450,
+      "speaker": "dima",
+      "text": "А он тоже нужен?"
+    }
+  ]
+}
