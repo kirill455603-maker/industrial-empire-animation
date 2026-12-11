@@ -24,7 +24,7 @@ export const PetrovichGarment=({kind,joint,distal,bend,far}:{kind:'arm'|'leg';jo
   </g>
  </svg>;
 };
-export const PetrovichWorkwear=({view,rightAngle,leftAngle}:{view:View;rightAngle:number;leftAngle:number})=>{
+export const PetrovichWorkwear=({view,rightAngle,leftAngle,lean=0}:{view:View;rightAngle:number;leftAngle:number;lean?:number})=>{
  const front=view==='front',g=pelvisGeometry(view,rightAngle,leftAngle);
  return <svg viewBox="0 0 360 620" width={360} height={620} style={{position:'absolute',left:-180,top:-280,overflow:'visible',zIndex:0}} aria-hidden="true">
   <g transform="translate(180 280)" strokeLinecap="round" strokeLinejoin="round">
@@ -32,7 +32,7 @@ export const PetrovichWorkwear=({view,rightAngle,leftAngle}:{view:View;rightAngl
    <path d={g.outline} fill="none" stroke={ink} strokeWidth={4} strokeLinecap="butt"/>
    <path d={front?'M-57 77 Q-52 90 -35 93 M55 77 Q49 90 32 93 M-2 82 L-2 91 Q0 95 5 96':'M-42 77 Q-31 89 -17 90 M35 78 Q42 86 41 92'} fill="none" stroke="#354b59" strokeWidth={2.5}/>
   </g>
-  <g stroke={ink} strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round">
+  <g transform={`rotate(${lean} 180 352)`} stroke={ink} strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round">
    {front?<g>
     <path d="M151 215 Q113 218 91 240 L100 347 Q179 367 259 347 L267 242 Q239 220 208 215 L180 237Z" fill="#667e8c"/>
     <path d="M151 216 L135 246 168 252 180 237 192 252 226 246 208 216" fill="#91a0a5"/>
