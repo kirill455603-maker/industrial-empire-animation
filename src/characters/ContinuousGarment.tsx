@@ -17,8 +17,8 @@ export const ContinuousGarment=({kind,bend,far}:{kind:'arm'|'leg';bend:number;fa
       <path d={`M${-width*.28} 9 Q${-width*.34} ${a*.43} ${-width*.3} ${a-12}`} stroke={light} strokeWidth={2.8} opacity=".82"/>
       <path d={`M${width*.24} 12 Q${width*.36} ${a*.55} ${width*.28} ${a-9}`} stroke={far?'#263f52':'#34546d'} strokeWidth={4} opacity=".65"/>
       {!arm?<g stroke={ink} strokeWidth={2.3} fill={color}>
-        <path d="M-12 25 Q0 23 14 25 L13 51 Q1 57 -13 51Z"/>
-        <path d="M-12 29 Q0 32 13 29" fill="none"/><path d="M-9 49 Q0 52 9 49" stroke="#648baa" strokeWidth={1.7} fill="none"/>
+        <path d="M-12 57 Q0 55 14 57 L13 78 Q1 84 -13 78Z"/>
+        <path d="M-12 61 Q0 64 13 61" fill="none"/><path d="M-9 76 Q0 79 9 76" stroke="#648baa" strokeWidth={1.7} fill="none"/>
       </g>:<path d="M-12 21 Q0 24 13 20" stroke={ink} strokeWidth={1.8} opacity=".32"/>}
       <g transform={`translate(0 ${a}) rotate(${bend})`}>
         <path d={`M${-width*.27} 9 Q${-width*.33} ${b*.53} ${-width*.23} ${b-13}`} stroke={light} strokeWidth={2.8} opacity=".65"/>

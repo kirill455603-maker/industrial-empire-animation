@@ -1,5 +1,5 @@
 // Draw the garment over the original rig, preserving existing joint positions.
-import {pelvisGeometry} from './dima-pelvis.mjs';
+import {pelvisGeometry,PELVIS_STROKE} from './dima-pelvis.mjs';
 type View='front'|'side';
 const ink='#292832',blue='#47779c',pants='#3e607b';
 export const DimaPelvis=({view,angle}:{view:View;angle:number})=>{
@@ -8,7 +8,7 @@ export const DimaPelvis=({view,angle}:{view:View;angle:number})=>{
   return <svg viewBox="-110 65 220 140" width={220} height={140} style={{position:'absolute',left:-110,top:65,overflow:'visible',zIndex:0}} aria-hidden="true">
     <g strokeLinecap="round" strokeLinejoin="round">
       <path d={g.fill} fill={pants}/>
-      <path d={g.outline} fill="none" stroke={ink} strokeWidth={3.5}/>
+      <path d={g.outline} fill="none" stroke={ink} strokeWidth={PELVIS_STROKE} strokeLinecap="butt"/>
       {front?<g fill="none">
         <path d="M-65 99 Q-57 118 -36 121 M65 99 Q57 118 36 121" stroke="#28485f" strokeWidth={2.8}/>
         <path d="M0 105 L0 132 Q2 139 8 140" stroke="#28485f" strokeWidth={2.5}/>
