@@ -13,8 +13,11 @@ import {CharacterFaceSheet, FACE_SHEET_FRAMES} from './characters/CharacterFaceS
 
 import {StyleProbe,V2ExpressionSheet} from './v2/StyleProbe';
 
+import {PerformancePreview} from './v2/PerformancePreview';
+
 export const Root = () => (
   <>
+  <Composition id="V2PerformancePreview" component={PerformancePreview} width={540} height={960} fps={15} durationInFrames={225}/>
   <Composition id="V2ExpressionSheet" component={V2ExpressionSheet} width={1080} height={1920} fps={30} durationInFrames={1}/>
   <Composition id="V2StyleProbe" component={StyleProbe} width={1080} height={1920} fps={30} durationInFrames={1}/>
   <Composition id={profile.id} component={Smoke} width={profile.width}
