@@ -7,3 +7,7 @@ export function listPoses():readonly StandingPose[];
 export function samplePose(view:CharacterView,name:StandingPose,weight?:number):PoseSample;
 
 export function locomotionProfile(id:string, action:"walking"|"running"):CharacterProfile;
+
+export type BodyPose='bending'|'sitting'|'holding-tool'|'machine-work'|'phone';
+export function listBodyPoses():readonly BodyPose[];
+export function sampleBodyPose(manifest:import('./rig-render-contract').RigManifest & {characterId:string}, view:CharacterView, name:BodyPose, weight?:number): {pose:PoseSample; offsetFor?:import('./rig-render-contract').OffsetFor; thighScale?:number};

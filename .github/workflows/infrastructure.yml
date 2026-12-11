@@ -73,6 +73,8 @@ jobs:
           sha256sum out/dima.mp4 out/petrovich-rig.mp4 out/character-batch-motion.mp4
       - name: Render both views of the standing pose library
         run: timeout 5m npx --no-install remotion render src/index.ts CharacterPoseSheet out/pose-sheets --sequence --image-format=png --scale=0.5 --concurrency=2
+      - name: Render body poses, hand targets and head equipment
+        run: timeout 5m npx --no-install remotion render src/index.ts CharacterBodyPoseSheet out/body-pose-sheets --sequence --image-format=png --scale=0.5 --concurrency=2
       - name: Render expression and viseme sheets for the entire cast
         run: timeout 5m npx --no-install remotion render src/index.ts CharacterFaceSheet out/face-sheets --sequence --image-format=png --scale=0.5 --concurrency=2
       - name: Render the running preview
