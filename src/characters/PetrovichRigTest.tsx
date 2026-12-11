@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import {AbsoluteFill,Img,staticFile,useCurrentFrame} from 'remotion';
 import rig from './rig-contract.json';
 import manifest from './petrovich-manifest.json';
+import {PetrovichGarment,PetrovichWorkwear,PetrovichBootDetail} from './PetrovichWorkwear';
 
 type Bone=keyof typeof rig.boneParents;
 type View='front'|'side';
@@ -16,8 +17,18 @@ const Figure=({view,frame}:{view:View;frame:number})=>{
  const render=(bone:Bone):ReactNode=>{
   const layer=manifest.layers.find(l=>l.view===view&&l.bone===bone);
   if(!layer)throw new Error('Missing Petrovich layer '+view+'/'+bone);
+  const upper=bone.endsWith('UpperArm')||bone.endsWith('Thigh');
+  const lower=bone.endsWith('Forearm')||bone.endsWith('Shin');
+  const arm=bone.endsWith('UpperArm');
+  const left=bone.startsWith('left'),far=view==='side'&&left;
+  const child=(bone.replace(arm?'UpperArm':'Thigh',arm?'Forearm':'Shin')) as Bone;
+  const distal=(child.replace(arm?'Forearm':'Shin',arm?'Hand':'Foot')) as Bone;
+  const childLayer=upper?manifest.layers.find(l=>l.view===view&&l.bone===child):undefined;
+  const distalLayer=upper?manifest.layers.find(l=>l.view===view&&l.bone===distal):undefined;
+  if(upper&&(!childLayer||!distalLayer))throw new Error('Missing garment joint '+bone);
   return <div key={bone} style={{position:'absolute',left:layer.offset[0],top:layer.offset[1],width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${angles[bone]??0}deg)`}}>
-   <Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>
+   {bone==='torso'?<PetrovichWorkwear view={view} rightAngle={angles.rightThigh??0} leftAngle={angles.leftThigh??0}/>:upper&&childLayer&&distalLayer?<PetrovichGarment kind={arm?'arm':'leg'} joint={childLayer.offset} distal={distalLayer.offset} bend={angles[child]??0} far={far}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
+   {bone.endsWith('Foot')?<PetrovichBootDetail view={view} left={left} far={far}/>:null}
    {bones.filter(b=>rig.boneParents[b]===bone).map(render)}
   </div>;
  };
