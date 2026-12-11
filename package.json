@@ -10,7 +10,8 @@
     "render:still": "remotion still src/index.ts InfrastructureSmoke out/smoke.png --frame=45",
     "verify:smoke": "node scripts/verify-smoke.mjs",
     "plan:preview": "node scripts/render-preview.mjs --plan",
-    "render:preview": "node scripts/render-preview.mjs"
+    "render:preview": "node scripts/render-preview.mjs",
+    "audit:characters": "node scripts/audit-character-batch.mjs"
   },
   "engines": {
     "node": ">=22 <23"

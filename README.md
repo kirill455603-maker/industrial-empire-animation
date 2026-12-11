@@ -28,3 +28,6 @@ Lock-файл зафиксирован; CI использует npm ci и про
 
 ## Черновой QA персонажей
 `npm run plan:preview -- --base <SHA>` — план по проверенному предку; `npm run render:preview -- --base <SHA>` — черновой рендер на Linux runner. Без базы — полный набор. Ручной workflow `.github/workflows/preview.yml` после доступности dispatch. Выходы `out/preview/`, пометка DRAFT_NOT_READY; обязательный полный CI сохраняется. См. docs/CI_CD.md. Фактическое испытание облачного черновика ещё впереди.
+
+## Пакет персонажей
+`npm run audit:characters` — базовый план/аудит восьми героев по канону; `npm run audit:characters -- --require-base` требует полный базовый SVG-инвентарь. Не означает художественную приёмку. См. [CHARACTER_BATCH](docs/CHARACTER_BATCH.md).
