@@ -1,0 +1,4 @@
+import type {CharacterView,MotionAction} from './character-profiles.mjs';
+export type PoseSample={x:number;hipShift:number;bob:number;lean:number;angles:Record<string,number>};
+export function listActions(id:string,view:CharacterView):readonly MotionAction[];
+export function sampleAction(id:string,view:CharacterView,action:MotionAction,frame:number):PoseSample;

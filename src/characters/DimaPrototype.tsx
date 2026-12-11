@@ -2,7 +2,8 @@ import type {ReactNode} from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import rig from './rig-contract.json';
 import manifest from './dima-manifest.json';
-import {frontPose,sidePose,GROUND_Y} from './dima-motion.mjs';
+import {GROUND_Y} from './dima-motion.mjs';
+import {sampleAction} from './motion-library.mjs';
 import {ContinuousGarment} from './ContinuousGarment';
 import {DimaPelvis,DimaJacket} from './DimaWorkwear';
 import {DimaMorphHand} from './DimaMorphHand';
@@ -46,7 +47,7 @@ const Face = ({view,frame}: {view:View; frame:number}) => {
 
 const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
   const walking = view === 'side';
-  const motion=walking?sidePose(local):frontPose(local);
+  const motion=sampleAction('dima',view,walking?'walking':'standing-gesture',local);
   const breath=breathingPose(view,local);
   const angles:Partial<Record<Bone,number>>=motion.angles;
   const renderBone = (bone:Bone):ReactNode => {
@@ -59,11 +60,11 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
     const upper=bone==='neck'||isArm;
     const inset=isArm&&!walking?(bone.startsWith('left')?7:-7):0;
     const ox=layer.offset[0]+inset,oy=layer.offset[1];
-    const [left,top]=upper?upperBodyPoint(ox,oy,motion.bodyLean,breath):[ox,oy];
-    const rotation=(angles[bone]??0)+(upper?motion.bodyLean:0);
+    const [left,top]=upper?upperBodyPoint(ox,oy,motion.lean,breath):[ox,oy];
+    const rotation=(angles[bone]??0)+(upper?motion.lean:0);
     return <div key={bone} style={{position:'absolute',left,top,width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${rotation}deg)`}}>
       {bone==='torso'?<DimaPelvis view={view} angle={angles.rightThigh??0} leftAngle={angles.leftThigh??0}/>:null}
-      {bone==='torso'?<DimaJacket view={view} lean={motion.bodyLean} breath={breath}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:(bone==='leftHand'||bone==='rightHand')?<DimaMorphHand frame={local} view={view} bone={bone}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
+      {bone==='torso'?<DimaJacket view={view} lean={motion.lean} breath={breath}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:(bone==='leftHand'||bone==='rightHand')?<DimaMorphHand frame={local} view={view} bone={bone}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
       {bone==='head' ? <Face view={view} frame={local}/> : null}
       {bones.filter(child=>rig.boneParents[child]===bone).map(renderBone)}
     </div>;
@@ -81,7 +82,7 @@ export const DimaPrototype = () => {
     <div style={{position:'absolute',left:62,top:70,fontSize:34,fontWeight:700,letterSpacing:2}}>INDUSTRIAL EMPIRE · RIG TEST</div>
     <div style={{position:'absolute',left:62,top:126,fontSize:68,fontWeight:800}}>Дима</div>
     <div style={{position:'absolute',left:62,top:207,fontSize:30}}>23 года · молодой рабочий</div>
-    <div style={{position:'absolute',left:(view==='side'?sidePose(local).x:540)-180,top:1490,width:360,height:38,background:'#344951',opacity:.22,borderRadius:'50%'}}/>
+    <div style={{position:'absolute',left:(view==='side'?sampleAction('dima','side','walking',local).x:540)-180,top:1490,width:360,height:38,background:'#344951',opacity:.22,borderRadius:'50%'}}/>
     <ArticulatedDima view={view} local={local}/>
     <div style={{position:'absolute',left:62,right:62,bottom:72,padding:'28px 34px',borderRadius:24,background:'#293742',color:'#f5e8d2'}}>
       <div style={{fontSize:35,fontWeight:700}}>{view==='front'?'Фронтальный · жест':'Боковой · перекат стопы'}</div>
