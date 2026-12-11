@@ -1,0 +1,176 @@
+{
+  "viktor": {
+    "front": {
+      "path": "characters/viktor/faces/0.1.0/front/head.svg",
+      "sha256": "7aada1590384d6d8b3d6f4b250bc46c3d05fe11101a0b3d4055ea5556c8ecc18",
+      "eyes": [
+        -25,
+        25
+      ],
+      "eyeY": -80,
+      "mouthX": 0,
+      "brow": -3,
+      "hair": "#65564b",
+      "lip": "#333039",
+      "skin": "#d6a784"
+    },
+    "side": {
+      "path": "characters/viktor/faces/0.1.0/side/head.svg",
+      "sha256": "30e34363bee4046817adabe9670f7c4bc87023c77879a4c6ae0f9e38d137a6d0",
+      "eyes": [
+        54
+      ],
+      "eyeY": -80,
+      "mouthX": 57,
+      "brow": -3,
+      "hair": "#65564b",
+      "lip": "#333039",
+      "skin": "#d6a784"
+    }
+  },
+  "alexander": {
+    "front": {
+      "path": "characters/alexander/faces/0.1.0/front/head.svg",
+      "sha256": "eb31167243bc3d87e0a2bf2562287cc5e731e2a8713ab22908930c3b5bec1892",
+      "eyes": [
+        -25,
+        25
+      ],
+      "eyeY": -86,
+      "mouthX": 0,
+      "brow": 0,
+      "hair": "#554638",
+      "lip": "#d5a180",
+      "skin": "#ddad8a"
+    },
+    "side": {
+      "path": "characters/alexander/faces/0.1.0/side/head.svg",
+      "sha256": "ea53c2984d45aa008c718d6b66bc12c5c49727857f6af24f79ff15c9ffacba0b",
+      "eyes": [
+        40
+      ],
+      "eyeY": -86,
+      "mouthX": 43,
+      "brow": 0,
+      "hair": "#554638",
+      "lip": "#d5a180",
+      "skin": "#ddad8a"
+    }
+  },
+  "mikhailych": {
+    "front": {
+      "path": "characters/mikhailych/faces/0.1.0/front/head.svg",
+      "sha256": "180ed428e4311f325eaa9ec0eb640a32f939f1c2f76ea6b7a24617c1fe405c4b",
+      "eyes": [
+        -25,
+        25
+      ],
+      "eyeY": -73,
+      "mouthX": 0,
+      "brow": 4,
+      "hair": "#574637",
+      "lip": "#333039",
+      "skin": "#c99472"
+    },
+    "side": {
+      "path": "characters/mikhailych/faces/0.1.0/side/head.svg",
+      "sha256": "904c672cfc0440fffd5e8130e112b3e9af14b22d61afc37558ceb34401cdae95",
+      "eyes": [
+        53
+      ],
+      "eyeY": -73,
+      "mouthX": 56,
+      "brow": 4,
+      "hair": "#574637",
+      "lip": "#333039",
+      "skin": "#c99472"
+    }
+  },
+  "anna": {
+    "front": {
+      "path": "characters/anna/faces/0.1.0/front/head.svg",
+      "sha256": "2109eafe069d10d8cc8f83fe62c11ef1bf280135de33daf872c6529920ae85b7",
+      "eyes": [
+        -25,
+        25
+      ],
+      "eyeY": -79,
+      "mouthX": 0,
+      "brow": -1,
+      "hair": "#784d3d",
+      "lip": "#333039",
+      "skin": "#e5b699"
+    },
+    "side": {
+      "path": "characters/anna/faces/0.1.0/side/head.svg",
+      "sha256": "fab7d0404494abd89acf0aa87ee9f48e1af5177438e3391988012a387e11bcfd",
+      "eyes": [
+        40
+      ],
+      "eyeY": -79,
+      "mouthX": 43,
+      "brow": -1,
+      "hair": "#784d3d",
+      "lip": "#333039",
+      "skin": "#e5b699"
+    }
+  },
+  "semyonych": {
+    "front": {
+      "path": "characters/semyonych/faces/0.1.0/front/head.svg",
+      "sha256": "cb409dc3be5bba7c5559747b4c4626bc4ce59f7723bd59aa538a07d4c79096a2",
+      "eyes": [
+        -25,
+        25
+      ],
+      "eyeY": -67,
+      "mouthX": 0,
+      "brow": 2,
+      "hair": "#a19e92",
+      "lip": "#333039",
+      "skin": "#cf9d7e"
+    },
+    "side": {
+      "path": "characters/semyonych/faces/0.1.0/side/head.svg",
+      "sha256": "b600960885200b9516e454253f1e355f679dcf3005c5743689a05ea2f271093b",
+      "eyes": [
+        51
+      ],
+      "eyeY": -67,
+      "mouthX": 54,
+      "brow": 2,
+      "hair": "#a19e92",
+      "lip": "#333039",
+      "skin": "#cf9d7e"
+    }
+  },
+  "elena": {
+    "front": {
+      "path": "characters/elena/faces/0.1.0/front/head.svg",
+      "sha256": "4f2e6a6bc76d4cece18b495f26e0373e0b24d784e18ec09b049ea20f803c6a39",
+      "eyes": [
+        -25,
+        25
+      ],
+      "eyeY": -75,
+      "mouthX": 0,
+      "brow": -2,
+      "hair": "#514341",
+      "lip": "#333039",
+      "skin": "#e0ad91"
+    },
+    "side": {
+      "path": "characters/elena/faces/0.1.0/side/head.svg",
+      "sha256": "873eeb54209dca1eb7718b8b41f41f1563821f7141594ea3c3be8bd7de4ee3c6",
+      "eyes": [
+        44
+      ],
+      "eyeY": -75,
+      "mouthX": 47,
+      "brow": -2,
+      "hair": "#514341",
+      "lip": "#333039",
+      "skin": "#e0ad91"
+    }
+  }
+}

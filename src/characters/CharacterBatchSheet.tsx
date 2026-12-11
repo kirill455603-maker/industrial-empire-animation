@@ -7,7 +7,7 @@ import anna from './anna-manifest.json';
 import semyonych from './semyonych-manifest.json';
 import elena from './elena-manifest.json';
 import type {View} from './rig-render-contract';
-export const batchEntries=[{name:'Виктор Павлович',manifest:viktor},{name:'Александр Сергеевич',manifest:alexander},{name:'Михалыч',manifest:mikhailych},{name:'Анна',manifest:anna},{name:'Семёныч',manifest:semyonych},{name:'Елена Викторовна',manifest:elena}];
+export const batchEntries=[{name:'Виктор Павлович',id:'viktor',manifest:viktor},{name:'Александр Сергеевич',id:'alexander',manifest:alexander},{name:'Михалыч',id:'mikhailych',manifest:mikhailych},{name:'Анна',id:'anna',manifest:anna},{name:'Семёныч',id:'semyonych',manifest:semyonych},{name:'Елена Викторовна',id:'elena',manifest:elena}] as const;
 const neutral={x:0,hipShift:0,bob:0,lean:0,angles:{}};
 export const CharacterBatchSheet=()=> <AbsoluteFill style={{background:'#c7d0cd',fontFamily:'sans-serif',color:'#292832',padding:30}}>
  <div style={{fontWeight:800,fontSize:32,height:60}}>INDUSTRIAL EMPIRE · BASE RIGS · PROTOTYPE</div>

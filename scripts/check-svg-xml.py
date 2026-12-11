@@ -19,8 +19,16 @@ def audit(root):
     manifests = sorted((root / 'src/characters').glob('*-manifest.json'))
     if not manifests:
         raise ValueError('No active character manifests')
-    for manifest in manifests:
-        for layer in json.loads(manifest.read_text(encoding='utf-8'))['layers']:
+    sources = {
+        file.name: json.loads(file.read_text(encoding='utf-8'))['layers']
+        for file in manifests
+    }
+    faces = root / 'src/characters/batch-face-profiles.json'
+    if faces.exists():
+        profiles = json.loads(faces.read_text(encoding='utf-8'))
+        sources[faces.name] = [profile for views in profiles.values() for profile in views.values()]
+    for source, layers in sources.items():
+        for layer in layers:
             path = layer['path']
             try:
                 file = (public / path).resolve(strict=True)
@@ -29,7 +37,7 @@ def audit(root):
                 validate_svg(file.read_bytes())
                 count += 1
             except (OSError, ValueError, ET.ParseError) as exc:
-                errors.append(f'{manifest.name}: {path}: {exc}')
+                errors.append(f'{source}: {path}: {exc}')
     return count, errors
 
 

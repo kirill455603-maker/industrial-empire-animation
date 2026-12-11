@@ -154,7 +154,15 @@ function sideScalp(d){
  return `M ${-h+7} ${t+38} Q ${-h+3} ${t-4} -9 ${t-6} Q ${h-2} ${t-5} ${h-6} ${t+25} L ${h-7} ${t+47} Q ${h-20} ${t+37} ${part} ${t+20} Q ${-h+30} ${t+32} ${-h+23} ${t+31} L ${-h+17} -69 L ${-h+8} -56 Z`;
 }
 export function buildBaseAssets(designs,rig,hash){
- const out={},manifests={};
+ return buildAssets(designs,rig,hash,false);
+}
+
+export function buildBatchFaceAssets(designs,rig,hash){
+ return buildAssets(designs,rig,hash,true);
+}
+
+function buildAssets(designs,rig,hash,animatedHeads){
+ const out={},manifests={},profiles={};
  const ink="#333039",light="#eee5d7",stroke=`stroke="${ink}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
  const P=(d,fill,extra="")=>{if(extra!==""&&extra!=='stroke-width="0"')throw Error("Unsupported path style");return `<path d="${d}" fill="${fill}" ${extra?stroke.replace('stroke-width="3.5"',extra):stroke} />`;};
  const line=(d,fill=ink,w=2.2)=>`<path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -165,6 +173,7 @@ export function buildBaseAssets(designs,rig,hash){
   for(const view of rig.views){
    const side=view==="side",w=side?Math.round(d.body*.76):d.body,h=d.head,top=-d.headH;
    for(const bone of Object.keys(rig.boneParents)){
+    if(animatedHeads && bone!=="head")continue;
     const left=bone.startsWith("left"),sign=left?-1:1,far=side&&left;
     const c=far?d.shadow:d.coat,skin=far?d.shade:d.skin;
     const sleeve=d.kind==="vest"?d.shirt:c;
@@ -219,7 +228,7 @@ export function buildBaseAssets(designs,rig,hash){
      }
      const ey=top+72;
      const eyes=side?[h-25]:[-25,25];
-     for(const x of eyes){
+     if(!animatedHeads)for(const x of eyes){
       art+=line(`M ${x-13} ${ey-15+d.brow} Q ${x} ${ey-20} ${x+13} ${ey-14-d.brow}`,d.hair,4);
       art+=E(x,ey,13,9,light)+E(x+(side?4:1),ey+1,4.7,6,ink,false);
       art+=E(x+(side?5:2),ey-1,1.4,1.4,"#fff",false);
@@ -237,7 +246,7 @@ export function buildBaseAssets(designs,rig,hash){
       else{art+=R(-44,ey-13,38,26,6,"none");art+=R(6,ey-13,38,26,6,"none");art+=line(`M -6 ${ey-3} Q 0 ${ey-7} 6 ${ey-3}`,ink,3);}
      }
      const mx=side?h-22:0;
-     art+=line(`M ${mx-13} -26 Q ${mx} -22 ${mx+11} -27`,d.face==="beard"?"#d5a180":ink,2.8);
+     if(!animatedHeads)art+=line(`M ${mx-13} -26 Q ${mx} -22 ${mx+11} -27`,d.face==="beard"?"#d5a180":ink,2.8);
      if(d.face==="bald"||d.face==="graymustache"||d.face==="mustache")art+=line(`M ${mx-12} -14 Q ${mx} -10 ${mx+12} -14`,d.shade,2);
     }else if(bone.endsWith("UpperArm")){
      offset=[side?(left?-9:9):sign*(w-4),-78];z=far?-4:3;
@@ -269,13 +278,25 @@ export function buildBaseAssets(designs,rig,hash){
      art+=line(side?`M ${-q-4} 26 H ${q+31}`:`M ${-q-5} 25 Q 0 30 ${q+5} 25`,"#aea18e",3);
      art+=line("M -9 5 H 9 M -9 11 H 9","#b2ab9d",2);
     }else throw Error("Unexpected bone "+bone);
-    const assetRevision=bone==="head"&&side?"0.1.2":bone==="torso"||bone==="neck"||(bone==="head"&&!side)?"0.1.1":"0.1.0";
+    const assetRevision=animatedHeads?"faces/0.1.0":bone==="head"&&side?"0.1.2":bone==="torso"||bone==="neck"||(bone==="head"&&!side)?"0.1.1":"0.1.0";
     const path=`characters/${id}/${assetRevision}/${view}/${bone}.svg`;
     const content=`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="650" viewBox="0 0 400 650" data-character="${id}" data-bone="${bone}" data-view="${view}"><g transform="translate(200 325)">${art}</g></svg>\n`;
-    out["public/"+path]=content;manifest.layers.push({id:view+"-"+bone,view,bone,path,sha256:hash(content),width:400,height:650,pivot:[200,325],offset,zIndex:z,assetRevision});
+    out["public/"+path]=content;
+    if(animatedHeads){
+     (profiles[id]??={})[view]={path,sha256:hash(content),eyes:side?[h-25]:[-25,25],
+      eyeY:top+72,mouthX:side?h-22:0,brow:d.brow,hair:d.hair,
+      lip:d.face==="beard"?"#d5a180":ink,skin:d.skin};
+     continue;
+    }
+    manifest.layers.push({id:view+"-"+bone,view,bone,path,sha256:hash(content),width:400,height:650,pivot:[200,325],offset,zIndex:z,assetRevision});
    }
   }
+  if(animatedHeads)continue;
   manifests[id]=manifest;out[`src/characters/${id}-manifest.json`]=JSON.stringify(manifest,null,2)+"\n";
+ }
+ if(animatedHeads){
+  out["src/characters/batch-face-profiles.json"]=JSON.stringify(profiles,null,2)+"\n";
+  return {out,profiles};
  }
  return {out,manifests};
 }

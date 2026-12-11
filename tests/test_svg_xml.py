@@ -33,3 +33,16 @@ class SVGPreflight(unittest.TestCase):
             count, errors = m.audit(root)
             self.assertEqual(count, 1)
             self.assertEqual(len(errors), 2)
+
+
+    def test_motion_face_sources_are_parsed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / 'public').mkdir()
+            (root / 'src/characters').mkdir(parents=True)
+            (root / 'public/motion.svg').write_bytes(BAD)
+            (root / 'src/characters/demo-manifest.json').write_text('{"layers":[]}')
+            (root / 'src/characters/batch-face-profiles.json').write_text(
+                '{"demo":{"side":{"path":"motion.svg"}}}'
+            )
+            self.assertEqual(len(m.audit(root)[1]), 1)
