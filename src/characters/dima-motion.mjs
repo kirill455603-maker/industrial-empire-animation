@@ -1,7 +1,9 @@
 // Deterministic two-segment gait, in the local pixel coordinate space of rig 1.0.
 export const WALK_CYCLE=45;
 export const STANCE=.6;
-export const STEP_TRAVEL=110;
+export const STEP_TRAVEL=145;
+export const STANDING_ANKLE_Y=176;
+export const GROUND_Y=STANDING_ANKLE_Y+38;
 export const LEG_UPPER=91;
 export const LEG_LOWER=87;
 const tau=Math.PI*2;
@@ -14,15 +16,16 @@ export function legPose(frame,shift=0){
   const bob=1.3*Math.cos(tau*2*(frame/WALK_CYCLE-.05));
   const inStance=phase<STANCE;
   const t=inStance?phase/STANCE:(phase-STANCE)/(1-STANCE);
-  const baseX=inStance?33-66*t:-33+66*smooth(t);
-  const lift=inStance?0:29*Math.sin(Math.PI*t)**2;
+  const half=STEP_TRAVEL*STANCE/2;
+  const baseX=inStance?half*(1-2*t):half*(2*smooth(t)-1);
+  const lift=inStance?0:24*Math.sin(Math.PI*t)**2;
   // Screen coordinates: negative pitch raises toes, positive pitch raises heel.
   const pitch=inStance?(t<.22?-8*(1-smooth(t/.22)):t>.78?10*smooth((t-.78)/.22):0):10-18*smooth(t);
   const contactX=inStance?(t<.22?-24:t>.78?59:0):59-83*smooth(t);
   const contactY=38;
   const p=pitch*Math.PI/180;
   const x=baseX+contactX-(contactX*Math.cos(p)-contactY*Math.sin(p));
-  const y=174-bob-lift+contactY-(contactX*Math.sin(p)+contactY*Math.cos(p));
+  const y=STANDING_ANKLE_Y-bob-lift+contactY-(contactX*Math.sin(p)+contactY*Math.cos(p));
   const knee=Math.acos(clamp((x*x+y*y-LEG_UPPER**2-LEG_LOWER**2)/(2*LEG_UPPER*LEG_LOWER),-1,1));
   const thigh=Math.atan2(-x,y)-Math.atan2(LEG_LOWER*Math.sin(knee),LEG_UPPER+LEG_LOWER*Math.cos(knee));
   return {phase,inStance,x,y,bob,contactX,contactY,lift,thigh:thigh*radToDeg,knee:knee*radToDeg,foot:pitch-(thigh+knee)*radToDeg,pitch};
@@ -30,7 +33,7 @@ export function legPose(frame,shift=0){
 export function sidePose(frame){
   const l=legPose(frame,0),r=legPose(frame,.5);
   const swing=Math.sin(tau*frame/WALK_CYCLE);
-  return {x:326+frame/WALK_CYCLE*STEP_TRAVEL*1.95,bob:l.bob,bodyLean:2.4+.9*Math.cos(tau*2*frame/WALK_CYCLE),
+  return {x:255+frame/WALK_CYCLE*STEP_TRAVEL*1.95,bob:l.bob,bodyLean:2.4+.9*Math.cos(tau*2*frame/WALK_CYCLE),
     angles:{leftThigh:l.thigh,leftShin:l.knee,leftFoot:l.foot,
       rightThigh:r.thigh,rightShin:r.knee,rightFoot:r.foot,
       leftUpperArm:14*swing,rightUpperArm:-14*swing,

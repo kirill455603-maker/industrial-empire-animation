@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import rig from './rig-contract.json';
 import manifest from './dima-manifest.json';
-import {frontPose,sidePose} from './dima-motion.mjs';
+import {frontPose,sidePose,GROUND_Y} from './dima-motion.mjs';
 import {ContinuousGarment} from './ContinuousGarment';
 import {DimaPelvis,DimaJacket} from './DimaWorkwear';
 import handAssets from './dima-hand-poses.json';
@@ -69,7 +69,7 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
       {bones.filter(child=>rig.boneParents[child]===bone).map(renderBone)}
     </div>;
   };
-  return <div style={{position:'absolute',left:motion.x,top:(walking?855:870)+motion.bob*1.95,transform:'scale(1.95)',transformOrigin:'0 0'}}>
+  return <div style={{position:'absolute',left:motion.x,top:(walking?855-(GROUND_Y-212)*1.95:870)+motion.bob*1.95,transform:'scale(1.95)',transformOrigin:'0 0'}}>
     {renderBone('torso')}
   </div>;
 };

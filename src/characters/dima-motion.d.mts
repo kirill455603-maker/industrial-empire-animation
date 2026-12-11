@@ -1,6 +1,8 @@
 export const WALK_CYCLE:number;
 export const STANCE:number;
 export const STEP_TRAVEL:number;
+export const STANDING_ANKLE_Y:number;
+export const GROUND_Y:number;
 export const LEG_UPPER:number;
 export const LEG_LOWER:number;
 export function legPose(frame:number,shift?:number):{phase:number;inStance:boolean;x:number;y:number;bob:number;contactX:number;contactY:number;lift:number;thigh:number;knee:number;foot:number;pitch:number};
