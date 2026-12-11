@@ -16,3 +16,12 @@ test('expression lookup is deterministic, retains individual eye proportions and
  assert.ok(expressionFor('petrovich','neutral').eyeHeight<expressionFor('dima','neutral').eyeHeight);
  assert.equal(expressionFor('petrovich','surprise').eyeHeight,expressionFor('dima','surprise').eyeHeight);
 });
+
+test('both pupils remain inside the inset eye ellipse for every authored expression',()=>{
+ for(const character of ['dima','petrovich'])for(const id of EXPRESSION_IDS){
+  const e=expressionFor(character,id);
+  assert.ok(e.pupilWidth>0&&e.pupilHeight>=2,character+' '+id+' pupil size');
+  const bound=((Math.abs(e.pupilX)+e.pupilWidth)/28)**2+((Math.abs(e.pupilY)+e.pupilHeight)/(e.eyeHeight-4))**2;
+  assert.ok(bound<=1+1e-10,character+' '+id+' pupil outside inset eye: '+bound);
+ }
+});

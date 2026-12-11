@@ -18,7 +18,7 @@ export const Worker=({older=false,expression}:{older?:boolean;expression?:Expres
  <path d="M91 125 Q103 65 212 56 Q331 52 351 127 L355 232 Q344 302 278 326 Q220 349 157 319 Q90 294 83 230Z" fill={skin}/>
  {older?<g><path d="M85 165 Q72 74 157 57 Q242 35 324 76 Q346 87 354 139 L332 153 Q311 99 261 107 Q205 80 153 112 L115 154Z" fill="#a9a59a"/><path d="M96 143 Q135 94 203 91 M106 157 Q141 111 204 107" fill="none" stroke="#e0d9c8" strokeWidth={4}/></g>:<path d="M83 171 L70 113 L96 116 L89 79 L129 85 L144 40 L176 61 L211 29 L238 57 L281 36 L289 64 L338 59 L329 87 L363 106 Q327 133 291 110 Q249 93 214 119 Q163 145 121 132 L107 175Z" fill="#69503b"/>}
  {e?<g><g fill="#fff5e3"><ellipse cx="153" cy="189" rx="33" ry={e.eyeHeight}/><ellipse cx="265" cy="184" rx="32" ry={e.eyeHeight}/></g>
- <g fill={ink} stroke="none"><ellipse cx={153+e.pupilX} cy={189+e.pupilY} rx="10" ry={Math.min(14,e.eyeHeight-4)}/><ellipse cx={265+e.pupilX} cy={184+e.pupilY} rx="10" ry={Math.min(14,e.eyeHeight-4)}/></g>
+ <g fill={ink} stroke="none"><ellipse cx={153+e.pupilX} cy={189+e.pupilY} rx={e.pupilWidth} ry={e.pupilHeight}/><ellipse cx={265+e.pupilX} cy={184+e.pupilY} rx={e.pupilWidth} ry={e.pupilHeight}/></g>
  <path d={e.leftBrow+' '+e.rightBrow} fill="none" strokeWidth={12}/></g>:<>
  <g fill="#fff5e3">
  {older?<><path d="M121 177 Q148 165 179 176 L176 205 Q151 227 124 201Z"/><path d="M237 176 Q269 165 302 176 L295 201 Q269 226 240 203Z"/></>:<><ellipse cx="153" cy="189" rx="33" ry="38"/><ellipse cx="265" cy="184" rx="32" ry="38"/></>}
