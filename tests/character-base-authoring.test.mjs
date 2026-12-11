@@ -32,3 +32,20 @@ test('corrected revision changes only the 30 malformed layers and retains immuta
   }
  }assert.equal(changed,30);assert.equal(unchanged,150);
 });
+
+for(const [id,design] of Object.entries(BATCH_DESIGNS)){
+ test(id+' scalp silhouette follows the authored front and side head views',()=>{
+  const m=JSON.parse(read('src/characters/'+id+'-manifest.json'));
+  const scalp=view=>{
+   const head=m.layers.find(l=>l.view===view&&l.bone==='head');
+   assert.ok(head);
+   const svg=read('public/'+head.path);
+   // The first hair-coloured filled path is the scalp, before eyebrows and facial hair.
+   const hair=Array.from(svg.matchAll(/<path\b[^>]*\bd="([^"]+)"[^>]*\bfill="([^"]+)"[^>]*>/g)).find(match=>match[2]===design.hair);
+   assert.ok(hair,id+' '+view+' missing scalp');
+   assert.ok(svg.includes('data-bone="head"'));
+   return hair[1];
+  };
+  assert.notEqual(scalp('front'),scalp('side'),id+' profile reuses frontal scalp silhouette');
+ });
+}
