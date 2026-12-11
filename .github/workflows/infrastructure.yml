@@ -138,6 +138,26 @@ jobs:
           ffmpeg -v error -xerror -i out/v2-piper-preview.mp4 -f null -
           ffmpeg -v error -y -i out/v2-piper-preview.mp4 -map 0:a:0 -ac 1 -ar 48000 -c:a pcm_s16le out/v2-piper-decoded.wav
           python3 -c "import wave,array,math; w=wave.open('out/v2-piper-decoded.wav','rb'); a=array.array('h'); a.frombytes(w.readframes(w.getnframes())); assert abs(len(a)/48000-15)<.15 and max(map(abs,a))>200 and math.sqrt(sum(x*x for x in a)/len(a))>50"
+      - name: Check V2 scene audio mix
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_scene_mix.py
+      - name: Render V2 full-resolution review scene
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" != *"[scene-review]"* ]]; then
+            echo "Optional scene review not requested."
+            exit 0
+          fi
+          timeout 3m python3 scripts/v2-scene-mix.py
+          timeout 8m npx --no-install remotion render src/index.ts V2SceneReview out/v2-scene-review.mp4 --props=out/v2-scene-props.json --codec=h264 --audio-codec=aac --audio-bitrate=192k --enforce-audio-track --concurrency=2
+          ffmpeg -v error -xerror -i out/v2-scene-review.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration,channels,sample_rate -of json out/v2-scene-review.mp4 > out/v2-scene-review-profile.json
+          node -e "const s=require('./out/v2-scene-review-profile.json').streams;const v=s.find(x=>x.codec_type==='video'),a=s.find(x=>x.codec_type==='audio');if(!v||v.codec_name!=='h264'||v.width!==1080||v.height!==1920||v.r_frame_rate!=='30/1'||Number(v.nb_frames)!==450||!a||a.codec_name!=='aac'||a.channels!==2||Math.abs(Number(a.duration)-15)>.15)process.exit(1)"
+          ffmpeg -hide_banner -nostats -i out/v2-scene-review.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=7:print_format=json -vn -f null - 2> out/v2-scene-final-loudness.txt
+          python3 -c "import json,re; s=json.loads(re.findall(r'\{[^{}]*\"input_i\"[^{}]*\}',open('out/v2-scene-final-loudness.txt').read())[-1]); assert abs(float(s['input_i'])+14)<=1.5 and float(s['input_tp'])<=-1"
+          ffmpeg -v error -y -i out/v2-scene-review.mp4 -vf "select='eq(n,36)+eq(n,120)+eq(n,210)+eq(n,300)+eq(n,420)'" -fps_mode vfr out/v2-scene-review-%02d.png
       - name: Render V2 expression sheet
         run: timeout 5m npx --no-install remotion still src/index.ts V2ExpressionSheet out/v2-expression-sheet.png --frame=0
       - name: Render V2 style probe
