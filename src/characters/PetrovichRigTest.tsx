@@ -4,6 +4,7 @@ import rig from './rig-contract.json';
 import manifest from './petrovich-manifest.json';
 import {walkPose,upperPoint,ANKLE,UPPER,LOWER,SCALE} from './petrovich-motion.mjs';
 import {PetrovichGarment,PetrovichWorkwear,PetrovichBootDetail} from './PetrovichWorkwear';
+import {PetrovichFace} from './PetrovichFace';
 
 type Bone=keyof typeof rig.boneParents;
 type View='front'|'side';
@@ -33,6 +34,7 @@ const Figure=({view,frame}:{view:View;frame:number})=>{
   return <div key={bone} style={{position:'absolute',left:leftPos,top:topPos,width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${(angles[bone]??0)+(tilt?lean:0)}deg)`}}>
    {bone==='torso'?<PetrovichWorkwear view={view} rightAngle={angles.rightThigh??0} leftAngle={angles.leftThigh??0} lean={lean}/>:upper&&childLayer&&distalLayer?<PetrovichGarment kind={arm?'arm':'leg'} joint={childLayer.offset} distal={distalLayer.offset} bend={angles[child]??0} far={far}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
    {bone.endsWith('Foot')?<PetrovichBootDetail view={view} left={left} far={far}/>:null}
+   {bone==='head'?<PetrovichFace view={view} frame={frame} pivot={layer.pivot}/>:null}
    {bones.filter(b=>rig.boneParents[b]===bone).map(render)}
   </div>;
  };
@@ -46,6 +48,6 @@ export const PetrovichRigTest=()=>{
   <div style={{position:'absolute',left:60,top:215,fontSize:30}}>58 лет · опытный токарь</div>
   <div style={{position:'absolute',left:(view==='side'?walkPose(frame%90).x:540)-180,top:1450,width:360,height:38,background:'#344951',opacity:.22,borderRadius:'50%'}}/>
   <Figure view={view} frame={frame%90}/>
-  <div style={{position:'absolute',left:60,right:60,bottom:72,padding:30,borderRadius:24,background:'#293742',color:'#f5e8d2',fontSize:30}}>{view==='front'?'Фронтальный · проверка жеста':'Профиль · размеренная походка'}<div style={{fontSize:24,marginTop:12}}>Технический риг 0.1.0 · без озвучки · {frame+1}/180</div></div>
+  <div style={{position:'absolute',left:60,right:60,bottom:72,padding:30,borderRadius:24,background:'#293742',color:'#f5e8d2',fontSize:30}}>{view==='front'?'Фронтальный · проверка жеста':'Профиль · размеренная походка'}<div style={{fontSize:24,marginTop:12}}>Технический риг 0.2.0 · демонстрационные виземы · {frame+1}/180</div></div>
  </AbsoluteFill>;
 };

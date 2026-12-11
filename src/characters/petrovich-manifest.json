@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "petrovich",
-  "revision": "0.1.0",
+  "revision": "0.2.0",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -53,8 +53,8 @@
       "id": "front-head",
       "view": "front",
       "bone": "head",
-      "path": "characters/petrovich/0.1.0/front/head.svg",
-      "sha256": "653b171b5cbd9ae3f768098d2ede2441a68f4fcab5dc785976c88143d231ac84",
+      "path": "characters/petrovich/0.2.0/front/head.svg",
+      "sha256": "3ea4f4b9724f6dd5d5ed7b110b605cbfaba8e89aa01e8afc0659ed349a58ee9c",
       "width": 360,
       "height": 620,
       "pivot": [
@@ -66,7 +66,7 @@
         -17
       ],
       "zIndex": 4,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.2.0"
     },
     {
       "id": "front-leftUpperArm",
@@ -338,8 +338,8 @@
       "id": "side-head",
       "view": "side",
       "bone": "head",
-      "path": "characters/petrovich/0.1.0/side/head.svg",
-      "sha256": "9930812272a5f1dc8f5c14ecd0cef59606a6897e41a0969a2d36f5faac0ebbe9",
+      "path": "characters/petrovich/0.2.0/side/head.svg",
+      "sha256": "8da171f4f233a40ff303da49bfb8838f9f6944283c497a863f9267eb0287ba0c",
       "width": 360,
       "height": 620,
       "pivot": [
@@ -351,7 +351,7 @@
         -17
       ],
       "zIndex": 4,
-      "assetRevision": "0.1.0"
+      "assetRevision": "0.2.0"
     },
     {
       "id": "side-leftUpperArm",
