@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "rigVersion": "1.0.0",
+  "views": [
+    "front",
+    "side"
+  ],
+  "coordinateSpace": {
+    "units": "pixels",
+    "origin": "top-left",
+    "xDirection": "right",
+    "yDirection": "down",
+    "pivot": "local to each layer"
+  },
+  "boneParents": {
+    "torso": null,
+    "neck": "torso",
+    "head": "neck",
+    "leftUpperArm": "torso",
+    "leftForearm": "leftUpperArm",
+    "leftHand": "leftForearm",
+    "rightUpperArm": "torso",
+    "rightForearm": "rightUpperArm",
+    "rightHand": "rightForearm",
+    "leftThigh": "torso",
+    "leftShin": "leftThigh",
+    "leftFoot": "leftShin",
+    "rightThigh": "torso",
+    "rightShin": "rightThigh",
+    "rightFoot": "rightShin"
+  },
+  "faceLayers": [
+    "eyebrows",
+    "eyelids",
+    "pupils",
+    "mouth",
+    "cheeks"
+  ],
+  "emotions": [
+    "neutral",
+    "joy",
+    "laughter",
+    "sarcasm",
+    "anger",
+    "irritation",
+    "surprise",
+    "fear",
+    "sadness",
+    "thoughtful",
+    "discontent",
+    "fatigue",
+    "embarrassment",
+    "confusion",
+    "confidence",
+    "suspicion"
+  ],
+  "poses": [
+    "standing",
+    "sitting",
+    "walking",
+    "running",
+    "bending",
+    "arms-crossed",
+    "hands-on-hips",
+    "pointing",
+    "shrugging",
+    "holding-tool",
+    "machine-work",
+    "phone"
+  ],
+  "visemes": [
+    "rest",
+    "a",
+    "o",
+    "u",
+    "ie",
+    "mbp",
+    "fv",
+    "consonants"
+  ],
+  "assetRequirements": {
+    "raster": "transparent WebP",
+    "sourceRaster": "PNG",
+    "vector": "SVG",
+    "revision": "immutable semver",
+    "requiredManifestFields": [
+      "characterId",
+      "revision",
+      "rigVersion",
+      "views",
+      "layers",
+      "origin",
+      "rights",
+      "qualityStatus"
+    ],
+    "requiredLayerFields": [
+      "id",
+      "bone",
+      "path",
+      "sha256",
+      "pivot",
+      "offset",
+      "zIndex"
+    ],
+    "readyRequires": "verified files, both views, rights, compatible rig, rendered visual QA"
+  }
+}
