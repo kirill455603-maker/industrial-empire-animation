@@ -64,7 +64,7 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
     const rotation=(angles[bone]??0)+(upper?motion.bodyLean:0);
     return <div key={bone} style={{position:'absolute',left,top,width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${rotation}deg)`}}>
       {bone==='torso'?<DimaPelvis view={view} angle={angles.rightThigh??0}/>:null}
-      {bone==='torso'?<DimaJacket view={view} lean={motion.bodyLean}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:!lower?<Img src={staticFile(hand?.path??layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0,transform:bone==='torso'?`rotate(${motion.bodyLean}deg)`:undefined,transformOrigin:bone==='torso'?`${layer.pivot[0]}px ${layer.pivot[1]+111}px`:undefined}}/>:null}
+      {bone==='torso'?<DimaJacket view={view} lean={motion.bodyLean}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:!lower?<Img src={staticFile(hand?.path??layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
       {bone==='head' ? <Face view={view} blink={(local>=18&&local<=21)||(local>=63&&local<=66)} surprised={!walking&&local>=30&&local<47} viseme={viseme}/> : null}
       {bones.filter(child=>rig.boneParents[child]===bone).map(renderBone)}
     </div>;
