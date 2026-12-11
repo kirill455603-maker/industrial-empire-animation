@@ -3,12 +3,31 @@ import {Smoke} from './Smoke';
 import profile from './profile.json';
 import {DimaPrototype} from './characters/DimaPrototype';
 import {DimaHandSheet} from './characters/DimaHandSheet';
+import {PetrovichModelSheet} from './characters/PetrovichModelSheet';
+import {PetrovichRigTest} from './characters/PetrovichRigTest';
+import {PROTOTYPE_CLOCK,DRAFT_CLOCK} from './characters/prototype-clock.mjs';
+import {CharacterBatchMotion} from './characters/CharacterBatchMotion';
+import {CharacterBatchSheet} from './characters/CharacterBatchSheet';
+import {CharacterPoseSheet, POSE_SHEET_FRAMES} from './characters/CharacterPoseSheet';
+import {CharacterFaceSheet, FACE_SHEET_FRAMES} from './characters/CharacterFaceSheet';
 
 export const Root = () => (
   <>
   <Composition id={profile.id} component={Smoke} width={profile.width}
     height={profile.height} fps={profile.fps} durationInFrames={profile.durationInFrames} />
-  <Composition id="DimaPrototype" component={DimaPrototype} width={1080} height={1920} fps={30} durationInFrames={180}/>
+  <Composition id="DimaPrototype" component={DimaPrototype} width={1080} height={1920} fps={PROTOTYPE_CLOCK.fps} durationInFrames={PROTOTYPE_CLOCK.frames} defaultProps={{frameStep:1}}/>
+  <Composition id="DimaCP2" component={DimaPrototype} width={1080} height={1920} fps={PROTOTYPE_CLOCK.fps} durationInFrames={PROTOTYPE_CLOCK.frames} defaultProps={{frameStep:1,faceReview:true}}/>
+  <Composition id="DimaDraft" component={DimaPrototype} width={1080} height={1920} fps={DRAFT_CLOCK.fps} durationInFrames={DRAFT_CLOCK.frames} defaultProps={{frameStep:DRAFT_CLOCK.step}}/>
   <Composition id="DimaHandSheet" component={DimaHandSheet} width={1080} height={1920} fps={30} durationInFrames={1}/>
+  <Composition id="PetrovichModelSheet" component={PetrovichModelSheet} width={1080} height={1920} fps={30} durationInFrames={1}/>
+  <Composition id="PetrovichRigTest" component={PetrovichRigTest} width={1080} height={1920} fps={PROTOTYPE_CLOCK.fps} durationInFrames={PROTOTYPE_CLOCK.frames} defaultProps={{frameStep:1}}/>
+  <Composition id="PetrovichDraft" component={PetrovichRigTest} width={1080} height={1920} fps={DRAFT_CLOCK.fps} durationInFrames={DRAFT_CLOCK.frames} defaultProps={{frameStep:DRAFT_CLOCK.step}}/>
+  <Composition id="CharacterBatchSheet" component={CharacterBatchSheet} width={1080} height={1920} fps={30} durationInFrames={1}/>
+  <Composition id="CharacterFaceSheet" component={CharacterFaceSheet} width={1080} height={1920} fps={30} durationInFrames={FACE_SHEET_FRAMES}/>
+  <Composition id="CharacterBodyPoseSheet" component={CharacterPoseSheet} width={1080} height={1920} fps={30} durationInFrames={POSE_SHEET_FRAMES} defaultProps={{body:true}}/>
+  <Composition id="CharacterPoseSheet" component={CharacterPoseSheet} width={1080} height={1920} fps={30} durationInFrames={POSE_SHEET_FRAMES}/>
+  <Composition id="CharacterBatchMotion" component={CharacterBatchMotion} width={1080} height={1920} fps={PROTOTYPE_CLOCK.fps} durationInFrames={PROTOTYPE_CLOCK.frames} defaultProps={{frameStep:1}}/>
+  <Composition id="CharacterRunDraft" component={CharacterBatchMotion} width={1080} height={1920} fps={DRAFT_CLOCK.fps} durationInFrames={23} defaultProps={{frameStep:DRAFT_CLOCK.step,run:true}}/>
+  <Composition id="CharacterBatchDraft" component={CharacterBatchMotion} width={1080} height={1920} fps={DRAFT_CLOCK.fps} durationInFrames={DRAFT_CLOCK.frames} defaultProps={{frameStep:DRAFT_CLOCK.step}}/>
   </>
 );

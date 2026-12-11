@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -32,6 +34,10 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - name: Validate active SVG XML before rendering
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_svg_xml.py
+          python3 scripts/check-svg-xml.py
       - name: Smoke render
         run: timeout 15m npm run render:smoke
       - name: Key frame
@@ -48,6 +54,46 @@ jobs:
           timeout 5m npx --no-install remotion still src/index.ts DimaHandSheet out/dima-hand-sheet.png --frame=0
           ffmpeg -v error -y -i out/dima.mp4 -vf "select='eq(n,19)+eq(n,47)+eq(n,65)'" -fps_mode vfr out/dima-morph-%02d.png
           node scripts/verify-dima.mjs
+      - name: Render Dima with shared facial controls in both views
+        run: |
+          timeout 10m npx --no-install remotion render src/index.ts DimaCP2 out/dima-cp2.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          node scripts/verify-batch-motion.mjs out/dima-cp2.mp4
+      - name: Render Petrovich model sheet
+        run: timeout 5m npx --no-install remotion still src/index.ts PetrovichModelSheet out/petrovich-model.png --frame=0
+      - name: Render Petrovich rig test
+        run: |
+          timeout 15m npx --no-install remotion render src/index.ts PetrovichRigTest out/petrovich-rig.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          ffmpeg -v error -i out/petrovich-rig.mp4 -f null -
+          ffmpeg -v error -y -i out/petrovich-rig.mp4 -vf "select='eq(n,0)+eq(n,35)+eq(n,90)+eq(n,125)'" -fps_mode vfr out/petrovich-rig-%02d.png
+      - name: Audit complete base character inventory and render batch sheet
+        run: |
+          npm run --silent audit:characters -- --require-base > out/character-audit.json
+          timeout 5m npx --no-install remotion still src/index.ts CharacterBatchSheet out/character-batch.png --frame=0
+      - name: Render and verify batch motion
+        run: |
+          timeout 10m npx --no-install remotion render src/index.ts CharacterBatchMotion out/character-batch-motion.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          node scripts/verify-batch-motion.mjs
+          ffmpeg -v error -y -i out/character-batch-motion.mp4 -vf "select='eq(n,0)+eq(n,35)+eq(n,90)+eq(n,125)+eq(n,179)'" -fps_mode vfr out/character-batch-motion-%02d.png
+          sha256sum out/dima.mp4 out/petrovich-rig.mp4 out/character-batch-motion.mp4
+      - name: Render both views of the standing pose library
+        run: timeout 5m npx --no-install remotion render src/index.ts CharacterPoseSheet out/pose-sheets --sequence --image-format=png --scale=0.5 --concurrency=2
+      - name: Render body poses, hand targets and head equipment
+        run: timeout 5m npx --no-install remotion render src/index.ts CharacterBodyPoseSheet out/body-pose-sheets --sequence --image-format=png --scale=0.5 --concurrency=2
+      - name: Render expression and viseme sheets for the entire cast
+        run: timeout 5m npx --no-install remotion render src/index.ts CharacterFaceSheet out/face-sheets --sequence --image-format=png --scale=0.5 --concurrency=2
+      - name: Render the running preview
+        run: timeout 5m npx --no-install remotion render src/index.ts CharacterRunDraft out/character-run-draft.mp4 --scale=0.5 --codec=h264 --concurrency=2
+      - name: Opt-in draft acceptance (full draft set, 15 minute limit)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" == *"[preview-check]"* ]]; then
+            npm run render:preview
+          else
+            echo "Optional draft acceptance not requested for this commit; mandatory full renders unchanged."
+          fi
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:

@@ -1,0 +1,50 @@
+name: Character draft preview
+on:
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: 'Optional verified ancestor commit SHA; empty or unknown uses full draft set'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: infrastructure-checks
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require committed lockfile
+        run: git ls-files --error-unmatch package-lock.json
+      - name: Install media verification tools
+        run: |
+          if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - name: Validate active SVG XML before rendering
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_svg_xml.py
+          python3 scripts/check-svg-xml.py
+      - name: Render selected draft targets
+        env:
+          BASE_SHA: ${{ inputs.base_sha }}
+        run: npm run render:preview -- --base "$BASE_SHA"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: character-draft-not-ready
+          path: out/preview/
+          retention-days: 7
+          if-no-files-found: warn

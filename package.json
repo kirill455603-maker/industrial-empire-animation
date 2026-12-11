@@ -8,7 +8,10 @@
     "test": "node --test tests/*.test.mjs",
     "render:smoke": "remotion render src/index.ts InfrastructureSmoke out/smoke.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2",
     "render:still": "remotion still src/index.ts InfrastructureSmoke out/smoke.png --frame=45",
-    "verify:smoke": "node scripts/verify-smoke.mjs"
+    "verify:smoke": "node scripts/verify-smoke.mjs",
+    "plan:preview": "node scripts/render-preview.mjs --plan",
+    "render:preview": "node scripts/render-preview.mjs",
+    "audit:characters": "node scripts/audit-character-batch.mjs"
   },
   "engines": {
     "node": ">=22 <23"
