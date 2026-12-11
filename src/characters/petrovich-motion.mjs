@@ -12,7 +12,8 @@ export function bootSupport(pitch){
 export function legPose(frame,shift=0){
  const phase=((frame/CYCLE+shift)%1+1)%1,bob=1.2*Math.cos(tau*2*(frame/CYCLE-.05));
  const inStance=phase<STANCE,t=inStance?phase/STANCE:(phase-STANCE)/(1-STANCE),half=TRAVEL*STANCE/2;
- const baseX=inStance?half*(1-2*t):half*(2*smooth(t)-1);
+ // Match the stance derivative at both ends of swing (cubic Hermite).
+ const baseX=inStance?half*(1-2*t):half*(2*smooth(t)-1)-TRAVEL*(1-STANCE)*t*(1-t)*(1-2*t);
  const pitch=inStance?(t<.22?-6*(1-smooth(t/.22)):t>.78?7*smooth((t-.78)/.22):0):7-13*smooth(t);
  const contactX=inStance?(t<.22?-31:t>.78?61:0):61-92*smooth(t);
  const a=rad(pitch),lift=inStance?0:20*Math.sin(Math.PI*t)**2;
