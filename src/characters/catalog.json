@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "source": "docs/CHARACTERS.md",
+  "prototypeId": "dima",
+  "characters": [
+    {
+      "id": "viktor",
+      "name": "Виктор Павлович",
+      "role": "Директор завода",
+      "age": 52,
+      "personality": "Амбициозный, уверенный, строит масштабные планы; недооценивает реальные возможности",
+      "catchphrase": "Нам нужно увеличить производство вдвое!",
+      "appearance": {
+        "description": "Крупное телосложение, залысины",
+        "baseOutfit": "Тёмно-синий костюм"
+      },
+      "voice": {
+        "timbre": "Глубокий, уверенный",
+        "speech": "Энергичная, властная",
+        "status": "PROFILE_ONLY"
+      },
+      "assetStatus": "PLANNED",
+      "assetRevisions": [],
+      "firstPublishedEpisode": null
+    },
+    {
+      "id": "alexander",
+      "name": "Александр Сергеевич",
+      "role": "Главный инженер",
+      "age": 46,
+      "personality": "Рациональный, технически грамотный, изобретательный; усложняет простые решения",
+      "catchphrase": "Теоретически это должно работать.",
+      "appearance": {
+        "description": "Худощавый, очки, аккуратная борода",
+        "baseOutfit": "Серо-синяя рабочая куртка"
+      },
+      "voice": {
+        "timbre": "Средний, спокойный",
+        "speech": "Рассудительная, аналитическая",
+        "status": "PROFILE_ONLY"
+      },
+      "assetStatus": "PLANNED",
+      "assetRevisions": [],
+      "firstPublishedEpisode": null
+    },
+    {
+      "id": "mikhailych",
+      "name": "Михалыч",
+      "role": "Начальник цеха",
+      "age": 55,
+      "personality": "Строгий, требовательный, прямолинейный; переживает за выполнение плана",
+      "catchphrase": "Мне нужен результат, а не объяснения!",
+      "appearance": {
+        "description": "Широкоплечий, густые усы",
+        "baseOutfit": "Тёмно-зелёная спецодежда"
+      },
+      "voice": {
+        "timbre": "Низкий, грубоватый",
+        "speech": "Резкая, командная",
+        "status": "PROFILE_ONLY"
+      },
+      "assetStatus": "PLANNED",
+      "assetRevisions": [],
+      "firstPublishedEpisode": null
+    },
+    {
+      "id": "petrovich",
+      "name": "Петрович",
+      "role": "Опытный токарь",
+      "age": 58,
+      "personality": "Опытный мастер, саркастичный, спокойный; предпочитает опыт теориям",
+      "catchphrase": "Я на этом станке ещё до тебя работал.",
+      "appearance": {
+        "description": "Седина, щетина, массивные руки",
+        "baseOutfit": "Потёртая синяя спецодежда"
+      },
+      "voice": {
+        "timbre": "Низкий, с хрипотцой",
+        "speech": "Неторопливая, саркастичная",
+        "status": "PROFILE_ONLY"
+      },
+      "assetStatus": "PLANNED",
+      "assetRevisions": [],
+      "firstPublishedEpisode": null
+    },
+    {
+      "id": "dima",
+      "name": "Дима",
+      "role": "Молодой рабочий",
+      "age": 23,
+      "personality": "Любознательный, энергичный, немного самоуверенный; попадает в нелепые ситуации",
+      "catchphrase": "А что будет, если нажать сюда?",
+      "appearance": {
+        "description": "Молодое лицо, взъерошенные волосы",
+        "baseOutfit": "Новая синяя спецодежда"
+      },
+      "voice": {
+        "timbre": "Молодой, звонкий",
+        "speech": "Быстрая, эмоциональная",
+        "status": "PROFILE_ONLY"
+      },
+      "assetStatus": "PLANNED",
+      "assetRevisions": [],
+      "firstPublishedEpisode": null
+    },
+    {
+      "id": "anna",
+      "name": "Анна",
+      "role": "Технолог",
+      "age": 32,
+      "personality": "Внимательная, принципиальная, перфекционист; следит за технологией",
+      "catchphrase": "А по чертежу вы смотрели?",
+      "appearance": {
+        "description": "Каштановые волосы, собранные в пучок",
+        "baseOutfit": "Светло-серая рабочая куртка"
+      },
+      "voice": {
+        "timbre": "Чёткий, средний",
+        "speech": "Уверенная, аргументированная",
+        "status": "PROFILE_ONLY"
+      },
+      "assetStatus": "PLANNED",
+      "assetRevisions": [],
+      "firstPublishedEpisode": null
+    },
+    {
+      "id": "semyonych",
+      "name": "Семёныч",
+      "role": "Кладовщик",
+      "age": 61,
+      "personality": "Хитрый, хозяйственный, бережливый; знает запасы, не всегда готов их выдавать",
+      "catchphrase": "На складе есть. Но не для вас.",
+      "appearance": {
+        "description": "Коренастый, седые усы",
+        "baseOutfit": "Коричневый рабочий жилет"
+      },
+      "voice": {
+        "timbre": "Приглушённый, возрастной",
+        "speech": "Медленная, хитроватая",
+        "status": "PROFILE_ONLY"
+      },
+      "assetStatus": "PLANNED",
+      "assetRevisions": [],
+      "firstPublishedEpisode": null
+    },
+    {
+      "id": "elena",
+      "name": "Елена Викторовна",
+      "role": "Бухгалтер",
+      "age": 43,
+      "personality": "Практичная, невозмутимая, экономная; возвращает коллег к финансовой реальности",
+      "catchphrase": "А бюджет на это кто согласовал?",
+      "appearance": {
+        "description": "Короткая стрижка, очки",
+        "baseOutfit": "Бордовый жакет"
+      },
+      "voice": {
+        "timbre": "Низкий женский",
+        "speech": "Спокойная, невозмутимая",
+        "status": "PROFILE_ONLY"
+      },
+      "assetStatus": "PLANNED",
+      "assetRevisions": [],
+      "firstPublishedEpisode": null
+    }
+  ],
+  "relationships": [
+    {
+      "a": "viktor",
+      "b": "elena",
+      "basis": "Амбиции против бюджета"
+    },
+    {
+      "a": "viktor",
+      "b": "mikhailych",
+      "basis": "Планы против возможностей"
+    },
+    {
+      "a": "alexander",
+      "b": "petrovich",
+      "basis": "Теория против практики"
+    },
+    {
+      "a": "anna",
+      "b": "mikhailych",
+      "basis": "Качество против сроков"
+    },
+    {
+      "a": "semyonych",
+      "b": "mikhailych",
+      "basis": "Запасы против потребностей"
+    },
+    {
+      "a": "petrovich",
+      "b": "dima",
+      "basis": "Опыт против самоуверенности"
+    },
+    {
+      "a": "alexander",
+      "b": "elena",
+      "basis": "Модернизация против экономии"
+    },
+    {
+      "a": "anna",
+      "b": "petrovich",
+      "basis": "Чертежи против привычных методов"
+    }
+  ]
+}
