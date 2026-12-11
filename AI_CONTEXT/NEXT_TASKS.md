@@ -95,3 +95,5 @@ CI №11 успешен; визуальный QA выявил стыки, мех
 
 
 - R4.2b.2b: CI №54 RED 90/92 (2 ожидаемых отказа селектора). GREEN: композиции CharacterBatchMotion/CharacterBatchDraft, общий пакет из шести героев, зависимый селектор и обязательная проверка MP4/кадров в CI. Результат GREEN и визуальный QA ещё не подтверждены.
+
+- CI №55 success: 92/92, SVG 240/240, batch H264/AAC 1080×1920 30fps 180 frames full decode, draft six targets 40.905s. Petrovich SHA matches CI48; Dima SHA differs. Regression comparison of retained CI48 and CI55 archives added as diagnostic (non-blocking CI step; CP2 manual gate remains). Remove fixed-run download steps after diagnosis before artifact expiry. Visual QA pending.

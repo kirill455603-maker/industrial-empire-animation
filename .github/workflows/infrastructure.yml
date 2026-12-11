@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: infrastructure-checks
   cancel-in-progress: false
@@ -38,6 +39,23 @@ jobs:
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_svg_xml.py
           python3 scripts/check-svg-xml.py
+      - name: Download verified regression baseline (CI 48)
+        uses: actions/download-artifact@v4
+        with:
+          name: infrastructure-smoke
+          path: regression-baseline
+          github-token: ${{ github.token }}
+          run-id: 48838737109
+      - name: Download batch candidate (CI 55)
+        uses: actions/download-artifact@v4
+        with:
+          name: infrastructure-smoke
+          path: regression-candidate
+          github-token: ${{ github.token }}
+          run-id: 48859531555
+      - name: Compare retained media regression
+        run: node scripts/compare-regression.mjs regression-baseline regression-candidate
+        continue-on-error: true
       - name: Smoke render
         run: timeout 15m npm run render:smoke
       - name: Key frame
