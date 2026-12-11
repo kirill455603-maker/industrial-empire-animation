@@ -43,6 +43,8 @@ jobs:
           timeout 15m npx --no-install remotion render src/index.ts DimaPrototype out/dima.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
           timeout 5m npx --no-install remotion still src/index.ts DimaPrototype out/dima-front.png --frame=35
           timeout 5m npx --no-install remotion still src/index.ts DimaPrototype out/dima-side.png --frame=125
+          timeout 5m npx --no-install remotion still src/index.ts DimaPrototype out/dima-contact.png --frame=100
+          timeout 5m npx --no-install remotion still src/index.ts DimaPrototype out/dima-swing.png --frame=120
           node scripts/verify-dima.mjs
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}

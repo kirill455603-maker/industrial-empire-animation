@@ -2,6 +2,8 @@ import type {ReactNode} from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import rig from './rig-contract.json';
 import manifest from './dima-manifest.json';
+import {frontPose,sidePose} from './dima-motion.mjs';
+import {ContinuousGarment} from './ContinuousGarment';
 
 type Bone = keyof typeof rig.boneParents;
 type View = 'front' | 'side';
@@ -16,6 +18,7 @@ const Face = ({view, blink, surprised, viseme}: {view:View; blink:boolean; surpr
   const mouthX = side ? 149 : 105;
   const mouthY = side ? 141 : 147;
   const open = viseme !== 'rest' && viseme !== 'mbp';
+  const gaze = surprised ? 0 : side ? 3 : 1.5;
   const rx = viseme === 'o' ? 8 : viseme === 'u' ? 5 : viseme === 'ie' ? 17 : 12;
   const ry = viseme === 'a' ? 13 : viseme === 'o' ? 10 : viseme === 'u' ? 7 : 4;
   return <svg viewBox="0 0 210 194" width={210} height={194} style={{position:'absolute',left:-105,top:-175,overflow:'visible'}} aria-hidden="true">
@@ -23,39 +26,36 @@ const Face = ({view, blink, surprised, viseme}: {view:View; blink:boolean; surpr
       {eyes.map(x => <g key={x}>
         <path d={`M${x-12} ${surprised?72:80} Q${x} ${surprised?61:74} ${x+12} ${surprised?72:80}`}/>
         {blink ? <path d={`M${x-12} 96 Q${x} 102 ${x+12} 96`}/> : <>
-          <ellipse cx={x} cy={95} rx={13} ry={surprised?15:11} fill="#fff5df"/>
-          <ellipse cx={x+3} cy={96} rx={4.5} ry={6} fill={ink} stroke="none"/>
+          <ellipse cx={x} cy={95} rx={13} ry={surprised?14:10} fill="#fff5df"/>
+          <ellipse cx={x+gaze} cy={96} rx={5} ry={6.5} fill={ink} stroke="none"/>
         </>}
         <ellipse cx={x} cy={121} rx={11} ry={5} fill="#d78c75" opacity=".45" stroke="none"/>
       </g>)}
       {open ? <g><ellipse cx={mouthX} cy={mouthY} rx={rx} ry={ry} fill="#713f44"/>
         {viseme === 'fv' || viseme === 'ie' ? <path d={`M${mouthX-rx+2} ${mouthY-2} h${2*rx-4}`} stroke="#fff5df" strokeWidth={4}/> : null}
-      </g> : <path d={viseme === 'mbp' ? `M${mouthX-11} ${mouthY} h22` : `M${mouthX-12} ${mouthY-2} Q${mouthX} ${mouthY+9} ${mouthX+12} ${mouthY-2}`}/>}
+      </g> : <path d={viseme === 'mbp' ? `M${mouthX-11} ${mouthY} h22` : `M${mouthX-12} ${mouthY-2} Q${mouthX} ${mouthY+6} ${mouthX+12} ${mouthY-2}`}/>}
     </g>
   </svg>;
 };
 
 const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
-  const wave = Math.sin(local / 90 * Math.PI * 4);
   const walking = view === 'side';
-  const angles: Partial<Record<Bone,number>> = walking ? {
-    leftThigh:wave*17,rightThigh:-wave*17,leftShin:Math.max(0,-wave)*24,rightShin:Math.max(0,wave)*24,
-    leftUpperArm:-wave*15,rightUpperArm:wave*15,leftForearm:-8,rightForearm:-8,head:wave*2
-  } : {
-    rightUpperArm:-42-wave*12,rightForearm:-50-wave*18,rightHand:wave*12,
-    leftUpperArm:8,leftForearm:5,head:wave*3
-  };
-  const viseme = visemes[Math.min(visemes.length-1,Math.floor(local / 90 * visemes.length))];
+  const motion=walking?sidePose(local):frontPose(local);
+  const angles:Partial<Record<Bone,number>>=motion.angles;
+  const viseme=walking?'rest':visemes[Math.min(visemes.length-1,Math.floor(local/90*visemes.length))];
   const renderBone = (bone:Bone):ReactNode => {
     const layer = manifest.layers.find(l=>l.view===view && l.bone===bone);
     if (!layer) throw new Error('Missing layer: '+view+'/'+bone);
+    const isArm=bone.endsWith('UpperArm'),isLeg=bone.endsWith('Thigh');
+    const lower=bone.endsWith('Forearm')||bone.endsWith('Shin');
+    const child=(isArm?bone.replace('UpperArm','Forearm'):bone.replace('Thigh','Shin')) as Bone;
     return <div key={bone} style={{position:'absolute',left:layer.offset[0],top:layer.offset[1],width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${angles[bone] ?? 0}deg)`}}>
-      <Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>
-      {bone==='head' ? <Face view={view} blink={local%45>=40 && local%45<=43} surprised={local>=30 && local<50} viseme={viseme}/> : null}
+      {isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
+      {bone==='head' ? <Face view={view} blink={(local>=18&&local<=21)||(local>=63&&local<=66)} surprised={!walking&&local>=30&&local<47} viseme={viseme}/> : null}
       {bones.filter(child=>rig.boneParents[child]===bone).map(renderBone)}
     </div>;
   };
-  return <div style={{position:'absolute',left:540,top:870+(walking?Math.abs(wave)*10:wave*3),transform:'scale(1.95)',transformOrigin:'0 0'}}>
+  return <div style={{position:'absolute',left:motion.x,top:870+motion.bob*1.95,transform:'scale(1.95)',transformOrigin:'0 0'}}>
     {renderBone('torso')}
   </div>;
 };
@@ -68,10 +68,10 @@ export const DimaPrototype = () => {
     <div style={{position:'absolute',left:62,top:70,fontSize:34,fontWeight:700,letterSpacing:2}}>INDUSTRIAL EMPIRE · RIG TEST</div>
     <div style={{position:'absolute',left:62,top:126,fontSize:68,fontWeight:800}}>Дима</div>
     <div style={{position:'absolute',left:62,top:207,fontSize:30}}>23 года · молодой рабочий</div>
-    <div style={{position:'absolute',left:290,top:1510,width:500,height:45,background:'#344951',opacity:.22,borderRadius:'50%'}}/>
+    <div style={{position:'absolute',left:(view==='side'?sidePose(local).x:540)-180,top:1490,width:360,height:38,background:'#344951',opacity:.22,borderRadius:'50%'}}/>
     <ArticulatedDima view={view} local={local}/>
     <div style={{position:'absolute',left:62,right:62,bottom:72,padding:'28px 34px',borderRadius:24,background:'#293742',color:'#f5e8d2'}}>
-      <div style={{fontSize:35,fontWeight:700}}>{view==='front'?'Фронтальный · жест':'Боковой · цикл ходьбы'}</div>
+      <div style={{fontSize:35,fontWeight:700}}>{view==='front'?'Фронтальный · жест':'Боковой · шаг с опорой'}</div>
       <div style={{fontSize:24,marginTop:10}}>Технический прототип · без озвучки · {frame+1}/180</div>
     </div>
   </AbsoluteFill>;
