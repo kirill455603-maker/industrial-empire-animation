@@ -1,5 +1,7 @@
 import type {ReactNode} from 'react';
-import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {RigRenderer,RigLayerImage} from './RigRenderer';
+import type {RigNode} from './rig-render-contract';
 import rig from './rig-contract.json';
 import manifest from './dima-manifest.json';
 import {GROUND_Y} from './dima-motion.mjs';
@@ -12,7 +14,6 @@ import {useId} from 'react';
 
 type Bone = keyof typeof rig.boneParents;
 type View = 'front' | 'side';
-const bones = Object.keys(rig.boneParents) as Bone[];
 const ink = '#292832';
 const Face = ({view,frame}: {view:View; frame:number}) => {
   const clipId=useId();
@@ -50,27 +51,22 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
   const motion=sampleAction('dima',view,walking?'walking':'standing-gesture',local);
   const breath=breathingPose(view,local);
   const angles:Partial<Record<Bone,number>>=motion.angles;
-  const renderBone = (bone:Bone):ReactNode => {
-    const layer = manifest.layers.find(l=>l.view===view && l.bone===bone);
-    if (!layer) throw new Error('Missing layer: '+view+'/'+bone);
+  const renderContent = ({bone,layer}:RigNode):ReactNode => {
     const isArm=bone.endsWith('UpperArm'),isLeg=bone.endsWith('Thigh');
     const lower=bone.endsWith('Forearm')||bone.endsWith('Shin');
     const child=(isArm?bone.replace('UpperArm','Forearm'):bone.replace('Thigh','Shin')) as Bone;
-    // Lean the upper body about the hip line without rotating the planted legs.
-    const upper=bone==='neck'||isArm;
-    const inset=isArm&&!walking?(bone.startsWith('left')?7:-7):0;
-    const ox=layer.offset[0]+inset,oy=layer.offset[1];
-    const [left,top]=upper?upperBodyPoint(ox,oy,motion.lean,breath):[ox,oy];
-    const rotation=(angles[bone]??0)+(upper?motion.lean:0);
-    return <div key={bone} style={{position:'absolute',left,top,width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${rotation}deg)`}}>
+    return <>
       {bone==='torso'?<DimaPelvis view={view} angle={angles.rightThigh??0} leftAngle={angles.leftThigh??0}/>:null}
-      {bone==='torso'?<DimaJacket view={view} lean={motion.lean} breath={breath}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:(bone==='leftHand'||bone==='rightHand')?<DimaMorphHand frame={local} view={view} bone={bone}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
+      {bone==='torso'?<DimaJacket view={view} lean={motion.lean} breath={breath}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:(bone==='leftHand'||bone==='rightHand')?<DimaMorphHand frame={local} view={view} bone={bone}/>:!lower?<RigLayerImage layer={layer}/>:null}
       {bone==='head' ? <Face view={view} frame={local}/> : null}
-      {bones.filter(child=>rig.boneParents[child]===bone).map(renderBone)}
-    </div>;
+    </>;
   };
   return <div style={{position:'absolute',left:motion.x+motion.hipShift*1.95,top:(walking?855-(GROUND_Y-212)*1.95:870)+motion.bob*1.95,transform:'scale(1.95)',transformOrigin:'0 0'}}>
-    {renderBone('torso')}
+    <RigRenderer manifest={manifest} view={view} pose={motion} offsetFor={(bone,layer,tilt)=>{
+      const inset=bone.endsWith('UpperArm')&&!walking?(bone.startsWith('left')?7:-7):0;
+      const ox=layer.offset[0]+inset,oy=layer.offset[1];
+      return tilt?upperBodyPoint(ox,oy,motion.lean,breath):[ox,oy];
+    }} renderContent={renderContent}/>
   </div>;
 };
 

@@ -1,5 +1,7 @@
 import type {ReactNode} from 'react';
-import {AbsoluteFill,Img,staticFile,useCurrentFrame} from 'remotion';
+import {AbsoluteFill,useCurrentFrame} from 'remotion';
+import {RigRenderer,RigLayerImage} from './RigRenderer';
+import type {RigNode} from './rig-render-contract';
 import rig from './rig-contract.json';
 import manifest from './petrovich-manifest.json';
 import {upperPoint,ANKLE,UPPER,LOWER,SCALE} from './petrovich-motion.mjs';
@@ -11,34 +13,29 @@ import {PetrovichHand} from './PetrovichHand';
 
 type Bone=keyof typeof rig.boneParents;
 type View='front'|'side';
-const bones=Object.keys(rig.boneParents) as Bone[];
 const Figure=({view,frame}:{view:View;frame:number})=>{
  const walking=view==='side',motion=sampleAction('petrovich',view,walking?'walking':'standing-gesture',frame);
  const breath=idlePose(view,frame);
  const angles:Partial<Record<Bone,number>>=motion.angles;
- const render=(bone:Bone):ReactNode=>{
-  const layer=manifest.layers.find(l=>l.view===view&&l.bone===bone);
-  if(!layer)throw new Error('Missing Petrovich layer '+view+'/'+bone);
+ const renderContent=({bone,layer,children}:RigNode):ReactNode=>{
   const upper=bone.endsWith('UpperArm')||bone.endsWith('Thigh');
   const lower=bone.endsWith('Forearm')||bone.endsWith('Shin');
   const arm=bone.endsWith('UpperArm');
   const left=bone.startsWith('left'),far=view==='side'&&left;
   const child=(bone.replace(arm?'UpperArm':'Thigh',arm?'Forearm':'Shin')) as Bone;
   const distal=(child.replace(arm?'Forearm':'Shin',arm?'Hand':'Foot')) as Bone;
-  const childLayer=upper?manifest.layers.find(l=>l.view===view&&l.bone===child):undefined;
-  const distalLayer=upper?manifest.layers.find(l=>l.view===view&&l.bone===distal):undefined;
+  const childLayer=upper?children.find(n=>n.bone===child)?.layer:undefined;
+  const distalLayer=upper?children.find(n=>n.bone===child)?.children.find(n=>n.bone===distal)?.layer:undefined;
   if(upper&&(!childLayer||!distalLayer))throw new Error('Missing garment joint '+bone);
-  const lean=motion.lean,tilt=bone==='neck'||arm;
-  const [leftPos,topPos]=tilt?(walking?upperPoint(layer.offset[0],layer.offset[1],lean):idleUpperPoint(layer.offset[0],layer.offset[1],lean,breath)):layer.offset;
-  return <div key={bone} style={{position:'absolute',left:leftPos,top:topPos,width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${(angles[bone]??0)+(tilt?lean:0)}deg)`}}>
-   {bone==='torso'?<PetrovichWorkwear view={view} rightAngle={angles.rightThigh??0} leftAngle={angles.leftThigh??0} lean={lean} breath={breath}/>:upper&&childLayer&&distalLayer?<PetrovichGarment kind={arm?'arm':'leg'} joint={childLayer.offset} distal={distalLayer.offset} bend={angles[child]??0} far={far} foot={arm?0:angles[distal]??0}/>:view==='front'&&bone.endsWith('Hand')?<PetrovichHand side={left?'left':'right'} frame={frame}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
+  const lean=motion.lean;
+  return <>
+   {bone==='torso'?<PetrovichWorkwear view={view} rightAngle={angles.rightThigh??0} leftAngle={angles.leftThigh??0} lean={lean} breath={breath}/>:upper&&childLayer&&distalLayer?<PetrovichGarment kind={arm?'arm':'leg'} joint={childLayer.offset} distal={distalLayer.offset} bend={angles[child]??0} far={far} foot={arm?0:angles[distal]??0}/>:view==='front'&&bone.endsWith('Hand')?<PetrovichHand side={left?'left':'right'} frame={frame}/>:!lower?<RigLayerImage layer={layer}/>:null}
    {bone.endsWith('Foot')?<PetrovichBootDetail view={view} left={left} far={far}/>:null}
    {bone==='head'?<PetrovichFace view={view} frame={frame} pivot={layer.pivot}/>:null}
    {bone==='torso'&&walking?<PetrovichFarHip angle={angles.leftThigh??0}/>:null}
-   {bones.filter(b=>rig.boneParents[b]===bone).map(render)}
-  </div>;
+  </>;
  };
- return <div style={{position:'absolute',left:motion.x+motion.hipShift*SCALE,top:850+(walking?(UPPER+LOWER-ANKLE+motion.bob)*SCALE:motion.bob*SCALE),transform:`scale(${SCALE})`,transformOrigin:'0 0'}}>{render('torso')}</div>;
+ return <div style={{position:'absolute',left:motion.x+motion.hipShift*SCALE,top:850+(walking?(UPPER+LOWER-ANKLE+motion.bob)*SCALE:motion.bob*SCALE),transform:`scale(${SCALE})`,transformOrigin:'0 0'}}><RigRenderer manifest={manifest} view={view} pose={motion} offsetFor={(bone,layer,tilt)=>tilt?(walking?upperPoint(layer.offset[0],layer.offset[1],motion.lean):idleUpperPoint(layer.offset[0],layer.offset[1],motion.lean,breath)):layer.offset} renderContent={renderContent}/></div>;
 };
 export const PetrovichRigTest=()=>{
  const frame=useCurrentFrame(),view:View=frame<90?'front':'side';
