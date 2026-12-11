@@ -4,8 +4,8 @@ const ink='#292832';
 const point=(length:number,angle:number)=>[-length*Math.sin(angle*Math.PI/180),length*Math.cos(angle*Math.PI/180)];
 export const ContinuousGarment=({kind,bend,far}:{kind:'arm'|'leg';bend:number;far:boolean})=>{
   const arm=kind==='arm', a=arm?70:91,b=arm?58:87;
-  const [x,y]=point(b,bend);
-  const width=arm?51:65;
+  const [x,y]=point(arm?b-10:b,bend);
+  const width=arm?43:65;
   const color=arm?(far?'#34546d':'#47779c'):(far?'#34546d':'#3e607b');
   const light=far?'#486b83':'#648baa';
   const d=`M0 0 L0 ${a} L${x} ${a+y}`;
@@ -22,7 +22,7 @@ export const ContinuousGarment=({kind,bend,far}:{kind:'arm'|'leg';bend:number;fa
       <g transform={`translate(0 ${a}) rotate(${bend})`}>
         <path d={`M${-width*.27} 9 Q${-width*.33} ${b*.53} ${-width*.23} ${b-13}`} stroke={light} strokeWidth={2.8} opacity=".65"/>
         <path d={`M${-width*.22} 7 Q0 13 ${width*.18} 7`} stroke={ink} strokeWidth={2} opacity=".38"/>
-        <rect x={-width/2+1} y={b-12} width={width-2} height={15} rx={4} fill="#34546d" stroke={ink} strokeWidth={2.6}/>
+        <rect x={-width/2+1} y={b-15} width={width-2} height={15} rx={4} fill="#34546d" stroke={ink} strokeWidth={2.6}/>
       </g>
     </g>
   </svg>;

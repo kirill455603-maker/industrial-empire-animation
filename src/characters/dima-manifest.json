@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "characterId": "dima",
-  "revision": "0.1.0",
+  "revision": "0.2.0",
   "rigVersion": "1.0.0",
   "views": [
     "front",
@@ -27,7 +27,8 @@
         0,
         0
       ],
-      "zIndex": 0
+      "zIndex": 0,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "front-neck",
@@ -45,14 +46,15 @@
         0,
         -83
       ],
-      "zIndex": 2
+      "zIndex": 2,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "front-head",
       "view": "front",
       "bone": "head",
-      "path": "characters/dima/0.1.0/front/head.svg",
-      "sha256": "529934dda69ea07e4d066cfcb3a0d45c57bddb152d8303a5bd783a90db63920d",
+      "path": "characters/dima/0.2.0/front/head.svg",
+      "sha256": "20f725238b8e8d69fcb04c0cfcf1f14cec757062d56473649fc9701a8e16f16b",
       "width": 210,
       "height": 194,
       "pivot": [
@@ -63,7 +65,8 @@
         0,
         -20
       ],
-      "zIndex": 4
+      "zIndex": 4,
+      "assetRevision": "0.2.0"
     },
     {
       "id": "front-leftUpperArm",
@@ -81,7 +84,8 @@
         -79,
         -58
       ],
-      "zIndex": 3
+      "zIndex": 3,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "front-leftForearm",
@@ -99,14 +103,15 @@
         0,
         70
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "front-leftHand",
       "view": "front",
       "bone": "leftHand",
-      "path": "characters/dima/0.1.0/front/leftHand.svg",
-      "sha256": "1833bf2a01400adf574b5e9b397eb244528e426d6fff619036e95fda8a2bf14d",
+      "path": "characters/dima/0.2.0/front/leftHand.svg",
+      "sha256": "7473ca2715188e2c4997050e725891519c06bb4d53da1eb84268fd5cbe0cafce",
       "width": 54,
       "height": 61,
       "pivot": [
@@ -117,7 +122,8 @@
         0,
         58
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.2.0"
     },
     {
       "id": "front-leftThigh",
@@ -135,7 +141,8 @@
         -43,
         111
       ],
-      "zIndex": -2
+      "zIndex": -2,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "front-leftShin",
@@ -153,7 +160,8 @@
         0,
         91
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "front-leftFoot",
@@ -171,7 +179,8 @@
         0,
         87
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "front-rightUpperArm",
@@ -189,7 +198,8 @@
         79,
         -58
       ],
-      "zIndex": 3
+      "zIndex": 3,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "front-rightForearm",
@@ -207,14 +217,15 @@
         0,
         70
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "front-rightHand",
       "view": "front",
       "bone": "rightHand",
-      "path": "characters/dima/0.1.0/front/rightHand.svg",
-      "sha256": "1833bf2a01400adf574b5e9b397eb244528e426d6fff619036e95fda8a2bf14d",
+      "path": "characters/dima/0.2.0/front/rightHand.svg",
+      "sha256": "632d39926792cf47cdebae0927c04eace0ef5710b71b71d2b2ecfcd723043bfa",
       "width": 54,
       "height": 61,
       "pivot": [
@@ -225,7 +236,8 @@
         0,
         58
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.2.0"
     },
     {
       "id": "front-rightThigh",
@@ -243,7 +255,8 @@
         43,
         111
       ],
-      "zIndex": -2
+      "zIndex": -2,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "front-rightShin",
@@ -261,7 +274,8 @@
         0,
         91
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "front-rightFoot",
@@ -279,7 +293,8 @@
         0,
         87
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-torso",
@@ -297,7 +312,8 @@
         0,
         0
       ],
-      "zIndex": 0
+      "zIndex": 0,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-neck",
@@ -315,14 +331,15 @@
         0,
         -83
       ],
-      "zIndex": 2
+      "zIndex": 2,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-head",
       "view": "side",
       "bone": "head",
-      "path": "characters/dima/0.1.0/side/head.svg",
-      "sha256": "ff69a6aaf1748e5f101eca24975877ef6094f4c504bb148537742913645ef251",
+      "path": "characters/dima/0.2.0/side/head.svg",
+      "sha256": "996dee8e15a15ae68fa0bc5adb639298c9632e62c41fe173a2f29d5241128360",
       "width": 210,
       "height": 194,
       "pivot": [
@@ -333,7 +350,8 @@
         12,
         -20
       ],
-      "zIndex": 4
+      "zIndex": 4,
+      "assetRevision": "0.2.0"
     },
     {
       "id": "side-leftUpperArm",
@@ -351,7 +369,8 @@
         -20,
         -58
       ],
-      "zIndex": -3
+      "zIndex": -3,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-leftForearm",
@@ -369,14 +388,15 @@
         0,
         70
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-leftHand",
       "view": "side",
       "bone": "leftHand",
-      "path": "characters/dima/0.1.0/side/leftHand.svg",
-      "sha256": "1833bf2a01400adf574b5e9b397eb244528e426d6fff619036e95fda8a2bf14d",
+      "path": "characters/dima/0.2.0/side/leftHand.svg",
+      "sha256": "e4cc0a6556277ca487103ccef24437b2051a3564c65c3697c6bbd6f6fd4a24b2",
       "width": 54,
       "height": 61,
       "pivot": [
@@ -387,7 +407,8 @@
         0,
         58
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.2.0"
     },
     {
       "id": "side-leftThigh",
@@ -405,7 +426,8 @@
         -13,
         111
       ],
-      "zIndex": -4
+      "zIndex": -4,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-leftShin",
@@ -423,7 +445,8 @@
         0,
         91
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-leftFoot",
@@ -441,7 +464,8 @@
         0,
         87
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-rightUpperArm",
@@ -459,7 +483,8 @@
         2,
         -58
       ],
-      "zIndex": 5
+      "zIndex": 5,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-rightForearm",
@@ -477,14 +502,15 @@
         0,
         70
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-rightHand",
       "view": "side",
       "bone": "rightHand",
-      "path": "characters/dima/0.1.0/side/rightHand.svg",
-      "sha256": "1833bf2a01400adf574b5e9b397eb244528e426d6fff619036e95fda8a2bf14d",
+      "path": "characters/dima/0.2.0/side/rightHand.svg",
+      "sha256": "f569acec36047073f1a5ae067ea8113cf2aa9bb8a6fc1ca05d4eb04109c2a095",
       "width": 54,
       "height": 61,
       "pivot": [
@@ -495,7 +521,8 @@
         0,
         58
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.2.0"
     },
     {
       "id": "side-rightThigh",
@@ -513,7 +540,8 @@
         7,
         111
       ],
-      "zIndex": -1
+      "zIndex": -1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-rightShin",
@@ -531,7 +559,8 @@
         0,
         91
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     },
     {
       "id": "side-rightFoot",
@@ -549,7 +578,8 @@
         0,
         87
       ],
-      "zIndex": 1
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
     }
   ]
 }
