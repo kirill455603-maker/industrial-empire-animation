@@ -101,7 +101,7 @@ def main():
     if abs(result["integratedLUFS"]+14)>1.5 or result["truePeakDBTP"]>-1.0:
         raise ValueError("Review mix outside loudness tolerance: "+str(result))
     (out/"v2-scene-mix.wav").write_bytes(mixed.read_bytes())
-    (out/"v2-scene-props.json").write_text(json.dumps({**props,"sceneMix":True,"frameStep":1}),encoding="utf-8")
+    (out/"v2-scene-props.json").write_text(json.dumps({**props,"sceneMix":True,"frameStep":1,"dialogueLines":report["lines"]},ensure_ascii=False),encoding="utf-8")
     (out/"v2-scene-mix-report.json").write_text(json.dumps({
         "status":"REVIEW_ONLY","publicationApproved":False,"durationSeconds":15,
         "sampleRate":RATE,"channels":2,"ambience":"original procedural ventilation; idle equipment",

@@ -15,3 +15,14 @@ class PiperProvenanceTest(unittest.TestCase):
                          "## Dataset\nLicense: CC0\n"):
                 with self.assertRaises(ValueError):
                     m.validate_card(card,base)
+
+    def test_pinned_payload_rejects_drift(self):
+        import hashlib
+        payload=b"approved review bytes"
+        expected=hashlib.sha256(payload).hexdigest()
+        self.assertTrue(m.verify_payload(payload,expected,"test"))
+        for candidate in ("", "z"*64, "0"*64):
+            with self.assertRaises(ValueError):
+                m.verify_payload(payload,candidate,"test")
+        with self.assertRaises(ValueError):
+            m.verify_payload(payload+b"changed",expected,"test")

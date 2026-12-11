@@ -39,19 +39,34 @@ def read_url(url, max_bytes):
         raise ValueError("Unexpected download size")
     return payload
 
+def verify_payload(payload, expected, label):
+    if not re.fullmatch(r"[a-f0-9]{64}", expected) or hashlib.sha256(payload).hexdigest() != expected:
+        raise ValueError("Pinned voice payload mismatch: "+label)
+    return True
+
 def prepare(directory):
-    meta = json.loads(read_url(f"{HF}/api/models/{REPO}", 2*1024*1024))
-    revision = meta.get("sha", "")
+    lock = json.loads((ROOT/"src/v2/piper-voices.lock.json").read_text())
+    if lock["repository"] != REPO or lock["publicationApproved"] is not False:
+        raise ValueError("Invalid review-only lock")
+    revision = lock["revision"]
+    if importlib.metadata.version("piper-tts") != lock["version"]:
+        raise ValueError("Unexpected Piper engine version")
     if not re.fullmatch(r"[a-f0-9]{40}", revision):
         raise ValueError("No immutable model repository revision")
     paths, records = {}, {}
     for actor, (name, base) in VOICES.items():
         voice = f"ru_RU-{name}-medium"
+        pinned = lock["voices"][actor]
+        if pinned["voice"] != voice or pinned["base"] != base:
+            raise ValueError("Pinned identity mismatch")
         origin = f"{HF}/{REPO}/resolve/{revision}/ru/ru_RU/{name}/medium"
         card = read_url(origin+"/MODEL_CARD", 100*1024)
+        verify_payload(card, pinned["cardSHA256"], voice+" card")
         validate_card(card.decode("utf-8"), base)
         model = read_url(origin+"/"+voice+".onnx", MAX_MODEL_BYTES)
         config = read_url(origin+"/"+voice+".onnx.json", 1024*1024)
+        verify_payload(model, pinned["modelSHA256"], voice+" model")
+        verify_payload(config, pinned["configSHA256"], voice+" config")
         json.loads(config)
         path = directory/(voice+".onnx")
         path.write_bytes(model)

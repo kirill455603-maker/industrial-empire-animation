@@ -3,16 +3,18 @@ import {Worker} from './StyleProbe';
 import {WorkshopPlane,WorkshopGrain} from './Workshop';
 import {samplePerformance} from './performance.mjs';
 import spec from './style-probe.json';
+import {compileCaptions,captionAt,type CaptionCue} from './captions.mjs';
 
-export const PerformancePreview=({voiceFrames,voiceSource="espeak",sceneMix=false,frameStep=2}:{voiceFrames?:number[];voiceSource?:"espeak"|"piper";sceneMix?:boolean;frameStep?:1|2})=>{
+export const PerformancePreview=({voiceFrames,voiceSource="espeak",sceneMix=false,frameStep=2,dialogueLines}:{voiceFrames?:number[];voiceSource?:"espeak"|"piper";sceneMix?:boolean;frameStep?:1|2;dialogueLines?:CaptionCue[]})=>{
  const frame=useCurrentFrame()*frameStep,performance=samplePerformance(frame);
  const {width}=useVideoConfig(),uiScale=width/540;
  const voiced=voiceFrames!==undefined&&voiceFrames.length===450;
  if(voiced&&performance.speaker){const level=Math.max(voiceFrames![frame]??0,voiceFrames![Math.min(frame+frameStep-1,449)]??0);performance.actors[performance.speaker].mouth=level>=3?'wide':level===2?'open':level===1?'small':'closed';}
  const two=performance.shot==='two',older=performance.shot==='petrovich',reaction=performance.shot==='reaction';
  const zoom=reaction?1.72+(frame-270)/90*.32:1.8;
- const highlight=performance.text.includes('оптимизировал')?'оптимизировал':performance.text.includes('чертёж')?'чертёж':performance.text.includes('нужен')?'нужен':'';
- const split=highlight?performance.text.indexOf(highlight):-1;
+ const caption=sceneMix?captionAt(frame,compileCaptions(dialogueLines??[])):performance.text;
+ const highlight=caption.includes('оптимизировал')?'оптимизировал':caption.includes('чертёж')?'чертёж':caption.includes('нужен')?'нужен':'';
+ const split=highlight?caption.indexOf(highlight):-1;
  return <AbsoluteFill style={{background:spec.palette.paper,color:spec.palette.ink,fontFamily:'sans-serif'}}>
  {voiced?<Audio src={staticFile(sceneMix?"v2-generated/scene-mix.wav":voiceSource==="piper"?"v2-generated/dialogue-piper.wav":"v2-generated/dialogue.wav")}/>:null}
  <svg width="100%" height="100%" viewBox="0 0 1080 1920">
@@ -24,7 +26,7 @@ export const PerformancePreview=({voiceFrames,voiceSource="espeak",sceneMix=fals
  </svg>
  <div style={{position:'absolute',top:'3.3%',left:'5.5%',right:'5.5%',fontWeight:900,fontSize:18*uiScale,letterSpacing:uiScale}}>INDUSTRIAL EMPIRE · V2</div>
  <div style={{position:'absolute',top:'6%',left:'5.5%',fontSize:25*uiScale,fontWeight:800}}>Опытный специалист</div>
- {performance.text?<div style={{position:'absolute',top:'80%',left:'7.5%',right:'7.5%',background:spec.palette.ink,color:'#fff6e8',padding:`${12*uiScale}px ${15*uiScale}px`,fontWeight:900,fontSize:27*uiScale,textAlign:'center',lineHeight:1.15,transform:'rotate(-1deg)'}}>{split<0?performance.text:<>{performance.text.slice(0,split)}<span style={{color:spec.palette.accent}}>{highlight}</span>{performance.text.slice(split+highlight.length)}</>}</div>:null}
+ {caption?<div style={{position:'absolute',top:'80%',left:'7.5%',right:'7.5%',background:spec.palette.ink,color:'#fff6e8',padding:`${12*uiScale}px ${15*uiScale}px`,fontWeight:900,fontSize:27*uiScale,textAlign:'center',lineHeight:1.15,transform:'rotate(-1deg)'}}>{split<0?caption:<>{caption.slice(0,split)}<span style={{color:spec.palette.accent}}>{highlight}</span>{caption.slice(split+highlight.length)}</>}</div>:null}
  <div style={{position:'absolute',bottom:'3%',left:'5.5%',fontSize:12*uiScale,color:'#fff6e8'}}>{sceneMix?'ТЕСТОВАЯ СЦЕНА · НЕ ПРИНЯТО':voiced?'ПРОБА СИНТЕЗА · НЕ ПРИНЯТО':'АНИМАТИК · БЕЗ ОЗВУЧКИ · НЕ ПРИНЯТО'}</div>
  </AbsoluteFill>;
 };
