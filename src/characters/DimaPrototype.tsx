@@ -6,36 +6,41 @@ import {frontPose,sidePose,GROUND_Y} from './dima-motion.mjs';
 import {ContinuousGarment} from './ContinuousGarment';
 import {DimaPelvis,DimaJacket} from './DimaWorkwear';
 import {DimaMorphHand} from './DimaMorphHand';
+import {facePose} from './dima-face.mjs';
+import {useId} from 'react';
 
 type Bone = keyof typeof rig.boneParents;
 type View = 'front' | 'side';
 const bones = Object.keys(rig.boneParents) as Bone[];
 const ink = '#292832';
-const visemes = ['rest','a','o','u','ie','mbp','fv','consonants'] as const;
-type Viseme = typeof visemes[number];
-
-const Face = ({view, blink, surprised, viseme}: {view:View; blink:boolean; surprised:boolean; viseme:Viseme}) => {
-  const side = view === 'side';
-  const eyes = side ? [143] : [75,135];
-  const mouthX = side ? 149 : 105;
-  const mouthY = side ? 141 : 147;
-  const open = viseme !== 'rest' && viseme !== 'mbp';
-  const gaze = surprised ? 0 : side ? 3 : 1.5;
-  const rx = viseme === 'o' ? 8 : viseme === 'u' ? 5 : viseme === 'ie' ? 17 : 12;
-  const ry = viseme === 'a' ? 13 : viseme === 'o' ? 10 : viseme === 'u' ? 7 : 4;
+const Face = ({view,frame}: {view:View; frame:number}) => {
+  const clipId=useId();
+  const side=view==='side';
+  const eyes=side?[143]:[75,135];
+  const mouthX=side?149:105,mouthY=side?141:147;
+  const {eyeOpen,surprise,mouth}=facePose(view,frame);
+  const gaze=(side?3:1.5)*(1-surprise);
+  const eyeRy=Math.max(.1,(10+4*surprise)*eyeOpen);
+  const eyeOpacity=Math.min(1,eyeOpen*2);
+  const lidOpacity=Math.max(0,1-eyeOpen*2);
+  const browY=80-8*surprise,browControl=74-13*surprise;
+  const {halfWidth:w,cornerY,upper,lower,fillOpacity,teethOpacity}=mouth;
+  const mx0=mouthX-w,mx1=mouthX+w,my=mouthY+cornerY;
+  const outline=`M${mx0} ${my} Q${mouthX} ${mouthY+upper} ${mx1} ${my} Q${mouthX} ${mouthY+lower} ${mx0} ${my} Z`;
   return <svg viewBox="0 0 210 194" width={210} height={194} style={{position:'absolute',left:-105,top:-175,overflow:'visible'}} aria-hidden="true">
+    <defs><clipPath id={clipId}><path d={outline}/></clipPath></defs>
     <g stroke={ink} strokeWidth={3} strokeLinecap="round" fill="none">
-      {eyes.map(x => <g key={x}>
-        <path d={`M${x-12} ${surprised?72:80} Q${x} ${surprised?61:74} ${x+12} ${surprised?72:80}`}/>
-        {blink ? <path d={`M${x-12} 96 Q${x} 102 ${x+12} 96`}/> : <>
-          <ellipse cx={x} cy={95} rx={13} ry={surprised?14:10} fill="#fff5df"/>
-          <ellipse cx={x+gaze} cy={96} rx={5} ry={6.5} fill={ink} stroke="none"/>
-        </>}
+      {eyes.map(x=><g key={x}>
+        <path d={`M${x-12} ${browY} Q${x} ${browControl} ${x+12} ${browY}`}/>
+        <g opacity={eyeOpacity}>
+          <ellipse cx={x} cy={95} rx={13} ry={eyeRy} fill="#fff5df"/>
+          <ellipse cx={x+gaze} cy={95+eyeOpen} rx={5} ry={Math.max(.05,6.5*eyeOpen)} fill={ink} stroke="none"/>
+        </g>
+        <path d={`M${x-12} 96 Q${x} 102 ${x+12} 96`} opacity={lidOpacity}/>
         <ellipse cx={x} cy={121} rx={11} ry={5} fill="#d78c75" opacity=".45" stroke="none"/>
       </g>)}
-      {open ? <g><ellipse cx={mouthX} cy={mouthY} rx={rx} ry={ry} fill="#713f44"/>
-        {viseme === 'fv' || viseme === 'ie' ? <path d={`M${mouthX-rx+2} ${mouthY-2} h${2*rx-4}`} stroke="#fff5df" strokeWidth={4}/> : null}
-      </g> : <path d={viseme === 'mbp' ? `M${mouthX-11} ${mouthY} h22` : `M${mouthX-12} ${mouthY-2} Q${mouthX} ${mouthY+6} ${mouthX+12} ${mouthY-2}`}/>}
+      <path d={outline} fill="#713f44" fillOpacity={fillOpacity} strokeLinejoin="round"/>
+      <path d={`M${mx0+2} ${mouthY-2} H${mx1-2}`} stroke="#fff5df" strokeWidth={4} opacity={teethOpacity} clipPath={`url(#${clipId})`}/>
     </g>
   </svg>;
 };
@@ -44,7 +49,6 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
   const walking = view === 'side';
   const motion=walking?sidePose(local):frontPose(local);
   const angles:Partial<Record<Bone,number>>=motion.angles;
-  const viseme=walking?'rest':visemes[Math.min(visemes.length-1,Math.floor(local/90*visemes.length))];
   const renderBone = (bone:Bone):ReactNode => {
     const layer = manifest.layers.find(l=>l.view===view && l.bone===bone);
     if (!layer) throw new Error('Missing layer: '+view+'/'+bone);
@@ -62,7 +66,7 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
     return <div key={bone} style={{position:'absolute',left,top,width:0,height:0,zIndex:layer.zIndex,transform:`rotate(${rotation}deg)`}}>
       {bone==='torso'?<DimaPelvis view={view} angle={angles.rightThigh??0} leftAngle={angles.leftThigh??0}/>:null}
       {bone==='torso'?<DimaJacket view={view} lean={motion.bodyLean}/>:isArm||isLeg?<ContinuousGarment kind={isArm?'arm':'leg'} bend={angles[child]??0} far={walking&&bone.startsWith('left')}/>:(bone==='leftHand'||bone==='rightHand')?<DimaMorphHand frame={local} view={view} bone={bone}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
-      {bone==='head' ? <Face view={view} blink={(local>=18&&local<=21)||(local>=63&&local<=66)} surprised={!walking&&local>=30&&local<47} viseme={viseme}/> : null}
+      {bone==='head' ? <Face view={view} frame={local}/> : null}
       {bones.filter(child=>rig.boneParents[child]===bone).map(renderBone)}
     </div>;
   };
