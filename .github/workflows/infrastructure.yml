@@ -1,0 +1,51 @@
+name: Infrastructure checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: infrastructure-checks
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require committed lockfile
+        run: git ls-files --error-unmatch package-lock.json
+      - name: Install media verification tools
+        run: |
+          if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffprobe -version
+          ffmpeg -version
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - name: Smoke render
+        run: timeout 15m npm run render:smoke
+      - name: Key frame
+        run: timeout 5m npm run render:still
+      - name: Validate MP4
+        run: npm run verify:smoke
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: infrastructure-smoke
+          path: out/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Require committed lockfile before merge
+        run: |
+          git ls-files --error-unmatch package-lock.json
+          git diff --exit-code -- package-lock.json

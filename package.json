@@ -1,0 +1,28 @@
+{
+  "name": "industrial-empire-animation",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "render:smoke": "remotion render src/index.ts InfrastructureSmoke out/smoke.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2",
+    "render:still": "remotion still src/index.ts InfrastructureSmoke out/smoke.png --frame=45",
+    "verify:smoke": "node scripts/verify-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "remotion": "4.0.549",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "typescript": "5.8.3",
+    "@types/node": "22.15.30"
+  }
+}
