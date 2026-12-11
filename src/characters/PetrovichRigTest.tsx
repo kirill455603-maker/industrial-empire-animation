@@ -7,6 +7,7 @@ import manifest from './petrovich-manifest.json';
 import {upperPoint,ANKLE,UPPER,LOWER,SCALE} from './petrovich-motion.mjs';
 import {idlePose,idleUpperPoint} from './petrovich-idle.mjs';
 import {sampleAction} from './motion-library.mjs';
+import {sourceFrame} from './prototype-clock.mjs';
 import {PetrovichGarment,PetrovichWorkwear,PetrovichBootDetail,PetrovichFarHip} from './PetrovichWorkwear';
 import {PetrovichFace} from './PetrovichFace';
 import {PetrovichHand} from './PetrovichHand';
@@ -37,8 +38,8 @@ const Figure=({view,frame}:{view:View;frame:number})=>{
  };
  return <div style={{position:'absolute',left:motion.x+motion.hipShift*SCALE,top:850+(walking?(UPPER+LOWER-ANKLE+motion.bob)*SCALE:motion.bob*SCALE),transform:`scale(${SCALE})`,transformOrigin:'0 0'}}><RigRenderer manifest={manifest} view={view} pose={motion} offsetFor={(bone,layer,tilt)=>tilt?(walking?upperPoint(layer.offset[0],layer.offset[1],motion.lean):idleUpperPoint(layer.offset[0],layer.offset[1],motion.lean,breath)):layer.offset} renderContent={renderContent}/></div>;
 };
-export const PetrovichRigTest=()=>{
- const frame=useCurrentFrame(),view:View=frame<90?'front':'side';
+export const PetrovichRigTest=({frameStep=1}:{frameStep?:1|2} = {})=>{
+ const frame=sourceFrame(useCurrentFrame(),frameStep),view:View=frame<90?'front':'side';
  return <AbsoluteFill style={{background:'linear-gradient(180deg,#c7d0cd 0%,#a7b6b5 76%,#8a9b9d 76%,#859698 100%)',color:'#292832',fontFamily:'sans-serif'}}>
   <div style={{position:'absolute',left:60,top:70,fontSize:34,fontWeight:700}}>INDUSTRIAL EMPIRE · RIG TEST</div>
   <div style={{position:'absolute',left:60,top:130,fontSize:68,fontWeight:800}}>Петрович</div>

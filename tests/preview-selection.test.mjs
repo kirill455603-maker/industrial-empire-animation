@@ -31,7 +31,7 @@ test('NUL diff parser keeps literal filenames and rejects incomplete or rename r
  assert.deepEqual(parseNameStatus(''),[]);for(const s of ['M\0a.svg','M\0','R100\0a\0b\0','M\0\0'])assert.throws(()=>parseNameStatus(s));
 });
 test('draft commands preserve original composition timeline and select 540x960, 15fps',()=>{
- const v=previewArgs('DimaPrototype','out/preview/x');assert.deepEqual(v,['--no-install','remotion','render','src/index.ts','DimaPrototype','out/preview/x/DimaPrototype.mp4','--codec=h264','--audio-codec=aac','--enforce-audio-track','--concurrency=2','--scale=0.5','--every-nth-frame=2']);
+ const v=previewArgs('DimaPrototype','out/preview/x');assert.deepEqual(v,['--no-install','remotion','render','src/index.ts','DimaDraft','out/preview/x/DimaPrototype.mp4','--codec=h264','--audio-codec=aac','--enforce-audio-track','--concurrency=2','--scale=0.5']);
  assert.deepEqual(previewArgs('DimaHandSheet','out/preview/x'),['--no-install','remotion','still','src/index.ts','DimaHandSheet','out/preview/x/DimaHandSheet.png','--frame=0','--scale=0.5']);assert.throws(()=>previewArgs('Unknown','out/preview/x'));
 });
 

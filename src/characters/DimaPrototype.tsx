@@ -6,6 +6,7 @@ import rig from './rig-contract.json';
 import manifest from './dima-manifest.json';
 import {GROUND_Y} from './dima-motion.mjs';
 import {sampleAction} from './motion-library.mjs';
+import {sourceFrame} from './prototype-clock.mjs';
 import {ContinuousGarment} from './ContinuousGarment';
 import {DimaPelvis,DimaJacket} from './DimaWorkwear';
 import {DimaMorphHand} from './DimaMorphHand';
@@ -70,8 +71,8 @@ const ArticulatedDima = ({view, local}: {view:View; local:number}) => {
   </div>;
 };
 
-export const DimaPrototype = () => {
-  const frame = useCurrentFrame();
+export const DimaPrototype = ({frameStep=1}:{frameStep?:1|2} = {}) => {
+  const frame = sourceFrame(useCurrentFrame(),frameStep);
   const view:View = frame<90?'front':'side';
   const local=frame%90;
   return <AbsoluteFill style={{background:'linear-gradient(180deg,#c7d0cd 0%,#a7b6b5 76%,#8a9b9d 76%,#859698 100%)',fontFamily:'sans-serif',color:ink}}>

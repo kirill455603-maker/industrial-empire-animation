@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -55,6 +57,17 @@ jobs:
           timeout 15m npx --no-install remotion render src/index.ts PetrovichRigTest out/petrovich-rig.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
           ffmpeg -v error -i out/petrovich-rig.mp4 -f null -
           ffmpeg -v error -y -i out/petrovich-rig.mp4 -vf "select='eq(n,0)+eq(n,35)+eq(n,90)+eq(n,125)'" -fps_mode vfr out/petrovich-rig-%02d.png
+      - name: Opt-in draft acceptance (full draft set, 15 minute limit)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" == *"[preview-check]"* ]]; then
+            npm run render:preview
+          else
+            echo "Optional draft acceptance not requested for this commit; mandatory full renders unchanged."
+          fi
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:

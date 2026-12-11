@@ -39,5 +39,6 @@ export function parseNameStatus(raw){
 export function previewArgs(target,dir){
  if(!FULL_TARGETS.includes(target))throw Error('Unknown preview target');
  if(target.endsWith('Sheet'))return ['--no-install','remotion','still','src/index.ts',target,dir+'/'+target+'.png','--frame=0','--scale=0.5'];
- return ['--no-install','remotion','render','src/index.ts',target,dir+'/'+target+'.mp4','--codec=h264','--audio-codec=aac','--enforce-audio-track','--concurrency=2','--scale=0.5','--every-nth-frame=2'];
+ const composition=target==='DimaPrototype'?'DimaDraft':'PetrovichDraft';
+ return ['--no-install','remotion','render','src/index.ts',composition,dir+'/'+target+'.mp4','--codec=h264','--audio-codec=aac','--enforce-audio-track','--concurrency=2','--scale=0.5'];
 }
