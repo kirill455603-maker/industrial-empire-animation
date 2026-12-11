@@ -50,6 +50,11 @@ jobs:
           node scripts/verify-dima.mjs
       - name: Render Petrovich model sheet
         run: timeout 5m npx --no-install remotion still src/index.ts PetrovichModelSheet out/petrovich-model.png --frame=0
+      - name: Render Petrovich rig test
+        run: |
+          timeout 15m npx --no-install remotion render src/index.ts PetrovichRigTest out/petrovich-rig.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          ffmpeg -v error -i out/petrovich-rig.mp4 -f null -
+          ffmpeg -v error -y -i out/petrovich-rig.mp4 -vf "select='eq(n,0)+eq(n,35)+eq(n,90)+eq(n,125)'" -fps_mode vfr out/petrovich-rig-%02d.png
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
