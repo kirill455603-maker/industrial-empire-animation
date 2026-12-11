@@ -1,11 +1,29 @@
 import {getCharacterProfile} from './character-profiles.mjs';
 import {sampleWalk,sampleGesture} from './rig-motion.mjs';
-const actions=Object.freeze({front:Object.freeze(['standing-gesture']),side:Object.freeze(['walking'])});
+const actions=Object.freeze({front:Object.freeze(['standing-gesture']),side:Object.freeze(['walking','running'])});
 export function listActions(id,view){const p=getCharacterProfile(id);if(!p.views.includes(view)||!Object.hasOwn(actions,view))throw new RangeError('Unsupported view: '+String(view));return actions[view];}
 export function sampleAction(id,view,action,frame){
  if(!Number.isFinite(frame)||frame<0)throw new RangeError('Invalid action frame');
  if(!listActions(id,view).includes(action))throw new RangeError('Unsupported action: '+String(action));
- const p=getCharacterProfile(id);return action==='walking'?sampleWalk(p,frame):sampleGesture(p,frame);
+ if(action==='standing-gesture')return sampleGesture(getCharacterProfile(id),frame);
+ return sampleWalk(locomotionProfile(id,action),frame);
+}
+
+// A shorter support phase leaves both feet airborne twice per cycle.
+function runningProfile(profile) {
+ const gait = profile.parameters.gait;
+ return {...profile, parameters: {...profile.parameters, gait: {
+  ...gait, cycle:gait.cycle*.72, stance:.32, travel:gait.travel*1.36,
+  ankle:gait.upper+gait.lower-13, lift:gait.lift+16, bob:5, bobPhase:.16,
+  lean:gait.lean+5, arm:gait.arm+13, elbow:gait.elbow-20,
+  elbowWave:gait.elbowWave+5, heelPitch:-4, toePitch:7,
+ }}};
+}
+
+export function locomotionProfile(id, action) {
+ if(action!=='walking'&&action!=='running')throw new RangeError('Unknown locomotion: '+action);
+ const profile=getCharacterProfile(id);
+ return action==='running'?runningProfile(profile):profile;
 }
 
 // Authored standing poses keep the hip and foot transforms at rest. These

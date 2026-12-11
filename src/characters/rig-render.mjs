@@ -1,5 +1,5 @@
 import {getCharacterProfile} from './character-profiles.mjs';
-import {sampleAction} from './motion-library.mjs';
+import {locomotionProfile,sampleAction} from './motion-library.mjs';
 // Resolve the common rig without React or media dependencies. World coordinates are rig-local.
 const pair=v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite);
 const fail=message=>{throw new Error('Invalid rig: '+message);};
@@ -35,11 +35,11 @@ export function buildRigTree(contract,manifest,view,pose,offsetFor=(bone,layer)=
 // Prototype batch adapter. All returned coordinates are rig-local pixels;
 // (0,0) in the caller is the floor at the beginning of the action.
 const batchIds=new Set(['viktor','alexander','mikhailych','anna','semyonych','elena']);
-export function sampleBatchRig(manifest,view,frame){
+export function sampleBatchRig(manifest,view,frame,action=view==='side'?'walking':'standing-gesture'){
  const id=manifest?.characterId;
  if(!batchIds.has(id))throw new RangeError('Unsupported batch character: '+String(id));
- const p=getCharacterProfile(id),g=p.parameters.gait,walking=view==='side';
- const pose=sampleAction(id,view,walking?'walking':'standing-gesture',frame);
+ const pose=sampleAction(id,view,action,frame);
+ const walking=view==='side',p=walking?locomotionProfile(id,action):getCharacterProfile(id),g=p.parameters.gait;
  const hipY=82,sole=32.75;
  // Keep the entire far arm subtree behind both legs. Never mutate the source manifest.
  const layers=walking?manifest.layers.map(layer=>layer.view==='side'&&layer.bone==='leftUpperArm'

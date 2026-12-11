@@ -73,6 +73,10 @@ jobs:
           sha256sum out/dima.mp4 out/petrovich-rig.mp4 out/character-batch-motion.mp4
       - name: Render both views of the standing pose library
         run: timeout 5m npx --no-install remotion render src/index.ts CharacterPoseSheet out/pose-sheets --sequence --image-format=png --scale=0.5 --concurrency=2
+      - name: Render expression and viseme sheets for the entire cast
+        run: timeout 5m npx --no-install remotion render src/index.ts CharacterFaceSheet out/face-sheets --sequence --image-format=png --scale=0.5 --concurrency=2
+      - name: Render the running preview
+        run: timeout 5m npx --no-install remotion render src/index.ts CharacterRunDraft out/character-run-draft.mp4 --scale=0.5 --codec=h264 --concurrency=2
       - name: Opt-in draft acceptance (full draft set, 15 minute limit)
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
         env:

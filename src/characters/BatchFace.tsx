@@ -1,29 +1,17 @@
 import {useId} from 'react';
 import {RigLayerImage} from './RigRenderer';
-import {demoBlink, faceGeometry} from './batch-face.mjs';
+import {faceGeometry, type FaceControls} from './batch-face.mjs';
 import profiles from './batch-face-profiles.json';
-import contract from './rig-contract.json';
-import type {RigNode, View} from './rig-render-contract';
+import type {RigLayer, View} from './rig-render-contract';
 
 type CharacterId = keyof typeof profiles;
 
-export function BatchFace({id, view, node, frame, emotion}: {
-  id: CharacterId; view: View; node: RigNode; frame: number; emotion: string;
+export function BatchFace({id, view, layer, controls}: {
+  id: CharacterId; view: View; layer: RigLayer; controls: FaceControls;
 }) {
   const clipPrefix = useId();
   const profile = profiles[id][view];
-  const cue = frame * contract.visemes.length / 90;
-  const index = Math.min(contract.visemes.length - 1, Math.floor(cue));
-  const returning = frame >= 84;
-  const progress = Math.min(1, returning ? (frame - 84) / 4 : (cue - index) * 2.5);
-  const face = faceGeometry(view, {
-    emotion,
-    viseme: returning ? 'rest' : contract.visemes[index],
-    previousViseme: contract.visemes[returning ? index : Math.max(0, index - 1)],
-    blend: progress * progress * (3 - 2 * progress),
-    blink: demoBlink(frame),
-    gaze: 1.4 * Math.sin(frame / 10),
-  });
+  const face = faceGeometry(view, controls);
   const eyeY = profile.eyeY;
   const eyeWidth = view === 'side' ? 11 : 13;
   const {mouthX: x} = profile;
@@ -31,11 +19,11 @@ export function BatchFace({id, view, node, frame, emotion}: {
   const {width, upper, lower, teeth} = face.mouth;
   const mouth = `M ${x-width} ${y} Q ${x} ${y+upper} ${x+width} ${y-1} Q ${x} ${y+lower} ${x-width} ${y} Z`;
   return <>
-    <RigLayerImage layer={{...node.layer, path: profile.path}}/>
-    <svg aria-hidden="true" width={node.layer.width} height={node.layer.height} style={{
-      position: 'absolute', left: -node.layer.pivot[0], top: -node.layer.pivot[1], zIndex: 1,
+    <RigLayerImage layer={{...layer, path: profile.path}}/>
+    <svg aria-hidden="true" width={layer.width} height={layer.height} style={{
+      position: 'absolute', left: -layer.pivot[0], top: -layer.pivot[1], zIndex: 1,
     }}>
-      <g transform={`translate(${node.layer.pivot.join(' ')})`}>
+      <g transform={`translate(${layer.pivot.join(' ')})`}>
         {profile.eyes.map((eye, i) => {
           const slope = face.browSlope * (eye < 0 ? 1 : -1);
           const brow = eyeY - 15 - face.browLift;

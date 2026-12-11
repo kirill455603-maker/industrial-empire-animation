@@ -24,25 +24,31 @@ const visemes = {
   ie: [15, -3, 5], mbp: [10, 0, 0], fv: [12, -1, 5, 1], consonants: [11, -3, 6],
 };
 
+const restOpening = {laughter: 8, surprise: 5, fear: 4};
+
 const clamp = (n, low, high) => Math.max(low, Math.min(n, high));
-const mix = (a, b, t) => a + (b - a) * t;
+const mix = (a, b, t) => t === 0 ? a : t === 1 ? b : a + (b - a) * t;
 
 export function demoBlink(frame) {
   return Math.max(0, 1 - Math.abs(frame - 20) / 4, 1 - Math.abs(frame - 64) / 4);
 }
 
-export function faceGeometry(view, {emotion = 'neutral', viseme = 'rest', previousViseme = viseme, blend = 1, blink = 0, gaze = 0} = {}) {
+export function faceGeometry(view, {emotion = 'neutral', previousEmotion = emotion, emotionBlend = 1, viseme = 'rest', previousViseme = viseme, blend = 1, blink = 0, gaze = 0} = {}) {
   if (view !== 'front' && view !== 'side') throw new Error('Invalid face view');
-  if (!Object.hasOwn(emotions, emotion)) throw new Error('Unknown emotion: ' + emotion);
+  if (!Object.hasOwn(emotions, emotion) || !Object.hasOwn(emotions, previousEmotion)) throw new Error('Unknown emotion');
   if (!Object.hasOwn(visemes, viseme) || !Object.hasOwn(visemes, previousViseme)) throw new Error('Unknown viseme');
-  const [browLift, browSlope, eyeHeight, smile, blush] = emotions[emotion];
+  const [browLift, browSlope, eyeHeight, smile, blush] = emotions[previousEmotion].map(
+    (n, i) => mix(n, emotions[emotion][i], clamp(emotionBlend, 0, 1)),
+  );
   const t = clamp(blend, 0, 1);
   const [width, upper, lower] = visemes[previousViseme].slice(0, 3).map((n, i) => mix(n, visemes[viseme][i], t));
+  const resting = mix(Number(previousViseme === 'rest'), Number(viseme === 'rest'), t);
+  const expressionOpening = mix(restOpening[previousEmotion] ?? 0, restOpening[emotion] ?? 0, clamp(emotionBlend, 0, 1)) * resting;
   const teeth = mix(visemes[previousViseme][3] ?? 0, visemes[viseme][3] ?? 0, t);
   const closure = clamp(blink, 0, 1);
   return {
     browLift, browSlope, blush, eyeHeight: eyeHeight * (1 - closure),
     gaze: (view === 'side' ? 3 : 1) + clamp(gaze, -3, 3),
-    mouth: {width: width * (view === 'side' ? .74 : 1), upper: upper + smile, lower: lower + smile, teeth},
+    mouth: {width: width * (view === 'side' ? .74 : 1), upper: upper + smile - expressionOpening, lower: lower + smile + expressionOpening, teeth},
   };
 }

@@ -2,14 +2,18 @@ import type {View} from './rig-render-contract';
 
 export function demoBlink(frame: number): number;
 
-export function faceGeometry(view: View, options?: {
+export type FaceControls = {
   emotion?: string;
+  previousEmotion?: string;
+  emotionBlend?: number;
   viseme?: string;
   previousViseme?: string;
   blend?: number;
   blink?: number;
   gaze?: number;
-}): {
+};
+
+export function faceGeometry(view: View, options?: FaceControls): {
   browLift: number;
   browSlope: number;
   blush: number;

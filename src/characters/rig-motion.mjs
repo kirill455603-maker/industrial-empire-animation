@@ -8,7 +8,7 @@ export function contourSupport(contact,pitch){
  return contact.strokeRadius+Math.max(...contact.points.map(p),...contact.curves.map(c=>q(...c.map(p))));
 }
 export function sampleLeg(profile,frame,shift=0){
- const g=profile.parameters.gait,phase=((frame/g.cycle+shift)%1+1)%1,bob=g.bob*Math.cos(tau*2*(frame/g.cycle-.05));
+ const g=profile.parameters.gait,phase=((frame/g.cycle+shift)%1+1)%1,bob=g.bob*Math.cos(tau*2*(frame/g.cycle-(g.bobPhase ?? .05)));
  const inStance=phase<g.stance,t=inStance?phase/g.stance:(phase-g.stance)/(1-g.stance),half=g.travel*g.stance/2;
  const baseX=inStance?half*(1-2*t):half*(2*smooth(t)-1)-(g.hermite?g.travel*(1-g.stance)*t*(1-t)*(1-2*t):0);
  const pitch=inStance?(t<.22?g.heelPitch*(1-smooth(t/.22)):t>.78?g.toePitch*smooth((t-.78)/.22):0):g.toePitch-(g.toePitch-g.heelPitch)*smooth(t);

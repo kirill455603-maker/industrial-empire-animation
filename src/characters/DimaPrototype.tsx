@@ -12,18 +12,30 @@ import {DimaPelvis,DimaJacket} from './DimaWorkwear';
 import {DimaMorphHand} from './DimaMorphHand';
 import {facePose,eyeGeometry,breathingPose,upperBodyPoint} from './dima-face.mjs';
 import {useId} from 'react';
+import {faceGeometry, type FaceControls} from './batch-face.mjs';
 
 type Bone = keyof typeof rig.boneParents;
 type View = 'front' | 'side';
 const ink = '#292832';
-export const DimaFace = ({view,frame}: {view:View; frame:number}) => {
+export const DimaFace = ({view,frame,controls}: {view:View; frame:number; controls?:FaceControls}) => {
   const clipId=useId();
   const side=view==='side';
   const eyes=side?[143]:[75,135];
   const mouthX=side?149:105,mouthY=side?141:147;
-  const pose=facePose(view,frame);
+  const authored=facePose(view,frame);
+  const controlled=controls && faceGeometry(view,controls);
+  const pose=controlled ? {
+    eyeOpen: Math.min(1, controlled.eyeHeight / 9),
+    surprise: Math.max(0, (controlled.eyeHeight - 9) / 4),
+    gazeX: controlled.gaze,
+    gazeY: 0,
+    mouth: {
+      halfWidth: controlled.mouth.width, cornerY: 0, upper: controlled.mouth.upper, lower: controlled.mouth.lower,
+      fillOpacity: Number(controlled.mouth.upper !== controlled.mouth.lower), teethOpacity: controlled.mouth.teeth,
+    },
+  } : authored;
   const {surprise,mouth,gazeX,gazeY}=pose;
-  const browY=80-8*surprise,browControl=74-13*surprise;
+  const browY=80-(controlled ? controlled.browLift : 8*surprise),browControl=74-(controlled ? controlled.browLift : 13*surprise);
   const {halfWidth:w,cornerY,upper,lower,fillOpacity,teethOpacity}=mouth;
   const mx0=mouthX-w,mx1=mouthX+w,my=mouthY+cornerY;
   const outline=`M${mx0} ${my} Q${mouthX} ${mouthY+upper} ${mx1} ${my} Q${mouthX} ${mouthY+lower} ${mx0} ${my} Z`;
@@ -32,13 +44,14 @@ export const DimaFace = ({view,frame}: {view:View; frame:number}) => {
     <g stroke={ink} strokeWidth={3} strokeLinecap="round" fill="none">
       {eyes.map(x=>{
         const eye=eyeGeometry(x,pose),eyeId=`${clipId}-eye-${x}`;
+        const slope=(controlled?.browSlope ?? 0)*(x<105?1:-1);
         return <g key={x}>
           <defs><clipPath id={eyeId}><path d={eye.path}/></clipPath></defs>
-          <path d={`M${x-12} ${browY} Q${x} ${browControl} ${x+12} ${browY}`}/>
+          <path d={`M${x-12} ${browY-slope} Q${x} ${browControl} ${x+12} ${browY+slope}`}/>
           <path d={eye.path} fill="#fff5df" stroke="none"/>
           <ellipse cx={x+gazeX} cy={96+gazeY} rx={5} ry={6.5} fill={ink} stroke="none" clipPath={`url(#${eyeId})`}/>
           <path d={eye.path} strokeLinejoin="round"/>
-          <ellipse cx={x} cy={121} rx={11} ry={5} fill="#d78c75" opacity=".45" stroke="none"/>
+          <ellipse cx={x} cy={121} rx={11} ry={5} fill="#d78c75" opacity={controlled?.blush ?? ".45"} stroke="none"/>
         </g>;
       })}
       <path d={outline} fill="#713f44" fillOpacity={fillOpacity} strokeLinejoin="round"/>

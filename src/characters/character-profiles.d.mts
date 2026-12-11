@@ -1,5 +1,5 @@
 export type CharacterView='front'|'side';
-export type MotionAction='standing-gesture'|'walking';
+export type MotionAction='standing-gesture'|'walking'|'running';
 type Pair=readonly [number,number];
 type PointContact=Readonly<{kind:'point';y:number}>;
 export type ContourContact=Readonly<{kind:'contour';y:number;groundOffset:number;strokeRadius:number;points:readonly Pair[];curves:readonly (readonly [Pair,Pair,Pair])[]}>;

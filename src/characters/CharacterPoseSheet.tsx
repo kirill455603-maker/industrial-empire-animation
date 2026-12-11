@@ -1,18 +1,10 @@
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {batchEntries} from './CharacterBatchSheet';
+import {reviewCast} from './character-review-cast';
 import {listPoses, samplePose, type StandingPose} from './motion-library.mjs';
 import {DimaFace} from './DimaPrototype';
 import {PetrovichFace} from './PetrovichFace';
 import {RigLayerImage, RigRenderer} from './RigRenderer';
-import dima from './dima-manifest.json';
-import petrovich from './petrovich-manifest.json';
 import type {View} from './rig-render-contract';
-
-const entries = [
-  {name: 'Дима', manifest: dima},
-  {name: 'Петрович', manifest: petrovich},
-  ...batchEntries,
-];
 
 const labels: Record<StandingPose, string> = {
   standing: 'Стоит',
@@ -23,10 +15,10 @@ const labels: Record<StandingPose, string> = {
 };
 
 const views: readonly View[] = ['front', 'side'];
-export const POSE_SHEET_FRAMES = entries.length;
+export const POSE_SHEET_FRAMES = reviewCast.length;
 
 export function CharacterPoseSheet() {
-  const {name, manifest} = entries[useCurrentFrame()];
+  const {name, manifest} = reviewCast[useCurrentFrame()];
   return <AbsoluteFill style={{background: '#c7d0cd', color: '#292832', fontFamily: 'sans-serif', padding: 32}}>
     <div style={{fontWeight: 800, fontSize: 36}}>{name} · Контроль поз</div>
     <div style={{display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, marginTop: 16}}>

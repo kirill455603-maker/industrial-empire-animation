@@ -51,3 +51,23 @@ test('labiodental teeth interpolate and both blinks close on draft frames', () =
     assert.ok(closedDraftFrames[1] - closedDraftFrames[0] > 30);
   }
 });
+
+test('shared facial controls can blend expressions without interrupting articulation', () => {
+  for (const view of rig.views) {
+    const at = weight => face.faceGeometry(view, {
+      previousEmotion: 'joy',
+      emotion: 'anger',
+      emotionBlend: weight,
+      viseme: 'fv',
+    });
+    const direct = emotion => face.faceGeometry(view, {emotion, viseme: 'fv'});
+    assert.deepEqual(at(0), direct('joy'));
+    assert.deepEqual(at(1), direct('anger'));
+    assert.equal(at(.5).browSlope, (at(0).browSlope + at(1).browSlope) / 2);
+    assert.equal(at(.5).mouth.teeth, 1);
+    const laughter = face.faceGeometry(view, {emotion: 'laughter'});
+    assert.ok(laughter.mouth.lower - laughter.mouth.upper >= 12);
+    const closed = face.faceGeometry(view, {emotion: 'laughter', viseme: 'mbp'});
+    assert.equal(closed.mouth.lower, closed.mouth.upper);
+  }
+});
