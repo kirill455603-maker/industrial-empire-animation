@@ -4,7 +4,7 @@ import rig from './rig-contract.json';
 import manifest from './petrovich-manifest.json';
 import {walkPose,upperPoint,ANKLE,UPPER,LOWER,SCALE} from './petrovich-motion.mjs';
 import {idlePose,idleUpperPoint} from './petrovich-idle.mjs';
-import {PetrovichGarment,PetrovichWorkwear,PetrovichBootDetail} from './PetrovichWorkwear';
+import {PetrovichGarment,PetrovichWorkwear,PetrovichBootDetail,PetrovichFarHip} from './PetrovichWorkwear';
 import {PetrovichFace} from './PetrovichFace';
 
 type Bone=keyof typeof rig.boneParents;
@@ -37,6 +37,7 @@ const Figure=({view,frame}:{view:View;frame:number})=>{
    {bone==='torso'?<PetrovichWorkwear view={view} rightAngle={angles.rightThigh??0} leftAngle={angles.leftThigh??0} lean={lean} breath={breath}/>:upper&&childLayer&&distalLayer?<PetrovichGarment kind={arm?'arm':'leg'} joint={childLayer.offset} distal={distalLayer.offset} bend={angles[child]??0} far={far}/>:!lower?<Img src={staticFile(layer.path)} style={{position:'absolute',left:-layer.pivot[0],top:-layer.pivot[1],width:layer.width,height:layer.height,zIndex:0}}/>:null}
    {bone.endsWith('Foot')?<PetrovichBootDetail view={view} left={left} far={far}/>:null}
    {bone==='head'?<PetrovichFace view={view} frame={frame} pivot={layer.pivot}/>:null}
+   {bone==='torso'&&walking?<PetrovichFarHip angle={angles.leftThigh??0}/>:null}
    {bones.filter(b=>rig.boneParents[b]===bone).map(render)}
   </div>;
  };

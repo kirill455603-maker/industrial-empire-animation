@@ -1,4 +1,4 @@
-import {garmentGeometry,pelvisGeometry} from './petrovich-garment.mjs';
+import {garmentGeometry,pelvisGeometry,profileHipGeometry} from './petrovich-garment.mjs';
 type View='front'|'side';
 const ink='#292832';
 export const PetrovichGarment=({kind,joint,distal,bend,far}:{kind:'arm'|'leg';joint:number[];distal:number[];bend:number;far:boolean})=>{
@@ -10,27 +10,37 @@ export const PetrovichGarment=({kind,joint,distal,bend,far}:{kind:'arm'|'leg';jo
   <g fill="none" strokeLinecap="round" strokeLinejoin="round">
    <path d={g.path} stroke={ink} strokeWidth={w+4}/>
    <path d={g.path} stroke={color} strokeWidth={w}/>
-   <path d={`M${x*.16-w*.27} ${y*.16} Q${x*.5-w*.31} ${y*.5} ${x*.85-w*.27} ${y*.85}`} stroke={light} strokeWidth={2.5}/>
-   <path d={`M${x*.22+w*.26} ${y*.22} Q${x*.55+w*.32} ${y*.55} ${x*.8+w*.27} ${y*.8}`} stroke="#354b59" strokeWidth={3} opacity=".7"/>
+   <path d={arm?`M${x*.16-w*.27} ${y*.16} Q${x*.5-w*.31} ${y*.5} ${x*.85-w*.27} ${y*.85}`:`M${x*.43-w*.23} ${y*.43} Q${x*.63-w*.26} ${y*.63} ${x*.85-w*.29} ${y*.85}`} stroke={light} strokeWidth={arm?2.5:2}/>
+   <path d={arm?`M${x*.22+w*.26} ${y*.22} Q${x*.55+w*.32} ${y*.55} ${x*.8+w*.27} ${y*.8}`:`M${x*.44+w*.22} ${y*.44} Q${x*.61+w*.29} ${y*.61} ${x*.82+w*.28} ${y*.82}`} stroke="#354b59" strokeWidth={arm?3:2.5} opacity=".7"/>
    <g transform={`translate(${x} ${y}) rotate(${bend})`}>
     <path d={`M${-w*.27} 9 Q${-w*.31} ${b*.43} ${-w*.23} ${b-19}`} stroke={light} strokeWidth={2.5} opacity=".8"/>
     <path d={`M${w*.27} 12 Q${w*.32} ${b*.55} ${w*.23} ${b-19}`} stroke="#354b59" strokeWidth={3}/>
     <path d={`M${-w*.19} ${b-24} Q0 ${b-20} ${w*.19} ${b-25}`} stroke={light} strokeWidth={2}/>
     <g transform={`translate(${distal[0]} ${distal[1]})`}>
-     <path d={`M${-w/2+1} -17 Q0 -13 ${w/2-1} -17 L${w/2-1} 1 Q0 6 ${-w/2+1} 1Z`} fill={arm?'#4d6574':color} stroke={ink} strokeWidth={2.5}/>
-     <path d={`M${-w/2+5} -5 Q0 -1 ${w/2-5} -5`} stroke={light} strokeWidth={1.6}/>
+     {arm?<g>
+      <path d={`M${-w/2+1} -17 Q0 -13 ${w/2-1} -17 L${w/2-1} 1 Q0 6 ${-w/2+1} 1Z`} fill="#4d6574" stroke={ink} strokeWidth={2.5}/>
+      <path d={`M${-w/2+5} -5 Q0 -1 ${w/2-5} -5`} stroke={light} strokeWidth={1.6}/>
+     </g>:<path d={`M${-w/2+4} -7 Q0 -3 ${w/2-4} -7`} stroke="#354b59" strokeWidth={2.2}/>}
     </g>
    </g>
   </g>
  </svg>;
 };
+// Draw this in the torso stacking context between the far and near thighs.
+export const PetrovichFarHip=({angle}:{angle:number})=>{
+ const g=profileHipGeometry('left',angle);
+ return <svg viewBox="-180 -280 360 620" width={360} height={620} style={{position:'absolute',left:-180,top:-280,overflow:'visible',zIndex:g.zIndex}} aria-hidden="true">
+  <path d={g.fill} fill={g.color}/>
+  <path d={g.outline} fill="none" stroke={ink} strokeWidth={4} strokeLinecap="butt" strokeLinejoin="round"/>
+ </svg>;
+};
 export const PetrovichWorkwear=({view,rightAngle,leftAngle,lean=0,breath={x:1,y:1}}:{view:View;rightAngle:number;leftAngle:number;lean?:number;breath?:{x:number;y:number}})=>{
- const front=view==='front',g=pelvisGeometry(view,rightAngle,leftAngle);
+ const front=view==='front',g=front?pelvisGeometry('front',rightAngle,leftAngle):profileHipGeometry('right',rightAngle);
  return <svg viewBox="0 0 360 620" width={360} height={620} style={{position:'absolute',left:-180,top:-280,overflow:'visible',zIndex:0}} aria-hidden="true">
   <g transform="translate(180 280)" strokeLinecap="round" strokeLinejoin="round">
    <path d={g.fill} fill="#526b79"/>
    <path d={g.outline} fill="none" stroke={ink} strokeWidth={4} strokeLinecap="butt"/>
-   <path d={front?'M-57 77 Q-52 90 -35 93 M55 77 Q49 90 32 93 M-2 82 L-2 91 Q0 95 5 96':'M-42 77 Q-31 89 -17 90 M35 78 Q42 86 41 92'} fill="none" stroke="#354b59" strokeWidth={2.5}/>
+   <path d={front?'M-57 77 Q-52 90 -35 93 M55 77 Q49 90 32 93 M-2 82 L-2 91 Q0 95 5 96':'M21 78 Q34 82 39 91'} fill="none" stroke="#354b59" strokeWidth={2.5}/>
   </g>
   <g transform={front?`translate(180 352) rotate(${lean}) scale(${breath.x} ${breath.y}) translate(-180 -352)`:`rotate(${lean} 180 352)`} stroke={ink} strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round">
    {front?<g>
