@@ -20,6 +20,7 @@ jobs:
     outputs:
       qwen_requested: ${{ steps.qwen_request.outputs.requested }}
       qwen_mode: ${{ steps.qwen_request.outputs.mode }}
+      mfa_requested: ${{ steps.qwen_request.outputs.mfa_requested }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,7 +32,9 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
-          if [[ "$subject" == *"[qwen-question-repair]"* ]]; then
+          if [[ "$subject" == *"[mfa-probe]"* ]]; then
+            echo "mfa_requested=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[qwen-question-repair]"* ]]; then
             echo "requested=true" >> "$GITHUB_OUTPUT"
             echo "mode=question-repair" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[qwen-questions]"* ]]; then
@@ -139,6 +142,7 @@ jobs:
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_qwen_probe.py
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_qwen_adaptive.py
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_mfa_probe.py
       - name: Check Piper provenance gate
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_piper_probe.py
@@ -311,5 +315,54 @@ jobs:
         with:
           name: v2-qwen-cpu-probe
           path: out/v2-qwen-probe/
+          retention-days: 7
+          if-no-files-found: warn
+
+  mfa-phoneme-probe:
+    needs: smoke
+    if: ${{ needs.smoke.outputs.mfa_requested == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: infrastructure-smoke
+          path: out/ci104-source
+          github-token: ${{ github.token }}
+          run-id: 48974410912
+      - uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-name: ie-mfa
+          create-args: >-
+            python=3.11
+            montreal-forced-aligner=3.3.7
+          cache-environment: false
+          cache-downloads: false
+          init-shell: none
+      - name: Download versioned Russian alignment models
+        shell: micromamba-shell {0}
+        run: |
+          set -euo pipefail
+          mkdir -p out/v2-mfa-probe
+          micromamba list --explicit > out/v2-mfa-probe/runtime-versions.txt
+          timeout 2m mfa model download acoustic russian_mfa --version 3.1.0
+          timeout 2m mfa model download dictionary russian_mfa --version 3.1.0
+          mfa model inspect acoustic russian_mfa > out/v2-mfa-probe/acoustic-model.txt
+          mfa model inspect dictionary russian_mfa > out/v2-mfa-probe/dictionary-model.txt
+      - name: Align locked speech without resynthesis
+        shell: micromamba-shell {0}
+        run: |
+          timeout 6m python -u scripts/v2-mfa-probe.py --source out/ci104-source/v2-qwen-selected
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: v2-mfa-phoneme-probe
+          path: out/v2-mfa-probe/
           retention-days: 7
           if-no-files-found: warn
