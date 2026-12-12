@@ -46,6 +46,15 @@ class QwenProbeTest(unittest.TestCase):
         self.assertTrue(all(b["speaker"]==probe.SPEAKERS[b["actor"]] for b in takes))
         self.assertEqual(len({b["instruct"] for b in takes}),4)
 
+    def test_repair_only_rejected_actor(self):
+        scene = json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
+        model, rev, takes = probe.probe_config("question-repair", scene)
+        self.assertEqual((model,rev),probe.probe_config("prosody",scene)[:2])
+        self.assertEqual({(b["index"],b["variant"]) for b in takes},{(2,"c"),(2,"d")})
+        self.assertEqual(len(takes),2)
+        self.assertTrue(all(b["speaker"]=="Uncle_Fu" and b["seed"]==20261224 for b in takes))
+        self.assertEqual({b["emotion"] for b in takes},{"neutral_question","surprised_question"})
+
     def test_unknown_actor_rejected(self):
         scene = json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
         scene["beats"][1]["speaker"] = "unknown"

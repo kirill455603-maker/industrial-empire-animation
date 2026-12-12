@@ -46,7 +46,7 @@ def probe_config(mode, spec):
     beats = speech_beats(spec)
     if mode == "baseline":
         return MODEL, REVISION, beats
-    if mode not in ("prosody", "questions"):
+    if mode not in ("prosody", "questions", "question-repair"):
         raise ValueError("Unsupported Qwen probe mode")
     cfg = json.loads((ROOT/"src/v2/qwen-prosody.json").read_text(encoding="utf-8"))
     if cfg["publicationApproved"] is not False or cfg["model"] != "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice":
@@ -78,6 +78,34 @@ def probe_config(mode, spec):
             takes.append({**beat, **take, "ending":"explicit_question"})
         if seen != {(i,v) for i in questions for v in ("a","b")}:
             raise ValueError("Incomplete question takes")
+        beats = takes
+    if mode == "question-repair":
+        selection = json.loads((ROOT/"src/v2/qwen-take-selection.json").read_text(encoding="utf-8"))
+        if selection["publicationApproved"] is not False or selection["status"] != "PARTIAL_SELECTION":
+            raise ValueError("Invalid partial selection")
+        questions = {b["index"]:b for b in beats if b["text"].endswith("?")}
+        selected = {b["index"]:b for b in selection["selected"]}
+        if set(selected) != {4} or selected[4]["review"] != "user_selected" or selected[4]["variant"] != "b" or selected[4]["text"] != questions[4]["text"] or selected[4]["actor"] != questions[4]["actor"]:
+            raise ValueError("Selected take mismatch")
+        if any(len(x["sha256"]) != 64 for x in selection["selected"]+selection["rejected"]+selection["retainedCandidates"]):
+            raise ValueError("Invalid take digest")
+        rejected = {(b["index"],b["variant"]) for b in selection["rejected"]}
+        if rejected != {(2,"a"),(2,"b")}:
+            raise ValueError("Unexpected rejected takes")
+        seen = set()
+        takes = []
+        for take in selection["repairTakes"]:
+            beat = questions.get(take["index"])
+            key = (take["index"],take["variant"])
+            if (not beat or take["index"] in selected or key in seen or
+                take["variant"] not in ("c","d") or take["actor"] != beat["actor"] or
+                take["text"] != beat["text"] or take["focus"] not in beat["text"] or
+                not take["instruct"].strip() or take["seed"] != 20261224):
+                raise ValueError("Invalid repair take")
+            seen.add(key)
+            takes.append({**beat, **take, "ending":"explicit_question", "emotion":"neutral_question" if take["variant"]=="c" else "surprised_question"})
+        if seen != {(2,"c"),(2,"d")}:
+            raise ValueError("Incomplete repair takes")
         beats = takes
     return cfg["model"], cfg["revision"], beats
 
@@ -162,7 +190,7 @@ def main():
             with torch.inference_mode():
                 wavs, sr = model.generate_custom_voice(text=beat["text"], language="Russian",
                                                        speaker=beat["speaker"], max_new_tokens=192,
-                                                       **({"instruct": beat["instruct"]} if mode in ("prosody","questions") else {}))
+                                                       **({"instruct": beat["instruct"]} if mode in ("prosody","questions","question-repair") else {}))
             seconds = time.monotonic()-before
             if len(wavs) != 1 or sr != 24000:
                 raise ValueError("Unexpected synthesis output")
@@ -172,7 +200,7 @@ def main():
             if np.max(np.abs(data)) > 1.001:
                 raise ValueError("Clipping beyond PCM range")
             name = f"{beat['index']:02d}-{beat['actor']}.wav"
-            if mode == "questions":
+            if mode in ("questions","question-repair"):
                 name = f"{beat['index']:02d}-{beat['actor']}-{beat['variant']}.wav"
             target = OUT/name
             sf.write(target, data, sr, subtype="PCM_16")
