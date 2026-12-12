@@ -1,0 +1,12 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {compileVoiceCredits} from '../src/v2/voice-credits.mjs';
+const read=p=>JSON.parse(readFileSync(p,'utf8'));
+const hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+const voice=read('out/v2-piper-voice-report.json'),mix=read('out/v2-scene-mix-report.json'),evidence=read('out/v2-review-evidence/evidence.json');
+if(hash('out/v2-scene-review.mp4')!==evidence.source.videoSHA256||hash('out/v2-piper-dialogue.wav')!==voice.sha256||hash('out/v2-scene-mix.wav')!==mix.mixSHA256)throw new Error('Review media hash mismatch');
+const cards=Object.fromEntries(['dima','petrovich'].map(actor=>[actor,hash('out/v2-piper-'+actor+'-MODEL_CARD.txt')]));
+const result=compileVoiceCredits(voice,mix,evidence,cards);
+writeFileSync('out/v2-voice-credits.txt',result.text);
+writeFileSync('out/v2-voice-credits.json',JSON.stringify(result,null,2)+'\n');
+console.log(JSON.stringify({scope:result.scope,publicationApproved:result.publicationApproved,rightsReview:result.rightsReview,videoSHA256:result.videoSHA256,voices:result.entries.length}));
