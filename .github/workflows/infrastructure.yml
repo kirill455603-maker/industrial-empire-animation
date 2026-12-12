@@ -203,27 +203,60 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
-          if [[ "$subject" == *"[qwen-draft]"* ]]; then
+          if [[ "$subject" == *"[qwen-selected-draft]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+            echo "selected=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[qwen-draft]"* ]]; then
             echo "requested=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Download exact user-reviewed CI96 speech
-        if: steps.qwen_draft.outputs.requested == 'true'
+        if: steps.qwen_draft.outputs.requested == 'true' && steps.qwen_draft.outputs.selected != 'true'
         uses: actions/download-artifact@v4
         with:
           name: v2-qwen-cpu-probe
           path: out/v2-qwen-ci96
           github-token: ${{ github.token }}
           run-id: 48965851896
+      - name: Download selected source run 48968584436
+        if: steps.qwen_draft.outputs.selected == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/v2-qwen-selected/48968584436
+          github-token: ${{ github.token }}
+          run-id: 48968584436
+      - name: Download selected source run 48971995610
+        if: steps.qwen_draft.outputs.selected == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/v2-qwen-selected/48971995610
+          github-token: ${{ github.token }}
+          run-id: 48971995610
+      - name: Download selected source run 48970626574
+        if: steps.qwen_draft.outputs.selected == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/v2-qwen-selected/48970626574
+          github-token: ${{ github.token }}
+          run-id: 48970626574
       - name: Assemble and render adaptive Qwen dialogue draft
         if: steps.qwen_draft.outputs.requested == 'true'
         run: |
-          python3 scripts/v2-qwen-adaptive.py
+          if [[ "${{ steps.qwen_draft.outputs.selected }}" == "true" ]]; then
+            python3 scripts/v2-qwen-adaptive.py --selected
+          else
+            python3 scripts/v2-qwen-adaptive.py
+          fi
           timeout 8m npx --no-install remotion render src/index.ts V2QwenAdaptiveDraft out/v2-qwen-adaptive/draft.mp4 --props=out/v2-qwen-adaptive/props.json --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
           ffmpeg -v error -xerror -i out/v2-qwen-adaptive/draft.mp4 -f null -
           ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration -of json out/v2-qwen-adaptive/draft.mp4 > out/v2-qwen-adaptive/profile.json
           node -e "const r=require('./out/v2-qwen-adaptive/report.json'),s=require('./out/v2-qwen-adaptive/profile.json').streams,v=s.find(x=>x.codec_type==='video'),a=s.find(x=>x.codec_type==='audio');if(!v||v.codec_name!=='h264'||v.width!==1080||v.height!==1920||v.r_frame_rate!=='30/1'||Number(v.nb_frames)!==r.frames||!a||a.codec_name!=='aac'||Math.abs(Number(a.duration)-r.durationSeconds)>.15)process.exit(1)"
           sha256sum out/v2-qwen-adaptive/draft.mp4 > out/v2-qwen-adaptive/video-sha256.txt
-          ffmpeg -v error -y -i out/v2-qwen-adaptive/draft.mp4 -vf "select='eq(n,36)+eq(n,120)+eq(n,230)+eq(n,360)+eq(n,490)'" -fps_mode vfr out/v2-qwen-adaptive/frame-%02d.png
+          frames=$(python3 -c 'import json; r=json.load(open("out/v2-qwen-adaptive/report.json")); print("+".join("eq(n,%d)"%((s["start"]+s["end"])//2 if s["audioStart"] is None else (s["audioStart"]+s["audioEnd"])//2) for s in r["timing"]))')
+          ffmpeg -v error -y -i out/v2-qwen-adaptive/draft.mp4 -vf "select='$frames'" -fps_mode vfr out/v2-qwen-adaptive/frame-%02d.png
+          test "$(find out/v2-qwen-adaptive -maxdepth 1 -name 'frame-*.png' | wc -l)" -eq 5
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:

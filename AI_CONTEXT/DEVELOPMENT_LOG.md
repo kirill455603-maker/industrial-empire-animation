@@ -12,6 +12,7 @@
 | 2026-12-12 | V2.6m | CI97 success; положительная оценка эмоциональности Qwen. Добавлен адаптивный черновик; CI98 failure TS2345 в calculateMetadata до рендера. Валидатор принимает unknown и отклоняет невалидный JSON; CI99 success: адаптивный рендер 566 кадров. [Контракт](../docs/V2_QWEN_ADAPTIVE.md). |
 | 2026-12-12 | V2.6n | Пользователь отметил неестественные окончания; добавлены режиссёрские инструкции Qwen1.7B и тесты. [Контракт](../docs/V2_QWEN_PROSODY.md). CI100 success, 3/3 WAV проверены, слуховая приёмка ожидается. [Отчёт](../docs/reviews/v2-qwen-ci100.md). |
 | 2026-12-12 | V2.6n — вопросы | CI101 success. Пользователь положительно оценил CI100, но указал на утвердительную интонацию вопросов. Добавлены 4 альтернативных дубля, первый WAV сохранён кандидатом. [Контракт](../docs/V2_QWEN_QUESTIONS.md). CI102 success, Дима B выбран, Петрович A/B отклонены. F0 диагностика и C/D только для Петровича. [Отчёт](../docs/reviews/v2-qwen-ci102.md). |
+| 2026-12-12 | V2.6o | CI103 success, Петрович D выбран. Проверены точные WAV; добавлен lock и opt-in сборка на выбранных дублях без синтеза. [Отчёт](../docs/reviews/v2-qwen-ci103.md). CI ожидается. |
 
 Старые подробные отчёты: [V2_REVIEW](../docs/V2_REVIEW.md), [docs/reviews](../docs/reviews), [GitHub Actions](https://github.com/kirill455603-maker/industrial-empire-animation/actions).
 

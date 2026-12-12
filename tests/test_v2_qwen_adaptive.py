@@ -1,4 +1,6 @@
 import array
+import hashlib
+import tempfile
 import importlib.util
 import json
 from pathlib import Path
@@ -25,6 +27,41 @@ class AdaptiveTest(unittest.TestCase):
             self.assertFalse(any(mix[shots[i]["start"]*800:a]))
             self.assertFalse(any(mix[a+len(pcm):shots[i]["end"]*800]))
         self.assertFalse(any(levels[:90]))
+
+    def test_selected_clock_and_exact_samples(self):
+        manifest=json.loads((ROOT/"src/v2/qwen-dialogue-lock.json").read_text(encoding="utf-8"))
+        self.assertEqual([(t["index"],t.get("variant")) for t in manifest["takes"]],[(1,None),(2,"d"),(4,"b")])
+        self.assertEqual([t["review"] for t in manifest["takes"]],["retained_not_final","user_selected","user_selected"])
+        samples={t["index"]:array.array("h",[1000,-1000])*(t["samples"]//2) for t in manifest["takes"]}
+        shots,mix,levels=m.build(self.spec,samples)
+        self.assertEqual(len(levels),464)
+        self.assertEqual([x["end"]-x["start"] for x in shots],[90,92,90,90,102])
+        for i,pcm in samples.items():
+            a=shots[i]["audioStart"]*800
+            self.assertEqual(mix[a:a+len(pcm)],pcm)
+
+    def test_selected_loader_rejects_tampering(self):
+        manifest=json.loads((ROOT/"src/v2/qwen-dialogue-lock.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for take in manifest["takes"]:
+                folder=root/str(take["runId"])
+                folder.mkdir()
+                pcm=array.array("h",[1000,-1000])*(take["samples"]//2)
+                path=folder/take["file"]
+                m.write_pcm(path,pcm)
+                take["sha256"]=hashlib.sha256(path.read_bytes()).hexdigest()
+                record={**take,"durationSeconds":len(pcm)/m.RATE}
+                report=dict(status="TECHNICAL_PROBE_COMPLETE",publicationApproved=False,
+                            runId=str(take["runId"]),sourceCommit=take["sourceCommit"],
+                            mode=take["mode"],model=manifest["model"],revision=manifest["revision"],
+                            samples=[record])
+                (folder/"report.json").write_text(json.dumps(report),encoding="utf-8")
+            self.assertEqual(set(m.load_selected(self.spec,manifest,root)),{1,2,4})
+            path=root/str(manifest["takes"][1]["runId"])/manifest["takes"][1]["file"]
+            path.write_bytes(path.read_bytes()+b"x")
+            with self.assertRaises(ValueError):
+                m.load_selected(self.spec,manifest,root)
 
     def test_shorter_never_shrinks(self):
         self.samples[1]=array.array("h",[1000])*800

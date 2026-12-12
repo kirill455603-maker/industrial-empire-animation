@@ -1,4 +1,5 @@
 """Build a review-only dialogue clock from pinned, untouched Qwen PCM."""
+import argparse
 import array
 import hashlib
 import json
@@ -85,12 +86,51 @@ def write_pcm(path, data):
         w.setframerate(RATE)
         w.writeframes(raw.tobytes())
 
-def main():
+def load_selected(spec, manifest, input_root):
+    if (manifest["schemaVersion"] != 1 or manifest["status"] != "DRAFT_SELECTION" or
+        manifest["publicationApproved"] is not False):
+        raise ValueError("Invalid draft selection")
+    expected = {i:b for i,b in enumerate(spec["beats"]) if b["speaker"] is not None}
+    takes = manifest["takes"]
+    if len(takes) != len(expected) or {t["index"] for t in takes} != set(expected):
+        raise ValueError("Incomplete or duplicate dialogue selection")
+    samples = {}
+    for take in takes:
+        i = take["index"]
+        b = expected[i]
+        actor = b["speaker"]
+        variant = take.get("variant")
+        if variant is not None and variant not in ("a","b","c","d"):
+            raise ValueError("Invalid take variant")
+        name = f"{i:02d}-{actor}" + (f"-{variant}" if variant else "") + ".wav"
+        if (take["actor"] != actor or take["text"] != b["text"] or take["file"] != name or
+            take["review"] not in ("user_selected","retained_not_final") or
+            type(take["runId"]) is not int or take["runId"] <= 0):
+            raise ValueError("Selection does not match script")
+        source = input_root/str(take["runId"])
+        report = json.loads((source/"report.json").read_text(encoding="utf-8"))
+        if (report["status"] != "TECHNICAL_PROBE_COMPLETE" or report["publicationApproved"] is not False or
+            report["runId"] != str(take["runId"]) or report["sourceCommit"] != take["sourceCommit"] or
+            report["mode"] != take["mode"] or report["model"] != manifest["model"] or
+            report["revision"] != manifest["revision"]):
+            raise ValueError("Unexpected selected source report")
+        matches = [x for x in report["samples"] if x["file"] == name]
+        if len(matches) != 1:
+            raise ValueError("Missing or duplicate selected sample")
+        record = matches[0]
+        if any(record.get(k) != take.get(k) for k in ("index","actor","speaker","text","variant","sha256")):
+            raise ValueError("Selected sample metadata mismatch")
+        pcm = read_pcm(source/name,take["sha256"])
+        if len(pcm) != take["samples"] or record["durationSeconds"] != len(pcm)/RATE:
+            raise ValueError("Selected sample length mismatch")
+        samples[i] = pcm
+    return samples
+
+def load_baseline(spec):
     source = ROOT/"out/v2-qwen-ci96"
     report = json.loads((source/"report.json").read_text(encoding="utf-8"))
     if report["status"]!="TECHNICAL_PROBE_COMPLETE" or report["publicationApproved"] is not False or report["runId"]!="48965851896" or report["sourceCommit"]!="87ffeb21a573f71f621b6bdd46facd9e159411f9":
         raise ValueError("Unexpected source report")
-    spec = json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
     records = {x["index"]: x for x in report["samples"]}
     if len(report["samples"])!=len(PINS) or set(records)!=set(PINS):
         raise ValueError("Incomplete sample report")
@@ -101,6 +141,23 @@ def main():
         if record["file"]!=name or record["sha256"]!=expected or record["text"]!=b["text"] or record["actor"]!=b["speaker"]:
             raise ValueError("Source dialogue mismatch")
         samples[i]=read_pcm(source/name, expected)
+    return samples
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--selected", action="store_true")
+    args = parser.parse_args()
+    spec = json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
+    if args.selected:
+        path = ROOT/"src/v2/qwen-dialogue-lock.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        samples = load_selected(spec,manifest,ROOT/"out/v2-qwen-selected")
+        provenance = dict(sourceTakes=manifest["takes"],
+                          selectionSHA256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                          sourceSHA256={t["index"]:t["sha256"] for t in manifest["takes"]})
+    else:
+        samples = load_baseline(spec)
+        provenance = dict(sourceRunId=48965851896,sourceArtifactId=16613511933,sourceSHA256=PINS)
     shots,mix,levels=build(spec,samples)
     output=ROOT/"out/v2-qwen-adaptive"
     output.mkdir(parents=True,exist_ok=True)
@@ -112,8 +169,7 @@ def main():
     props=dict(voiceSource="qwen",frameStep=1,adaptiveTimeline=shots,voiceFrames=levels)
     (output/"props.json").write_text(json.dumps(props,ensure_ascii=False),encoding="utf-8")
     (output/"report.json").write_text(json.dumps(dict(status="DRAFT_NOT_READY",publicationApproved=False,
-        alignment="amplitude-only-not-phonemic",sourceRunId=48965851896,
-        sourceArtifactId=16613511933,sourceSHA256=PINS,frames=len(levels),fps=FPS,
+        alignment="amplitude-only-not-phonemic",**provenance,frames=len(levels),fps=FPS,
         durationSeconds=len(levels)/FPS,sampleRate=RATE,pcmSHA256=hashlib.sha256(target.read_bytes()).hexdigest(),
         timing=shots,trimmed=False,tempo=1),ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
