@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {inspectProfile,reviewFrames} from '../src/v2/review-evidence.mjs';
+import {inspectTemporal,TEMPORAL_PROFILE} from '../src/v2/temporal-review.mjs';
 
 const file=process.argv[2]??'out/v2-scene-review.mp4';
 const output=process.argv[3]??'out/v2-review-evidence';
@@ -31,8 +32,10 @@ for(const frame of frames){
  run('ffmpeg',['-v','error','-y','-i',file,'-vf','select=eq(n\\,'+frame+')','-frames:v','1',path]);
  images.push({frame,file:name,sha256:hash(path)});
 }
+const decoded=execFileSync('ffmpeg',['-v','error','-i',file,'-vf','scale='+TEMPORAL_PROFILE.width+':'+TEMPORAL_PROFILE.height+':flags=area,format=gray','-fps_mode','passthrough','-f','rawvideo','-pix_fmt','gray','-'],{timeout:120000,maxBuffer:32*1024*1024,stdio:['ignore','pipe','pipe']});
+const temporal=inspectTemporal(decoded);
 if(hash(file)!==videoSHA256)throw new Error('Video changed during evidence collection');
-const evidence={schemaVersion:1,scope:'TECHNICAL_EVIDENCE_ONLY',publicationApproved:false,source:{sourceCommit,checkoutCommit,runId,videoSHA256},decoded:true,...result,images,visualReview:'pending',listeningReview:'pending',rightsReview:'pending'};
+const evidence={schemaVersion:1,scope:'TECHNICAL_EVIDENCE_ONLY',publicationApproved:false,source:{sourceCommit,checkoutCommit,runId,videoSHA256},decoded:true,...result,temporal,images,visualReview:'pending',listeningReview:'pending',rightsReview:'pending'};
 writeFileSync(join(output,'evidence.json'),JSON.stringify(evidence,null,2)+'\n');
-console.log(JSON.stringify({videoSHA256,frames:images.length,...result}));
-if(!result.technicalChecksPassed)process.exitCode=1;
+console.log(JSON.stringify({videoSHA256,frames:images.length,...result,temporal}));
+if(!result.technicalChecksPassed||!temporal.diagnosticsPassed)process.exitCode=1;
