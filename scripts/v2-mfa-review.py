@@ -4,6 +4,8 @@ import base64
 import hashlib
 import importlib.util
 import json
+import math
+import re
 from pathlib import Path
 import wave
 
@@ -14,6 +16,66 @@ spec.loader.exec_module(mfa)
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+def read_long_textgrid(data, duration):
+    """Read the exact long TextGrid contract emitted by the pinned MFA probe.
+    No extra parser dependency for the lightweight smoke job. Fail closed on
+    unsupported tiers, malformed rows, counts or clocks.
+    """
+    lines = iter(line.strip() for line in data.decode('utf-8-sig').splitlines() if line.strip())
+
+    def expect(expected):
+        if next(lines, None) != expected:
+            raise ValueError('Invalid TextGrid structure: expected ' + expected)
+
+    def field(name):
+        line = next(lines, '')
+        prefix = name + ' = '
+        if not line.startswith(prefix):
+            raise ValueError('Invalid TextGrid field: ' + name)
+        return line[len(prefix):]
+
+    def quoted(name):
+        value = field(name)
+        if not re.fullmatch(r'"(?:[^"]|"")*"', value):
+            raise ValueError('Invalid TextGrid string: ' + name)
+        return value[1:-1].replace('""', '"')
+
+    def clock():
+        lo, hi = float(field('xmin')), float(field('xmax'))
+        if not (math.isfinite(lo) and math.isfinite(hi) and
+                abs(lo) <= .001 and abs(hi - duration) <= .001):
+            raise ValueError('TextGrid clock mismatch')
+
+    expect('File type = "ooTextFile"')
+    expect('Object class = "TextGrid"')
+    clock()
+    expect('tiers? <exists>')
+    if int(field('size')) != 2:
+        raise ValueError('Expected exactly two TextGrid tiers')
+    expect('item []:')
+    tiers = {}
+    for i in range(1, 3):
+        expect(f'item [{i}]:')
+        if quoted('class') != 'IntervalTier':
+            raise ValueError('Expected interval tier')
+        name = quoted('name').lower()
+        kind = name.rsplit(' - ', 1)[-1]
+        if kind not in ('words', 'phones') or kind in tiers:
+            raise ValueError('Unexpected or duplicate TextGrid tier')
+        clock()
+        count = int(field('intervals: size'))
+        if count <= 0:
+            raise ValueError('Empty TextGrid tier')
+        entries = []
+        for j in range(1, count + 1):
+            expect(f'intervals [{j}]:')
+            lo, hi = float(field('xmin')), float(field('xmax'))
+            entries.append((lo, hi, quoted('text')))
+        tiers[kind] = entries
+    if next(lines, None) is not None:
+        raise ValueError('Trailing TextGrid data')
+    return tiers['words'], tiers['phones']
 
 def build(source, lock_path):
     lock_bytes = lock_path.read_bytes()
@@ -37,7 +99,8 @@ def build(source, lock_path):
         wav = source / 'corpus' / item['actor'] / item['file']
         grid = source / 'textgrids' / item['actor'] / (Path(item['file']).stem + '.TextGrid')
         data = wav.read_bytes()
-        if sha(data) != item['sha256'] or sha(grid.read_bytes()) != t['textGridSHA256']:
+        grid_bytes = grid.read_bytes()
+        if sha(data) != item['sha256'] or sha(grid_bytes) != t['textGridSHA256']:
             raise ValueError('Source hash mismatch')
         with wave.open(str(wav), 'rb') as audio:
             if (audio.getnchannels(), audio.getsampwidth(), audio.getframerate(), audio.getnframes()) != (1, 2, 24000, item['samples']):
@@ -48,6 +111,10 @@ def build(source, lock_path):
         def entries(key):
             return [(v['startSeconds'], v['endSeconds'], v['label']) for v in t[key]]
         words, phones = mfa.validate_alignment(entries('words'), entries('phones'), item['text'], duration)
+        grid_words, grid_phones = read_long_textgrid(grid_bytes, duration)
+        actual_words, actual_phones = mfa.validate_alignment(grid_words, grid_phones, item['text'], duration)
+        if words != actual_words or phones != actual_phones:
+            raise ValueError('Report intervals differ from hashed TextGrid')
         result.append(dict(index=item['index'], actor=item['actor'], text=item['text'], sha256=item['sha256'],
                            gridSHA256=t['textGridSHA256'], words=words, phones=phones,
                            audio=base64.b64encode(data).decode('ascii')))

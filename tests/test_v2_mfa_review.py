@@ -101,6 +101,17 @@ item []:
         self.report['takes'][0]['phones'][0]['startSeconds'] = .12
         self.save()
         with self.assertRaises(ValueError): review.build(self.root, self.lock)
+    def test_rejects_invalid_grid_even_with_matching_hash(self):
+        self.grid.write_text('not a TextGrid', encoding='utf-8')
+        self.report['takes'][0]['textGridSHA256'] = sha(self.grid.read_bytes())
+        self.save()
+        with self.assertRaises(ValueError): review.build(self.root, self.lock)
+    def test_rejects_wrong_declared_interval_count(self):
+        text = self.grid.read_text(encoding='utf-8')
+        self.grid.write_text(text.replace('intervals: size = 3', 'intervals: size = 2', 1), encoding='utf-8')
+        self.report['takes'][0]['textGridSHA256'] = sha(self.grid.read_bytes())
+        self.save()
+        with self.assertRaises(ValueError): review.build(self.root, self.lock)
     def test_rejects_report_claiming_approval(self):
         self.report['publicationApproved'] = True
         self.save()
