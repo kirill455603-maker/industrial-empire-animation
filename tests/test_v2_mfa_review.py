@@ -86,6 +86,39 @@ item []:
         with self.assertRaisesRegex(ValueError, 'Unreviewed MFA report'):
             adaptive.load_mfa(self.root, self.lock)
 
+    def test_explicit_report_pin_accepts_alternative_without_weakening_default(self):
+        # Use real PCM and TextGrid. An explicit trusted SHA must allow the
+        # alternate audition, but the default Qwen pin must still reject it.
+        with wave.open(str(self.wav), 'wb') as w:
+            w.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            w.writeframes(b'\xe8\x03' * 24000)
+        manifest = json.loads(self.lock.read_bytes())
+        manifest['takes'][0]['sha256'] = sha(self.wav.read_bytes())
+        self.lock.write_text(json.dumps(manifest))
+        self.report['selectionSHA256'] = sha(self.lock.read_bytes())
+        self.report['takes'][0]['sourceSHA256'] = manifest['takes'][0]['sha256']
+        self.save()
+        pin = sha((self.root / 'report.json').read_bytes())
+        adaptive = review.mfa.adaptive_loader()
+        with self.assertRaisesRegex(ValueError, 'Unreviewed MFA report'):
+            adaptive.load_mfa(self.root, self.lock)
+        try:
+            samples, candidate = adaptive.load_mfa(self.root, self.lock, expected_report_sha=pin)
+        except TypeError as exc:
+            self.fail('Explicit trusted report pin is not supported: ' + str(exc))
+        self.assertEqual(list(samples), [1])
+        self.assertEqual(len(samples[1]), 24000)
+        self.assertEqual(samples[1][0], 1000)
+        self.assertEqual(samples[1][-1], 1000)
+        self.assertEqual(candidate['reportSHA256'], pin)
+        self.assertNotIn('audio', candidate['takes'][0])
+        self.assertEqual(candidate['takes'][0]['phones'][0]['label'], 'a')
+        # Whitespace changes no intervals, but must invalidate the trusted pin.
+        with (self.root / 'report.json').open('ab') as report:
+            report.write(b'\n')
+        with self.assertRaisesRegex(ValueError, 'Unreviewed MFA report'):
+            adaptive.load_mfa(self.root, self.lock, expected_report_sha=pin)
+
     def test_build_embeds_audio_and_unreviewed_status(self):
         result = review.build(self.root, self.lock)
         self.assertIn('не подтверждение точности', result)
