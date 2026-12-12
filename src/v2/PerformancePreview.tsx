@@ -3,6 +3,7 @@ import {Worker} from './StyleProbe';
 import {WorkshopPlane,WorkshopGrain} from './Workshop';
 import {samplePerformance,MOUTHS,type MouthId} from './performance.mjs';
 import spec from './style-probe.json';
+import {frameActors} from './framing.mjs';
 import {compileCaptions,captionAt,type CaptionCue} from './captions.mjs';
 
 export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",sceneMix=false,frameStep=2,dialogueLines}:{voiceFrames?:number[];mouthFrames?:MouthId[];voiceSource?:"espeak"|"piper";sceneMix?:boolean;frameStep?:1|2;dialogueLines?:CaptionCue[]})=>{
@@ -15,8 +16,7 @@ export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",s
   const level=Math.max(voiceFrames![frame]??0,voiceFrames![Math.min(frame+frameStep-1,449)]??0);
   performance.actors[performance.speaker].mouth=mouthFrames?mouthFrames[frame]:level>=3?'wide':level===2?'open':level===1?'small':'closed';
  }
- const two=performance.shot==='two',older=performance.shot==='petrovich',reaction=performance.shot==='reaction';
- const zoom=reaction?1.72+(frame-270)/90*.32:1.48;
+ const placements=frameActors(frame);
  const caption=sceneMix?captionAt(frame,compileCaptions(dialogueLines??[])):performance.text;
  const highlight=caption.includes('оптимизировал')?'оптимизировал':caption.includes('чертёж')?'чертёж':caption.includes('нужен')?'нужен':'';
  const split=highlight?caption.indexOf(highlight):-1;
@@ -25,7 +25,7 @@ export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",s
  <svg width="100%" height="100%" viewBox="0 0 1080 1920">
  <WorkshopPlane plane="background"/>
  <WorkshopPlane plane="midground"/>
- {two?<><g transform="translate(22 630) scale(1.15)"><Worker motion={performance.actors.dima}/></g><g transform="translate(530 618) scale(1.17)"><Worker older motion={performance.actors.petrovich}/></g></>:<g transform={`translate(${540-220*zoom} ${reaction?490:360}) scale(${zoom})`}><Worker older={older} motion={older?performance.actors.petrovich:performance.actors.dima}/></g>}
+ {placements.map(({actor,x,y,scale})=><g key={actor} transform={`translate(${x} ${y}) scale(${scale})`}><Worker older={actor==='petrovich'} motion={performance.actors[actor]}/></g>)}
  <WorkshopPlane plane="foreground"/>
  <WorkshopGrain/>
  </svg>
