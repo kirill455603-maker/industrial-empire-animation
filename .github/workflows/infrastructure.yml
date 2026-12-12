@@ -31,7 +31,10 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
-          if [[ "$subject" == *"[qwen-prosody]"* ]]; then
+          if [[ "$subject" == *"[qwen-questions]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+            echo "mode=questions" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[qwen-prosody]"* ]]; then
             echo "requested=true" >> "$GITHUB_OUTPUT"
             echo "mode=prosody" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[qwen-probe]"* ]]; then

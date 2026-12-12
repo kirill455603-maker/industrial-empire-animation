@@ -11,6 +11,7 @@
 | 2026-12-12 | V2.6l — Qwen CPU | CI94 success. Добавлен отдельный последовательный opt-in эксперимент, тесты контракта, benchmark и привязка модели; CI95 failure до создания jobs; обнаружен недопустимый runner context в job env, перенесён на step env. CI96 success: 3/3 WAV, контрольные суммы проверены, CPU пригоден технически; тайминг/слух/права открыты. [Отчёт](../docs/reviews/v2-qwen-ci96.md). [Спецификация](../docs/V2_QWEN_PROBE.md). |
 | 2026-12-12 | V2.6m | CI97 success; положительная оценка эмоциональности Qwen. Добавлен адаптивный черновик; CI98 failure TS2345 в calculateMetadata до рендера. Валидатор принимает unknown и отклоняет невалидный JSON; CI99 success: адаптивный рендер 566 кадров. [Контракт](../docs/V2_QWEN_ADAPTIVE.md). |
 | 2026-12-12 | V2.6n | Пользователь отметил неестественные окончания; добавлены режиссёрские инструкции Qwen1.7B и тесты. [Контракт](../docs/V2_QWEN_PROSODY.md). CI100 success, 3/3 WAV проверены, слуховая приёмка ожидается. [Отчёт](../docs/reviews/v2-qwen-ci100.md). |
+| 2026-12-12 | V2.6n — вопросы | CI101 success. Пользователь положительно оценил CI100, но указал на утвердительную интонацию вопросов. Добавлены 4 альтернативных дубля, первый WAV сохранён кандидатом. [Контракт](../docs/V2_QWEN_QUESTIONS.md). CI ожидается. |
 
 Старые подробные отчёты: [V2_REVIEW](../docs/V2_REVIEW.md), [docs/reviews](../docs/reviews), [GitHub Actions](https://github.com/kirill455603-maker/industrial-empire-animation/actions).
 

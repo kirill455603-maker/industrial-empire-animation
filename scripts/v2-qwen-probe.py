@@ -46,7 +46,7 @@ def probe_config(mode, spec):
     beats = speech_beats(spec)
     if mode == "baseline":
         return MODEL, REVISION, beats
-    if mode != "prosody":
+    if mode not in ("prosody", "questions"):
         raise ValueError("Unsupported Qwen probe mode")
     cfg = json.loads((ROOT/"src/v2/qwen-prosody.json").read_text(encoding="utf-8"))
     if cfg["publicationApproved"] is not False or cfg["model"] != "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice":
@@ -59,6 +59,26 @@ def probe_config(mode, spec):
         if direction["actor"] != beat["actor"] or direction["text"] != beat["text"] or not direction["instruct"].strip():
             raise ValueError("Prosody direction does not match script")
         beat.update({k:direction[k] for k in ("emotion","ending","instruct")})
+    if mode == "questions":
+        question_cfg = json.loads((ROOT/"src/v2/qwen-question-takes.json").read_text(encoding="utf-8"))
+        if question_cfg["publicationApproved"] is not False:
+            raise ValueError("Invalid question probe")
+        questions = {b["index"]:b for b in beats if b["text"].endswith("?")}
+        takes = []
+        seen = set()
+        for take in question_cfg["takes"]:
+            beat = questions.get(take["index"])
+            key = (take["index"],take["variant"])
+            if (not beat or key in seen or take["variant"] not in ("a","b") or
+                take["actor"] != beat["actor"] or take["text"] != beat["text"] or
+                take["focus"] not in beat["text"] or not take["instruct"].strip() or
+                take["seed"] != 20261212+beat["index"]):
+                raise ValueError("Invalid question take")
+            seen.add(key)
+            takes.append({**beat, **take, "ending":"explicit_question"})
+        if seen != {(i,v) for i in questions for v in ("a","b")}:
+            raise ValueError("Incomplete question takes")
+        beats = takes
     return cfg["model"], cfg["revision"], beats
 
 def wave_stats(path):
@@ -137,12 +157,12 @@ def main():
         report["phase"] = "synthesis"
         save()
         for beat in beats:
-            torch.manual_seed(20261212+beat["index"])
+            torch.manual_seed(beat.get("seed",20261212+beat["index"]))
             before = time.monotonic()
             with torch.inference_mode():
                 wavs, sr = model.generate_custom_voice(text=beat["text"], language="Russian",
                                                        speaker=beat["speaker"], max_new_tokens=192,
-                                                       **({"instruct": beat["instruct"]} if mode=="prosody" else {}))
+                                                       **({"instruct": beat["instruct"]} if mode in ("prosody","questions") else {}))
             seconds = time.monotonic()-before
             if len(wavs) != 1 or sr != 24000:
                 raise ValueError("Unexpected synthesis output")
@@ -152,6 +172,8 @@ def main():
             if np.max(np.abs(data)) > 1.001:
                 raise ValueError("Clipping beyond PCM range")
             name = f"{beat['index']:02d}-{beat['actor']}.wav"
+            if mode == "questions":
+                name = f"{beat['index']:02d}-{beat['actor']}-{beat['variant']}.wav"
             target = OUT/name
             sf.write(target, data, sr, subtype="PCM_16")
             stats = wave_stats(target)
