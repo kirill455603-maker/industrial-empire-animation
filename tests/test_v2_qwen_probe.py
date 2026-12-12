@@ -20,6 +20,22 @@ class QwenProbeTest(unittest.TestCase):
         self.assertEqual({b["speaker"] for b in beats}, {"Ryan", "Uncle_Fu"})
         self.assertTrue(all(b["slotSeconds"] == 80/30 for b in beats))
 
+    def test_prosody_contract(self):
+        scene = json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
+        model, rev, beats = probe.probe_config("prosody", scene)
+        self.assertIn("1.7B-CustomVoice", model)
+        self.assertEqual(len(rev), 40)
+        self.assertEqual(len(beats), 3)
+        self.assertEqual({b["speaker"] for b in beats}, {"Ryan","Uncle_Fu"})
+        self.assertEqual({b["ending"] for b in beats}, {"firm_falling","natural_question","hesitant_question"})
+        self.assertTrue(all(b["instruct"].strip() for b in beats))
+        self.assertTrue(all("instruct" not in b for b in probe.probe_config("baseline", scene)[2]))
+        scene["beats"][1]["text"] += "?"
+        with self.assertRaises(ValueError):
+            probe.probe_config("prosody", scene)
+        with self.assertRaises(ValueError):
+            probe.probe_config("unknown", scene)
+
     def test_unknown_actor_rejected(self):
         scene = json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
         scene["beats"][1]["speaker"] = "unknown"

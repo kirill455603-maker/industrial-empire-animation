@@ -42,6 +42,25 @@ def speech_beats(spec):
     # First obtain one short sample per actor, then the remaining dialogue.
     return sorted(beats, key=lambda b: len(b["text"]))
 
+def probe_config(mode, spec):
+    beats = speech_beats(spec)
+    if mode == "baseline":
+        return MODEL, REVISION, beats
+    if mode != "prosody":
+        raise ValueError("Unsupported Qwen probe mode")
+    cfg = json.loads((ROOT/"src/v2/qwen-prosody.json").read_text(encoding="utf-8"))
+    if cfg["publicationApproved"] is not False or cfg["model"] != "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice":
+        raise ValueError("Invalid prosody model contract")
+    directions = {d["index"]:d for d in cfg["directions"]}
+    if len(cfg["directions"]) != len(beats) or set(directions) != {b["index"] for b in beats}:
+        raise ValueError("Incomplete prosody directions")
+    for beat in beats:
+        direction = directions[beat["index"]]
+        if direction["actor"] != beat["actor"] or direction["text"] != beat["text"] or not direction["instruct"].strip():
+            raise ValueError("Prosody direction does not match script")
+        beat.update({k:direction[k] for k in ("emotion","ending","instruct")})
+    return cfg["model"], cfg["revision"], beats
+
 def wave_stats(path):
     with wave.open(str(path), "rb") as wav:
         if wav.getnchannels() != 1 or wav.getsampwidth() != 2 or wav.getframerate() != 24000:
@@ -59,15 +78,18 @@ def wave_stats(path):
         raise ValueError("Silent speech")
     return {"durationSeconds": count/24000, "sampleRate": 24000,
             "peakPCM16": peak, "rmsPCM16": round(rms, 3),
+            "last20msRMSPCM16": round(math.sqrt(sum(v*v for v in data[-480:])/480), 3),
+            "lastSamplePCM16": data[-1],
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     spec = json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
-    beats = speech_beats(spec)
+    mode = os.environ.get("QWEN_PROBE_MODE", "baseline")
+    model_id, revision, beats = probe_config(mode, spec)
     report = {"schemaVersion": 1, "status": "RUNNING", "publicationApproved": False,
               "rightsReview": "pending", "qualityReview": "pending",
-              "alignment": "unavailable", "model": MODEL, "revision": REVISION,
+              "alignment": "unavailable", "mode": mode, "model": model_id, "revision": revision, "prosodyReview": "pending",
               "engineVersion": ENGINE_VERSION, "device": "cpu", "dtype": "float32",
               "sourceCommit": os.environ.get("PR_HEAD_SHA"),
               "checkoutCommit": os.environ.get("GITHUB_SHA"),
@@ -97,8 +119,8 @@ def main():
         report["phase"] = "download"
         save()
         download_started = time.monotonic()
-        model_dir = Path(snapshot_download(repo_id=MODEL, revision=REVISION))
-        if model_dir.name != REVISION:
+        model_dir = Path(snapshot_download(repo_id=model_id, revision=revision, ignore_patterns=['*.mp3','*.wav']))
+        if model_dir.name != revision:
             raise RuntimeError("Unexpected model snapshot")
         report["downloadSeconds"] = round(time.monotonic()-download_started, 3)
         card = (model_dir/"README.md").read_text(encoding="utf-8")
@@ -119,7 +141,8 @@ def main():
             before = time.monotonic()
             with torch.inference_mode():
                 wavs, sr = model.generate_custom_voice(text=beat["text"], language="Russian",
-                                                       speaker=beat["speaker"], max_new_tokens=192)
+                                                       speaker=beat["speaker"], max_new_tokens=192,
+                                                       **({"instruct": beat["instruct"]} if mode=="prosody" else {}))
             seconds = time.monotonic()-before
             if len(wavs) != 1 or sr != 24000:
                 raise ValueError("Unexpected synthesis output")
