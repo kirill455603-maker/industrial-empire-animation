@@ -11,11 +11,19 @@ import wave
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'out/voice-audit'
 MODEL = 'supertone-oss-archive/supertonic-3'
+LICENSE_SHA = '0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f'
+CARD_SHA = 'd414e4b085fb9989ebfd2b64f868ff861694022b4bdb805b09e702386dbdc7d5'
+DISCLOSURE = 'Голоса вымышленных персонажей сгенерированы искусственным интеллектом.'
 CLIENT = 'df0f9686dac7fbbde391b759e2ee5286a3737622'
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def validate_documents(license_path, card_path):
+    if digest(license_path) != LICENSE_SHA or digest(card_path) != CARD_SHA:
+        raise ValueError('Review license and model card before generating samples')
 
 
 def sources():
@@ -29,9 +37,8 @@ def sources():
     for name in (license_name,'README.md'):
         path = Path(hf_hub_download(repo_id=MODEL,filename=name,revision=revision))
         (OUT/name).write_bytes(path.read_bytes())
-    license_text = (OUT/license_name).read_text().lower()
-    if 'openrail' not in license_text or 'output' not in license_text:
-        raise ValueError('Review license before generating samples')
+    validate_documents(OUT/license_name, OUT/'README.md')
+    (OUT/'NOTICE.txt').write_text(DISCLOSURE+'\nAI-generated fictional speech. Internal audition only.\n')
     model_dir = Path(snapshot_download(repo_id=MODEL,revision=revision,
                      allow_patterns=['onnx/*','voice_styles/*.json','LICENSE*','README.md']))
     return revision, model_dir
@@ -43,7 +50,7 @@ def main():
     import numpy as np
     from supertonic import TTS
     engine = TTS(model='supertonic-3',model_dir=folder,auto_download=False)
-    report = dict(status='AUDITION_ONLY',publicationApproved=False,model=MODEL,
+    report = dict(disclosure=DISCLOSURE, licenseSHA256=LICENSE_SHA, status='AUDITION_ONLY',publicationApproved=False,model=MODEL,
                   revision=revision,client=CLIENT,runId=os.environ.get('GITHUB_RUN_ID'),
                   files={str(p.relative_to(folder)):digest(p) for p in sorted(folder.rglob('*')) if p.is_file()},
                   samples=[])
@@ -62,6 +69,10 @@ def main():
                 raise ValueError('Invalid PCM')
             target = OUT / f'{voice}-{index}.wav'
             engine.save_audio(pcm,str(target))
+            # Normalize container format only, preserving the original sample rate.
+            subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-c:a','pcm_s16le',
+                            '-metadata','comment='+DISCLOSURE,str(OUT/'normalized.wav')],check=True)
+            (OUT/'normalized.wav').replace(target)
             with wave.open(str(target),'rb') as w:
                 duration = w.getnframes()/w.getframerate()
                 if not .25 < duration < 10 or w.getnchannels()!=1 or w.getsampwidth()!=2:
