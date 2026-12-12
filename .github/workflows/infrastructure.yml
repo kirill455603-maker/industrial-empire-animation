@@ -208,7 +208,10 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
-          if [[ "$subject" == *"[mfa-draft]"* ]]; then
+          if [[ "$subject" == *"[warehouse-cut]"* ]]; then
+            echo "aligned=true" >> "$GITHUB_OUTPUT"
+            echo "warehouse=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[mfa-draft]"* ]]; then
             echo "requested=true" >> "$GITHUB_OUTPUT"
             echo "aligned=true" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[qwen-selected-draft]"* ]]; then
@@ -257,6 +260,9 @@ jobs:
           path: out/v2-qwen-selected/48970626574
           github-token: ${{ github.token }}
           run-id: 48970626574
+      - name: Render and check the warehouse cut
+        if: steps.qwen_draft.outputs.warehouse == 'true'
+        run: timeout 8m python3 scripts/v2-warehouse.py --mfa .cache/ci106
       - name: Assemble and render adaptive Qwen dialogue draft
         if: steps.qwen_draft.outputs.requested == 'true'
         run: |

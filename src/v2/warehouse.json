@@ -1,0 +1,11 @@
+{
+  "title": "Сто из ста",
+  "capacity": 100,
+  "produced": "ШЕСТЕРНИ",
+  "ordered": "ВАЛЫ",
+  "arrivals": [15, 33, 51],
+  "orderStart": 240,
+  "stamp": 278,
+  "reaction": 322,
+  "frames": 464
+}
