@@ -155,6 +155,13 @@ jobs:
           node scripts/v2-voice-credits.mjs
           node scripts/v2-dialogue-review.mjs
           node scripts/v2-review-package.mjs
+      - name: Render V2 draft end card
+        run: |
+          timeout 3m npx --no-install remotion render src/index.ts V2EndCard out/v2-end-card.mp4 --codec=h264 --muted --concurrency=2
+          timeout 3m npx --no-install remotion still src/index.ts V2EndCard out/v2-end-card.png --frame=45
+          ffmpeg -v error -xerror -i out/v2-end-card.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration -of json out/v2-end-card.mp4 > out/v2-end-card-profile.json
+          node -e "const s=require('./out/v2-end-card-profile.json').streams;const v=s.find(x=>x.codec_type==='video');if(!v||v.codec_name!=='h264'||v.width!==1080||v.height!==1920||v.r_frame_rate!=='30/1'||Number(v.nb_frames)!==90||Math.abs(Number(v.duration)-3)>.04||s.some(x=>x.codec_type==='audio'))process.exit(1)"
       - name: Render V2 expression sheet
         run: timeout 5m npx --no-install remotion still src/index.ts V2ExpressionSheet out/v2-expression-sheet.png --frame=0
       - name: Render V2 style probe
