@@ -55,3 +55,14 @@ export function frameActors(frame){
  }
  return [placement(shot.actor,spec.width/2-CENTER*shot.scale,shot.scale)];
 }
+
+// A single world camera for the reaction shot. UI and paper grain remain
+// in screen coordinates. Existing frameActors describes screen placement.
+export function sceneLayout(frame){
+ const screen=frameActors(frame);
+ const reaction=samplePerformance(frame).shot==='reaction';
+ const scale=reaction?screen[0].scale/1.72:1;
+ const camera={x:spec.width/2*(1-scale),y:490*(1-scale),scale};
+ const actors=screen.map(a=>({actor:a.actor,x:(a.x-camera.x)/scale,y:(a.y-camera.y)/scale,scale:a.scale/scale}));
+ return {camera,actors};
+}
