@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "provider": "espeak-ng",
+  "status": "TECHNICAL_PROTOTYPE",
+  "language": "ru",
+  "profiles": {
+    "dima": {
+      "voice": "ru",
+      "speed": 205,
+      "pitch": 65
+    },
+    "petrovich": {
+      "voice": "ru",
+      "speed": 155,
+      "pitch": 30
+    }
+  },
+  "publicationApproved": false
+}

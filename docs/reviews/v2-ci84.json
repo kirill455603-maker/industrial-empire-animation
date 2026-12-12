@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "v2-style-probe-experienced-specialist",
+  "source": {
+    "commit": "c3c30945473669aaaba21eeabf07265ce0275c5f",
+    "runId": 48935061405,
+    "artifactId": 16600130726,
+    "videoSHA256": "b0cd2edfbee34d72165020aa6eb6836fdf4b7f90f7eb27648eb6bd6cc8ba8423"
+  },
+  "scope": "15-second review-only scene, not pilot or published episode",
+  "measurements": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "frames": 450,
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": 48000,
+    "channels": 2,
+    "durationSeconds": 15,
+    "integratedLUFS": -14.21,
+    "truePeakDBTP": -1.48,
+    "keyFrames": [
+      36,
+      120,
+      210,
+      300,
+      420
+    ],
+    "jsTests": 131,
+    "svgValidated": 252
+  },
+  "scores": {
+    "story": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "graphics": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "animation": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "voices": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "sound": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "sync": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "technical": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "captions": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "marketing": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "canon": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    }
+  },
+  "scriptGate": {
+    "score": null,
+    "status": "pending",
+    "evidence": "Полная оценка сценария по EPISODES.md Q8 не выполнена."
+  },
+  "checks": {
+    "decodableVideo": {
+      "status": "pass",
+      "evidence": "CI 84: ffmpeg decode completed successfully."
+    },
+    "technicalProfile": {
+      "status": "pending",
+      "evidence": "1080×1920, H.264, 30 FPS, 450 frames, AAC stereo 48 kHz, -14.21 LUFS/-1.48 dBTP; финальная проверка целевого аудиобитрейта не зафиксирована."
+    },
+    "graphicsPresent": {
+      "status": "pass",
+      "evidence": "CI 84: scene render completed, 252 valid SVG; five keyframes contain both characters and workshop."
+    },
+    "visualDefects": {
+      "status": "pending",
+      "evidence": "На пяти кадрах устранены обрезание кистей и зазор корпуса; динамическая оценка не завершена."
+    },
+    "audioSync": {
+      "status": "pending",
+      "evidence": "Модельные фонемные метки работают; независимая аудиовизуальная оценка не проведена."
+    },
+    "captions": {
+      "status": "pending",
+      "evidence": "На кадрах 120/210 видны реплики, проверены временные метки; чтение всех реплик требует просмотра."
+    },
+    "canon": {
+      "status": "pending",
+      "evidence": "Сюжет и герои соответствуют выбранной концепции; полный gate не выполнен."
+    },
+    "gameClaims": {
+      "status": "pending",
+      "evidence": "В кадрах нет заявлений об игровых возможностях; полная проверка не выполнена."
+    },
+    "rights": {
+      "status": "pending",
+      "evidence": "Хеши и происхождение моделей закреплены, окончательные права не утверждены."
+    },
+    "logoAndCTA": {
+      "status": "fail",
+      "evidence": "В тестовой сцене есть текстовый заголовок, нет утверждённой финальной заставки и CTA."
+    },
+    "exportPackage": {
+      "status": "fail",
+      "evidence": "Экспорт только review MP4 и технических материалов, нет полного публикационного комплекта."
+    },
+    "previousGates": {
+      "status": "pending",
+      "evidence": "V2.6, Script Quality Gate, итоговая слуховая и правовая проверка открыты."
+    }
+  },
+  "visual": {
+    "style": {
+      "status": "pending",
+      "evidence": "Выборка пяти кадров CI 84; окончательная оценка критерия открыта."
+    },
+    "recognition": {
+      "status": "pending",
+      "evidence": "Выборка пяти кадров CI 84; окончательная оценка критерия открыта."
+    },
+    "anatomy": {
+      "status": "pending",
+      "evidence": "Кисти и корпус на пяти кадрах в пределах кадра; непрерывное движение не просмотрено."
+    },
+    "equipment": {
+      "status": "pending",
+      "evidence": "Выборка пяти кадров CI 84; окончательная оценка критерия открыта."
+    },
+    "composition": {
+      "status": "pending",
+      "evidence": "Зазор с верстаком устранён, горизонтальные границы проверены; художественный баланс и камера требуют оценки."
+    },
+    "movement": {
+      "status": "pending",
+      "evidence": "Все 450 кадров проверены геометрически, но полноценная визуальная оценка последовательности не проведена."
+    },
+    "layers": {
+      "status": "pending",
+      "evidence": "Выборка пяти кадров CI 84; окончательная оценка критерия открыта."
+    },
+    "lighting": {
+      "status": "pending",
+      "evidence": "Выборка пяти кадров CI 84; окончательная оценка критерия открыта."
+    },
+    "captions": {
+      "status": "pending",
+      "evidence": "Выборка пяти кадров CI 84; окончательная оценка критерия открыта."
+    },
+    "artifacts": {
+      "status": "pending",
+      "evidence": "Выборка пяти кадров CI 84; окончательная оценка критерия открыта."
+    },
+    "continuity": {
+      "status": "pending",
+      "evidence": "Выборка пяти кадров CI 84; окончательная оценка критерия открыта."
+    },
+    "palette": {
+      "status": "pending",
+      "evidence": "Выборка пяти кадров CI 84; окончательная оценка критерия открыта."
+    }
+  }
+}

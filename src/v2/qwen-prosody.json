@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "publicationApproved": false,
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "fde9314ef0a9146d0ef5f991f1de868e3d78fabe",
+  "directions": [
+    {
+      "index": 1,
+      "actor": "dima",
+      "text": "Петрович, я программу оптимизировал!",
+      "emotion": "confident_proud",
+      "ending": "firm_falling",
+      "instruct": "Speak in conversational Russian as a proud young machinist showing off to his mentor. Warm, energetic, slightly smug, not shouting. Stress the accomplishment, then let the final word resolve with a natural confident falling cadence. Finish every syllable clearly. Do not stretch the last vowel or add words."
+    },
+    {
+      "index": 2,
+      "actor": "petrovich",
+      "text": "А чертёж ты посмотрел?",
+      "emotion": "dry_sarcasm",
+      "ending": "natural_question",
+      "instruct": "Speak in conversational Russian as an experienced older machinist, restrained and dryly skeptical. Slight ironic emphasis on чертёж, then a short natural questioning cadence. Complete the final consonant without dragging the vowel or adding a theatrical flourish. Do not add words."
+    },
+    {
+      "index": 4,
+      "actor": "dima",
+      "text": "А он тоже нужен?",
+      "emotion": "awkward_confusion",
+      "ending": "hesitant_question",
+      "instruct": "Speak in conversational Russian as the same young machinist, suddenly confused and embarrassed. A brief natural hesitation after the first words, genuine puzzled question, lightly comic rather than exaggerated. End the last word cleanly with natural Russian question intonation, no drawn-out vowel, no extra words or forced laughter."
+    }
+  ]
+}

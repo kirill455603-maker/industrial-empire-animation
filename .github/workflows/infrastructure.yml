@@ -13,25 +13,54 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: 30
+    outputs:
+      qwen_requested: ${{ steps.qwen_request.outputs.requested }}
+      qwen_mode: ${{ steps.qwen_request.outputs.mode }}
+      mfa_requested: ${{ steps.qwen_request.outputs.mfa_requested }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Select optional Qwen3-TTS experiment
+        id: qwen_request
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" == *"[mfa-probe]"* ]]; then
+            echo "mfa_requested=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[qwen-question-repair]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+            echo "mode=question-repair" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[qwen-questions]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+            echo "mode=questions" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[qwen-prosody]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+            echo "mode=prosody" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[qwen-probe]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+            echo "mode=baseline" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Require committed lockfile
         run: git ls-files --error-unmatch package-lock.json
       - name: Install media verification tools
-        run: |
-          if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends ffmpeg
-          fi
-          ffprobe -version
-          ffmpeg -version
+        run: bash scripts/install-ci-media-tools.sh
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - name: Validate active SVG XML before rendering
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_svg_xml.py
+          python3 scripts/check-svg-xml.py
       - name: Smoke render
         run: timeout 15m npm run render:smoke
       - name: Key frame
@@ -48,6 +77,191 @@ jobs:
           timeout 5m npx --no-install remotion still src/index.ts DimaHandSheet out/dima-hand-sheet.png --frame=0
           ffmpeg -v error -y -i out/dima.mp4 -vf "select='eq(n,19)+eq(n,47)+eq(n,65)'" -fps_mode vfr out/dima-morph-%02d.png
           node scripts/verify-dima.mjs
+      - name: Render Dima with shared facial controls in both views
+        run: |
+          timeout 10m npx --no-install remotion render src/index.ts DimaCP2 out/dima-cp2.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          node scripts/verify-batch-motion.mjs out/dima-cp2.mp4
+      - name: Render Petrovich model sheet
+        run: timeout 5m npx --no-install remotion still src/index.ts PetrovichModelSheet out/petrovich-model.png --frame=0
+      - name: Render Petrovich rig test
+        run: |
+          timeout 15m npx --no-install remotion render src/index.ts PetrovichRigTest out/petrovich-rig.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          ffmpeg -v error -i out/petrovich-rig.mp4 -f null -
+          ffmpeg -v error -y -i out/petrovich-rig.mp4 -vf "select='eq(n,0)+eq(n,35)+eq(n,90)+eq(n,125)'" -fps_mode vfr out/petrovich-rig-%02d.png
+      - name: Audit complete base character inventory and render batch sheet
+        run: |
+          npm run --silent audit:characters -- --require-base > out/character-audit.json
+          timeout 5m npx --no-install remotion still src/index.ts CharacterBatchSheet out/character-batch.png --frame=0
+      - name: Render and verify batch motion
+        run: |
+          timeout 10m npx --no-install remotion render src/index.ts CharacterBatchMotion out/character-batch-motion.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          node scripts/verify-batch-motion.mjs
+          ffmpeg -v error -y -i out/character-batch-motion.mp4 -vf "select='eq(n,0)+eq(n,35)+eq(n,90)+eq(n,125)+eq(n,179)'" -fps_mode vfr out/character-batch-motion-%02d.png
+          sha256sum out/dima.mp4 out/petrovich-rig.mp4 out/character-batch-motion.mp4
+      - name: Render both views of the standing pose library
+        run: timeout 5m npx --no-install remotion render src/index.ts CharacterPoseSheet out/pose-sheets --sequence --image-format=png --scale=0.5 --concurrency=2
+      - name: Render body poses, hand targets and head equipment
+        run: timeout 5m npx --no-install remotion render src/index.ts CharacterBodyPoseSheet out/body-pose-sheets --sequence --image-format=png --scale=0.5 --concurrency=2
+      - name: Render expression and viseme sheets for the entire cast
+        run: timeout 5m npx --no-install remotion render src/index.ts CharacterFaceSheet out/face-sheets --sequence --image-format=png --scale=0.5 --concurrency=2
+      - name: Render the running preview
+        run: timeout 5m npx --no-install remotion render src/index.ts CharacterRunDraft out/character-run-draft.mp4 --scale=0.5 --codec=h264 --concurrency=2
+      - name: Opt-in draft acceptance (full draft set, 15 minute limit)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" == *"[preview-check]"* ]]; then
+            npm run render:preview
+          else
+            echo "Optional draft acceptance not requested for this commit; mandatory full renders unchanged."
+          fi
+      - name: Render V2 workshop sheet
+        run: timeout 5m npx --no-install remotion still src/index.ts V2WorkshopSheet out/v2-workshop-sheet.png --frame=0
+      - name: Render V2 performance animatic
+        run: |
+          timeout 5m npx --no-install remotion render src/index.ts V2PerformancePreview out/v2-performance-preview.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -of json out/v2-performance-preview.mp4 > out/v2-performance-profile.json
+          node -e "const s=require('./out/v2-performance-profile.json').streams[0]; if(s.codec_name!=='h264'||s.width!==540||s.height!==960||s.r_frame_rate!=='15/1'||Number(s.nb_frames)!==225) process.exit(1)"
+          ffmpeg -v error -xerror -i out/v2-performance-preview.mp4 -f null -
+          ffmpeg -v error -y -i out/v2-performance-preview.mp4 -vf "select='eq(n,18)+eq(n,60)+eq(n,105)+eq(n,150)+eq(n,210)'" -fps_mode vfr out/v2-performance-%02d.png
+      - name: V2 technical Russian voice probe
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_voice_probe.py
+          timeout 3m python3 scripts/v2-voice-probe.py
+          timeout 5m npx --no-install remotion render src/index.ts V2VoicedPreview out/v2-voiced-preview.mp4 --props=out/v2-voice-props.json --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          ffmpeg -v error -xerror -i out/v2-voiced-preview.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_type,codec_name,duration,width,height,nb_frames -of json out/v2-voiced-preview.mp4 > out/v2-voiced-profile.json
+          node -e "const s=require('./out/v2-voiced-profile.json').streams;const v=s.find(x=>x.codec_type==='video'),a=s.find(x=>x.codec_type==='audio');if(!v||v.codec_name!=='h264'||v.width!==540||v.height!==960||Number(v.nb_frames)!==225||!a||a.codec_name!=='aac'||Math.abs(Number(a.duration)-15)>.15)process.exit(1)"
+          ffmpeg -v error -y -i out/v2-voiced-preview.mp4 -map 0:a:0 -ac 1 -ar 48000 -c:a pcm_s16le out/v2-voiced-decoded.wav
+          python3 -c "import wave,array,math; w=wave.open('out/v2-voiced-decoded.wav','rb'); a=array.array('h'); a.frombytes(w.readframes(w.getnframes())); assert max(map(abs,a))>200 and math.sqrt(sum(x*x for x in a)/len(a))>50"
+      - name: Render V2 shoulder gesture sheet
+        run: timeout 5m npx --no-install remotion still src/index.ts V2ShoulderSheet out/v2-shoulder-sheet.png --frame=0
+      - name: Check Qwen probe contract without model downloads
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_qwen_probe.py
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_qwen_adaptive.py
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_mfa_probe.py
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_mfa_review.py
+      - name: Check Piper provenance gate
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_piper_probe.py
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_visemes.py
+      - name: V2 neural Russian voice experiment
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" != *"[voice-probe]"* ]]; then
+            echo "Optional neural voice experiment not requested."
+            exit 0
+          fi
+          python3 -m venv /tmp/ie-piper
+          timeout 5m /tmp/ie-piper/bin/python -m pip install --disable-pip-version-check "piper-tts[alignment]==1.9.1"
+          timeout 5m /tmp/ie-piper/bin/python scripts/v2-piper-probe.py
+          python3 -c "import json; p=json.load(open('out/v2-piper-voice-props.json')); r=json.load(open('out/v2-piper-voice-report.json')); assert len(p['mouthFrames'])==450 and len(set(p['mouthFrames']))>=4 and r['sync']=='piper-native-phoneme-duration'"
+          timeout 5m npx --no-install remotion render src/index.ts V2VoicedPreview out/v2-piper-preview.mp4 --props=out/v2-piper-voice-props.json --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          ffmpeg -v error -xerror -i out/v2-piper-preview.mp4 -f null -
+          ffmpeg -v error -y -i out/v2-piper-preview.mp4 -map 0:a:0 -ac 1 -ar 48000 -c:a pcm_s16le out/v2-piper-decoded.wav
+          python3 -c "import wave,array,math; w=wave.open('out/v2-piper-decoded.wav','rb'); a=array.array('h'); a.frombytes(w.readframes(w.getnframes())); assert abs(len(a)/48000-15)<.15 and max(map(abs,a))>200 and math.sqrt(sum(x*x for x in a)/len(a))>50"
+      - name: Check V2 scene audio mix
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_scene_mix.py
+      - name: Render V2 full-resolution review scene
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" != *"[scene-review]"* ]]; then
+            echo "Optional scene review not requested."
+            exit 0
+          fi
+          timeout 3m python3 scripts/v2-scene-mix.py
+          timeout 8m npx --no-install remotion render src/index.ts V2SceneReview out/v2-scene-review.mp4 --props=out/v2-scene-props.json --codec=h264 --audio-codec=aac --audio-bitrate=192k --enforce-audio-track --concurrency=2
+          ffmpeg -v error -xerror -i out/v2-scene-review.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration,channels,sample_rate -of json out/v2-scene-review.mp4 > out/v2-scene-review-profile.json
+          node -e "const s=require('./out/v2-scene-review-profile.json').streams;const v=s.find(x=>x.codec_type==='video'),a=s.find(x=>x.codec_type==='audio');if(!v||v.codec_name!=='h264'||v.width!==1080||v.height!==1920||v.r_frame_rate!=='30/1'||Number(v.nb_frames)!==450||!a||a.codec_name!=='aac'||a.channels!==2||Math.abs(Number(a.duration)-15)>.15)process.exit(1)"
+          ffmpeg -hide_banner -nostats -i out/v2-scene-review.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=7:print_format=json -vn -f null - 2> out/v2-scene-final-loudness.txt
+          python3 -c "import json,re; s=json.loads(re.findall(r'\{[^{}]*\"input_i\"[^{}]*\}',open('out/v2-scene-final-loudness.txt').read())[-1]); assert abs(float(s['input_i'])+14)<=1.5 and float(s['input_tp'])<=-1"
+          ffmpeg -v error -y -i out/v2-scene-review.mp4 -vf "select='eq(n,36)+eq(n,120)+eq(n,210)+eq(n,300)+eq(n,420)'" -fps_mode vfr out/v2-scene-review-%02d.png
+          node scripts/v2-review-evidence.mjs out/v2-scene-review.mp4 out/v2-review-evidence
+          node scripts/v2-voice-credits.mjs
+          node scripts/v2-dialogue-review.mjs
+          node scripts/v2-review-package.mjs
+      - name: Render V2 draft end card
+        run: |
+          timeout 3m npx --no-install remotion render src/index.ts V2EndCard out/v2-end-card.mp4 --codec=h264 --muted --concurrency=2
+          timeout 3m npx --no-install remotion still src/index.ts V2EndCard out/v2-end-card.png --frame=45
+          ffmpeg -v error -xerror -i out/v2-end-card.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration -of json out/v2-end-card.mp4 > out/v2-end-card-profile.json
+          node -e "const s=require('./out/v2-end-card-profile.json').streams;const v=s.find(x=>x.codec_type==='video');if(!v||v.codec_name!=='h264'||v.width!==1080||v.height!==1920||v.r_frame_rate!=='30/1'||Number(v.nb_frames)!==90||Math.abs(Number(v.duration)-3)>.04||s.some(x=>x.codec_type==='audio'))process.exit(1)"
+      - name: Render V2 expression sheet
+        run: timeout 5m npx --no-install remotion still src/index.ts V2ExpressionSheet out/v2-expression-sheet.png --frame=0
+      - name: Render V2 style probe
+        run: timeout 5m npx --no-install remotion still src/index.ts V2StyleProbe out/v2-style-probe.png --frame=0
+      - name: Select optional adaptive Qwen draft
+        id: qwen_draft
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" == *"[qwen-selected-draft]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+            echo "selected=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[qwen-draft]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download exact user-reviewed CI96 speech
+        if: steps.qwen_draft.outputs.requested == 'true' && steps.qwen_draft.outputs.selected != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/v2-qwen-ci96
+          github-token: ${{ github.token }}
+          run-id: 48965851896
+      - name: Download selected source run 48968584436
+        if: steps.qwen_draft.outputs.selected == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/v2-qwen-selected/48968584436
+          github-token: ${{ github.token }}
+          run-id: 48968584436
+      - name: Download selected source run 48971995610
+        if: steps.qwen_draft.outputs.selected == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/v2-qwen-selected/48971995610
+          github-token: ${{ github.token }}
+          run-id: 48971995610
+      - name: Download selected source run 48970626574
+        if: steps.qwen_draft.outputs.selected == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/v2-qwen-selected/48970626574
+          github-token: ${{ github.token }}
+          run-id: 48970626574
+      - name: Assemble and render adaptive Qwen dialogue draft
+        if: steps.qwen_draft.outputs.requested == 'true'
+        run: |
+          if [[ "${{ steps.qwen_draft.outputs.selected }}" == "true" ]]; then
+            python3 scripts/v2-qwen-adaptive.py --selected
+          else
+            python3 scripts/v2-qwen-adaptive.py
+          fi
+          timeout 8m npx --no-install remotion render src/index.ts V2QwenAdaptiveDraft out/v2-qwen-adaptive/draft.mp4 --props=out/v2-qwen-adaptive/props.json --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          ffmpeg -v error -xerror -i out/v2-qwen-adaptive/draft.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration -of json out/v2-qwen-adaptive/draft.mp4 > out/v2-qwen-adaptive/profile.json
+          node -e "const r=require('./out/v2-qwen-adaptive/report.json'),s=require('./out/v2-qwen-adaptive/profile.json').streams,v=s.find(x=>x.codec_type==='video'),a=s.find(x=>x.codec_type==='audio');if(!v||v.codec_name!=='h264'||v.width!==1080||v.height!==1920||v.r_frame_rate!=='30/1'||Number(v.nb_frames)!==r.frames||!a||a.codec_name!=='aac'||Math.abs(Number(a.duration)-r.durationSeconds)>.15)process.exit(1)"
+          sha256sum out/v2-qwen-adaptive/draft.mp4 > out/v2-qwen-adaptive/video-sha256.txt
+          frames=$(python3 -c 'import json; r=json.load(open("out/v2-qwen-adaptive/report.json")); print("+".join("eq(n,%d)"%((s["start"]+s["end"])//2 if s["audioStart"] is None else (s["audioStart"]+s["audioEnd"])//2) for s in r["timing"]))')
+          ffmpeg -v error -y -i out/v2-qwen-adaptive/draft.mp4 -vf "select='$frames'" -fps_mode vfr out/v2-qwen-adaptive/frame-%02d.png
+          test "$(find out/v2-qwen-adaptive -maxdepth 1 -name 'frame-*.png' | wc -l)" -eq 5
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
@@ -59,3 +273,99 @@ jobs:
         run: |
           git ls-files --error-unmatch package-lock.json
           git diff --exit-code -- package-lock.json
+
+  qwen-cpu-probe:
+    needs: smoke
+    if: ${{ needs.smoke.outputs.qwen_requested == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install isolated CPU runtime
+        run: |
+          mkdir -p out/v2-qwen-probe
+          df -h > out/v2-qwen-probe/disk-before.txt
+          free -m > out/v2-qwen-probe/memory-before.txt
+          if ! command -v sox >/dev/null; then
+            timeout 90s sudo apt-get update
+            timeout 90s sudo apt-get install -y --no-install-recommends sox
+          fi
+          python3 -m venv "$RUNNER_TEMP/ie-qwen"
+          py="$RUNNER_TEMP/ie-qwen/bin/python"
+          timeout 3m "$py" -m pip install --no-cache-dir --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu "torch==2.8.0+cpu" "torchaudio==2.8.0+cpu"
+          timeout 3m "$py" -m pip install --no-cache-dir --disable-pip-version-check "qwen-tts==0.1.1" "torch==2.8.0+cpu" "torchaudio==2.8.0+cpu"
+          "$py" -m pip check
+          "$py" -m pip freeze > out/v2-qwen-probe/runtime-versions.txt
+      - name: Generate Russian dialogue and measure resources
+        env:
+          HF_HOME: ${{ runner.temp }}/ie-qwen-hf
+          QWEN_PROBE_MODE: ${{ needs.smoke.outputs.qwen_mode }}
+        run: |
+          timeout --signal=TERM --kill-after=10s 7m "$RUNNER_TEMP/ie-qwen/bin/python" -u scripts/v2-qwen-probe.py
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/v2-qwen-probe/
+          retention-days: 7
+          if-no-files-found: warn
+
+  mfa-phoneme-probe:
+    needs: smoke
+    if: ${{ needs.smoke.outputs.mfa_requested == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: infrastructure-smoke
+          path: out/ci104-source
+          github-token: ${{ github.token }}
+          run-id: 48974410912
+      - uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-name: ie-mfa
+          create-args: >-
+            python=3.11
+            montreal-forced-aligner=3.3.7
+          cache-environment: false
+          cache-downloads: false
+          init-shell: none
+      - name: Download versioned Russian alignment models
+        shell: micromamba-shell {0}
+        run: |
+          set -euo pipefail
+          mkdir -p out/v2-mfa-probe
+          micromamba list --explicit > out/v2-mfa-probe/runtime-versions.txt
+          timeout 2m mfa model download acoustic russian_mfa --version 3.1.0
+          timeout 2m mfa model download dictionary russian_mfa --version 3.1.0
+          mfa model inspect acoustic russian_mfa > out/v2-mfa-probe/acoustic-model.txt
+          mfa model inspect dictionary russian_mfa > out/v2-mfa-probe/dictionary-model.txt
+      - name: Align locked speech without resynthesis
+        shell: micromamba-shell {0}
+        run: |
+          timeout 6m python -u scripts/v2-mfa-probe.py --source out/ci104-source/v2-qwen-selected
+      - name: Build listening review package
+        run: python3 scripts/v2-mfa-review.py --source out/v2-mfa-probe --output out/v2-mfa-probe/review.html
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: v2-mfa-phoneme-probe
+          path: out/v2-mfa-probe/
+          retention-days: 7
+          if-no-files-found: warn
