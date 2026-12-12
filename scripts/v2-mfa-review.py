@@ -77,7 +77,7 @@ def read_long_textgrid(data, duration):
         raise ValueError('Trailing TextGrid data')
     return tiers['words'], tiers['phones']
 
-def build(source, lock_path):
+def verified_alignment(source, lock_path):
     lock_bytes = lock_path.read_bytes()
     lock = json.loads(lock_bytes)
     report_bytes = (source / 'report.json').read_bytes()
@@ -118,7 +118,12 @@ def build(source, lock_path):
         result.append(dict(index=item['index'], actor=item['actor'], text=item['text'], sha256=item['sha256'],
                            gridSHA256=t['textGridSHA256'], words=words, phones=phones,
                            audio=base64.b64encode(data).decode('ascii')))
-    payload = base64.b64encode(json.dumps(dict(reportSHA256=sha(report_bytes), takes=result), ensure_ascii=False).encode()).decode()
+    return dict(reportSHA256=sha(report_bytes), takes=result)
+
+
+def build(source, lock_path):
+    verified = verified_alignment(source, lock_path)
+    payload = base64.b64encode(json.dumps(verified, ensure_ascii=False).encode()).decode()
     return HTML.replace('PAYLOAD_PLACEHOLDER', payload)
 
 HTML = '''<!doctype html><html lang="ru"><meta charset="utf-8"><title>MFA — проверка кандидата</title>

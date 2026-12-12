@@ -3,6 +3,7 @@ import argparse
 import array
 import hashlib
 import json
+import importlib.util
 import math
 from pathlib import Path
 import sys
@@ -143,15 +144,40 @@ def load_baseline(spec):
         samples[i]=read_pcm(source/name, expected)
     return samples
 
+# Only this candidate has undergone a listening pass. Never infer approval
+# from a fresh aligner run, even with the same voices and transcript.
+CI106_REPORT = "ac6906e32f3ec5cea24c60902e66a7b177d77f03a5a4af3d904429b5ade8e93e"
+
+
+def load_mfa(source, lock):
+    module = importlib.util.spec_from_file_location("review", ROOT/"scripts/v2-mfa-review.py")
+    review = importlib.util.module_from_spec(module)
+    module.loader.exec_module(review)
+    verified = review.verified_alignment(source, lock)
+    if verified["reportSHA256"] != CI106_REPORT:
+        raise ValueError("Unreviewed MFA report")
+    manifest = json.loads(lock.read_bytes())
+    samples = {t["index"]: read_pcm(source/"corpus"/t["actor"]/t["file"], t["sha256"])
+               for t in manifest["takes"]}
+    for take in verified["takes"]:
+        del take["audio"]  # PCM stays in the WAV, never in the render props.
+    return samples, verified
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--selected", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--selected", action="store_true")
+    mode.add_argument("--mfa", type=Path, help="Extracted CI106 candidate for review only")
     args = parser.parse_args()
     spec = json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
-    if args.selected:
+    if args.selected or args.mfa:
         path = ROOT/"src/v2/qwen-dialogue-lock.json"
         manifest = json.loads(path.read_text(encoding="utf-8"))
-        samples = load_selected(spec,manifest,ROOT/"out/v2-qwen-selected")
+        if args.mfa:
+            samples, candidate = load_mfa(args.mfa, path)
+        else:
+            samples = load_selected(spec,manifest,ROOT/"out/v2-qwen-selected")
         provenance = dict(sourceTakes=manifest["takes"],
                           selectionSHA256=hashlib.sha256(path.read_bytes()).hexdigest(),
                           sourceSHA256={t["index"]:t["sha256"] for t in manifest["takes"]})
@@ -167,9 +193,14 @@ def main():
     write_pcm(target,mix)
     (output/"dialogue.wav").write_bytes(target.read_bytes())
     props=dict(voiceSource="qwen",frameStep=1,adaptiveTimeline=shots,voiceFrames=levels)
+    alignment = "amplitude-only-not-phonemic"
+    if args.mfa:
+        props["mfaCandidate"] = candidate["takes"]
+        provenance["mfaReportSHA256"] = candidate["reportSHA256"]
+        alignment = "mfa-candidate-review-only"
     (output/"props.json").write_text(json.dumps(props,ensure_ascii=False),encoding="utf-8")
     (output/"report.json").write_text(json.dumps(dict(status="DRAFT_NOT_READY",publicationApproved=False,
-        alignment="amplitude-only-not-phonemic",**provenance,frames=len(levels),fps=FPS,
+        alignment=alignment,**provenance,frames=len(levels),fps=FPS,
         durationSeconds=len(levels)/FPS,sampleRate=RATE,pcmSHA256=hashlib.sha256(target.read_bytes()).hexdigest(),
         timing=shots,trimmed=False,tempo=1),ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 

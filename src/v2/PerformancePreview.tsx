@@ -1,4 +1,7 @@
 import {AbsoluteFill,Audio,staticFile,useCurrentFrame,useVideoConfig} from 'remotion';
+import {useMemo} from 'react';
+import {WorkshopTitle} from './WorkshopTitle';
+import {compileCandidate,shrugWeight,type CandidateTake} from './mfa-candidate.mjs';
 import {Worker} from './StyleProbe';
 import {WorkshopPlane,WorkshopGrain} from './Workshop';
 import {samplePerformance,MOUTHS,type MouthId} from './performance.mjs';
@@ -7,8 +10,14 @@ import {adaptiveFrameAt,validateAdaptiveTimeline,type AdaptiveShot} from './adap
 import {sceneLayout} from './framing.mjs';
 import {compileCaptions,captionAt,type CaptionCue} from './captions.mjs';
 
-export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",sceneMix=false,frameStep=2,dialogueLines,adaptiveTimeline}:{voiceFrames?:number[];mouthFrames?:MouthId[];voiceSource?:"espeak"|"piper"|"qwen";sceneMix?:boolean;frameStep?:1|2;dialogueLines?:CaptionCue[];adaptiveTimeline?:AdaptiveShot[]})=>{
+export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",sceneMix=false,frameStep=2,dialogueLines,adaptiveTimeline,mfaCandidate}:{mfaCandidate?:CandidateTake[];voiceFrames?:number[];mouthFrames?:MouthId[];voiceSource?:"espeak"|"piper"|"qwen";sceneMix?:boolean;frameStep?:1|2;dialogueLines?:CaptionCue[];adaptiveTimeline?:AdaptiveShot[]})=>{
  const outputFrame=useCurrentFrame()*frameStep;
+ const candidate=useMemo(()=>{
+  if(mfaCandidate===undefined)return null;
+  if(!adaptiveTimeline)throw new Error('MFA requires adaptive audio');
+  return compileCandidate(adaptiveTimeline,mfaCandidate);
+ },[adaptiveTimeline,mfaCandidate]);
+ const cue=candidate?.[outputFrame];
  const adaptive=adaptiveTimeline?adaptiveFrameAt(outputFrame,adaptiveTimeline):null;
  if(adaptive&&(voiceSource!=="qwen"||sceneMix||frameStep!==1||mouthFrames))throw new Error('Invalid adaptive draft configuration');
  const frame=adaptive?.source??outputFrame,performance=samplePerformance(frame);
@@ -19,10 +28,15 @@ export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",s
  if(voiced&&voiceSource==="piper"&&!mouthFrames)throw new Error('Missing native Piper mouth track');
  if(voiced&&performance.speaker){
   const level=adaptive?(adaptive.speaker?voiceFrames![outputFrame]??0:0):Math.max(voiceFrames![frame]??0,voiceFrames![Math.min(frame+frameStep-1,449)]??0);
-  performance.actors[performance.speaker].mouth=mouthFrames?mouthFrames[frame]:level>=3?'wide':level===2?'open':level===1?'small':'closed';
+  performance.actors[performance.speaker].mouth=cue?cue.mouth:mouthFrames?mouthFrames[frame]:level>=3?'wide':level===2?'open':level===1?'small':'closed';
+ }
+ if(candidate && performance.actors.dima.gesture==='shrug'){
+  const weight=shrugWeight(candidate,outputFrame);
+  performance.actors.dima.leftArm*=weight;
+  performance.actors.dima.rightArm*=weight;
  }
  const {camera,actors:placements}=sceneLayout(frame);
- const caption=adaptive?adaptive.caption:sceneMix?captionAt(frame,compileCaptions(dialogueLines??[])):performance.text;
+ const caption=cue?cue.caption:adaptive?adaptive.caption:sceneMix?captionAt(frame,compileCaptions(dialogueLines??[])):performance.text;
  const highlight=caption.includes('оптимизировал')?'оптимизировал':caption.includes('чертёж')?'чертёж':caption.includes('нужен')?'нужен':'';
  const split=highlight?caption.indexOf(highlight):-1;
  return <AbsoluteFill style={{background:spec.palette.paper,color:spec.palette.ink,fontFamily:'sans-serif'}}>
@@ -34,11 +48,13 @@ export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",s
  {placements.map(({actor,x,y,scale})=><g key={actor} transform={`translate(${x} ${y}) scale(${scale})`}><Worker older={actor==='petrovich'} motion={performance.actors[actor]}/></g>)}
  <WorkshopPlane plane="foreground"/>
  </g>
+ {cue && frame<spec.beats[0].end?<WorkshopTitle frame={frame}/>:null}
  <WorkshopGrain/>
  </svg>
+ {cue?<div style={{position:'absolute',top:'3.3%',width:'100%',textAlign:'center',letterSpacing:2*uiScale,fontWeight:900,fontSize:17*uiScale}}>INDUSTRIAL EMPIRE</div>:<>
  <div style={{position:'absolute',top:'3.3%',left:'5.5%',right:'5.5%',fontWeight:900,fontSize:18*uiScale,letterSpacing:uiScale}}>INDUSTRIAL EMPIRE · V2</div>
- <div style={{position:'absolute',top:'6%',left:'5.5%',fontSize:25*uiScale,fontWeight:800}}>Опытный специалист</div>
- {caption?<div style={{position:'absolute',top:'80%',left:'7.5%',right:'7.5%',background:spec.palette.ink,color:'#fff6e8',padding:`${12*uiScale}px ${15*uiScale}px`,fontWeight:900,fontSize:27*uiScale,textAlign:'center',lineHeight:1.15,transform:'rotate(-1deg)'}}>{split<0?caption:<>{caption.slice(0,split)}<span style={{color:spec.palette.accent}}>{highlight}</span>{caption.slice(split+highlight.length)}</>}</div>:null}
- <div style={{position:'absolute',bottom:'3%',left:'5.5%',fontSize:12*uiScale,color:'#fff6e8'}}>{adaptive?'QWEN · АРТИКУЛЯЦИЯ ПРИБЛИЗИТЕЛЬНАЯ · НЕ ПРИНЯТО':sceneMix?'ТЕСТОВАЯ СЦЕНА · НЕ ПРИНЯТО':voiced?'ПРОБА СИНТЕЗА · НЕ ПРИНЯТО':'АНИМАТИК · БЕЗ ОЗВУЧКИ · НЕ ПРИНЯТО'}</div>
+ <div style={{position:'absolute',top:'6%',left:'5.5%',fontSize:25*uiScale,fontWeight:800}}>Опытный специалист</div></>}
+ {caption?<div style={{position:'absolute',top:'80%',left:'7.5%',right:'7.5%',...(cue?{width:'fit-content',maxWidth:'85%',margin:'0 auto',borderRadius:9*uiScale}:{}),background:spec.palette.ink,color:'#fff6e8',padding:`${12*uiScale}px ${15*uiScale}px`,fontWeight:900,fontSize:(cue?31:27)*uiScale,textAlign:'center',lineHeight:1.15,transform:'rotate(-1deg)'}}>{split<0?caption:<>{caption.slice(0,split)}<span style={{color:spec.palette.accent}}>{highlight}</span>{caption.slice(split+highlight.length)}</>}</div>:null}
+ <div style={{position:'absolute',bottom:'3%',left:'5.5%',fontSize:12*uiScale,color:'#fff6e8'}}>{cue?'ПРОБА АРТИКУЛЯЦИИ · MFA · НЕ ПРИНЯТО':adaptive?'QWEN · АРТИКУЛЯЦИЯ ПРИБЛИЗИТЕЛЬНАЯ · НЕ ПРИНЯТО':sceneMix?'ТЕСТОВАЯ СЦЕНА · НЕ ПРИНЯТО':voiced?'ПРОБА СИНТЕЗА · НЕ ПРИНЯТО':'АНИМАТИК · БЕЗ ОЗВУЧКИ · НЕ ПРИНЯТО'}</div>
  </AbsoluteFill>;
 };

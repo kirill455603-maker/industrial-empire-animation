@@ -16,7 +16,7 @@
 
 Предыдущие краткие записи: [снимок ac45dcc](https://github.com/kirill455603-maker/industrial-empire-animation/blob/ac45dcc5fc7c81d781954dc1a9afa33049f85aad/AI_CONTEXT/DEVELOPMENT_LOG.md).
 
-| 2026-12-12 | V2.6p — GREEN patch | CI108: 4/6, две ожидаемые ошибки RED; добавлена сверка содержимого long TextGrid, меток и интервалов, дополнительные тесты структуры. GREEN не подтверждён. |
+| 2026-12-12 | V2.6p → [V2.6q](../docs/reviews/v2-mfa-draft.md) | CI109 GREEN. Прослушаны WAV и слова CI106. Добавлен [mfa-draft], проверены 464 кадра декодирования и 15 кадров визуально. |
 
 Предыдущие краткие записи: [снимок dcc81ed](https://github.com/kirill455603-maker/industrial-empire-animation/blob/dcc81ed5a98ccfc447bc8e97700ed3eebe642f03/AI_CONTEXT/DEVELOPMENT_LOG.md).
 

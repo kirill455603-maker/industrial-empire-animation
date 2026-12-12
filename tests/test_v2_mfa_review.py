@@ -81,6 +81,11 @@ item []:
                        'phones':[{'startSeconds':.1,'endSeconds':.3,'label':'a'}]}]}
         self.save()
     def save(self): (self.root / 'report.json').write_text(json.dumps(self.report))
+    def test_only_reviewed_report_can_enter_draft(self):
+        adaptive = review.mfa.adaptive_loader()
+        with self.assertRaisesRegex(ValueError, 'Unreviewed MFA report'):
+            adaptive.load_mfa(self.root, self.lock)
+
     def test_build_embeds_audio_and_unreviewed_status(self):
         result = review.build(self.root, self.lock)
         self.assertIn('не подтверждение точности', result)

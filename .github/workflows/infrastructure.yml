@@ -208,14 +208,25 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
-          if [[ "$subject" == *"[qwen-selected-draft]"* ]]; then
+          if [[ "$subject" == *"[mfa-draft]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+            echo "aligned=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[qwen-selected-draft]"* ]]; then
             echo "requested=true" >> "$GITHUB_OUTPUT"
             echo "selected=true" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[qwen-draft]"* ]]; then
             echo "requested=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Download reviewed CI106 alignment and locked speech
+        if: steps.qwen_draft.outputs.aligned == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-mfa-phoneme-probe
+          path: .cache/ci106
+          github-token: ${{ github.token }}
+          run-id: 48977269676
       - name: Download exact user-reviewed CI96 speech
-        if: steps.qwen_draft.outputs.requested == 'true' && steps.qwen_draft.outputs.selected != 'true'
+        if: steps.qwen_draft.outputs.requested == 'true' && steps.qwen_draft.outputs.selected != 'true' && steps.qwen_draft.outputs.aligned != 'true'
         uses: actions/download-artifact@v4
         with:
           name: v2-qwen-cpu-probe
@@ -249,7 +260,9 @@ jobs:
       - name: Assemble and render adaptive Qwen dialogue draft
         if: steps.qwen_draft.outputs.requested == 'true'
         run: |
-          if [[ "${{ steps.qwen_draft.outputs.selected }}" == "true" ]]; then
+          if [[ "${{ steps.qwen_draft.outputs.aligned }}" == "true" ]]; then
+            python3 scripts/v2-qwen-adaptive.py --mfa .cache/ci106
+          elif [[ "${{ steps.qwen_draft.outputs.selected }}" == "true" ]]; then
             python3 scripts/v2-qwen-adaptive.py --selected
           else
             python3 scripts/v2-qwen-adaptive.py
