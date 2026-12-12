@@ -154,6 +154,7 @@ jobs:
           node scripts/v2-review-evidence.mjs out/v2-scene-review.mp4 out/v2-review-evidence
           node scripts/v2-voice-credits.mjs
           node scripts/v2-dialogue-review.mjs
+          node scripts/v2-review-package.mjs
       - name: Render V2 expression sheet
         run: timeout 5m npx --no-install remotion still src/index.ts V2ExpressionSheet out/v2-expression-sheet.png --frame=0
       - name: Render V2 style probe
