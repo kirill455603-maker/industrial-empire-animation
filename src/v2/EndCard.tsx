@@ -2,7 +2,7 @@ import {AbsoluteFill,useCurrentFrame} from 'remotion';
 import {END_CARD,sampleEndCard} from './end-card.mjs';
 import spec from './style-probe.json';
 
-export const V2EndCard=()=>{
+export const V2EndCard=({branded=false}:{branded?:boolean})=>{
  const state=sampleEndCard(useCurrentFrame());
  const {ink,paper,accent,steel}=spec.palette;
  return <AbsoluteFill style={{background:paper,color:ink,fontFamily:'sans-serif'}}>
@@ -21,6 +21,6 @@ export const V2EndCard=()=>{
  <div style={{position:'absolute',top:810,left:120,right:120,textAlign:'center',fontWeight:900,fontSize:104,lineHeight:0.98,letterSpacing:1}}>INDUSTRIAL<br/>EMPIRE</div>
  <div style={{position:'absolute',top:1118,left:100,right:100,textAlign:'center',fontSize:58,fontWeight:800}}>{END_CARD.subtitle}</div>
  <div style={{position:'absolute',top:1310,left:142,right:142,background:ink,color:'#fff6e8',textAlign:'center',fontWeight:800,fontSize:48,lineHeight:1.15,borderRadius:26,padding:'35px 20px'}}>{END_CARD.cta}</div>
- <div style={{position:'absolute',bottom:225,left:100,right:100,textAlign:'center',fontSize:23,fontWeight:700,color:ink}}>ЭСКИЗ ЗАСТАВКИ · НЕ УТВЕРЖДЕНО</div>
+ <div style={{position:'absolute',bottom:225,left:100,right:100,textAlign:'center',fontSize:23,fontWeight:700,color:ink}}>{branded?'INDUSTRIAL EMPIRE · СТО ИЗ СТА':'ЭСКИЗ ЗАСТАВКИ · НЕ УТВЕРЖДЕНО'}</div>
  </AbsoluteFill>;
 };

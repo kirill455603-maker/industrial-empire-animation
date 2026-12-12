@@ -11,8 +11,8 @@ import {adaptiveFrameAt,validateAdaptiveTimeline,type AdaptiveShot} from './adap
 import {sceneLayout} from './framing.mjs';
 import {compileCaptions,captionAt,type CaptionCue} from './captions.mjs';
 
-export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",sceneMix=false,frameStep=2,dialogueLines,adaptiveTimeline,mfaCandidate,warehouseCut=false}:{warehouseCut?:boolean;mfaCandidate?:CandidateTake[];voiceFrames?:number[];mouthFrames?:MouthId[];voiceSource?:"espeak"|"piper"|"qwen";sceneMix?:boolean;frameStep?:1|2;dialogueLines?:CaptionCue[];adaptiveTimeline?:AdaptiveShot[]})=>{
- const outputFrame=useCurrentFrame()*frameStep;
+export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",sceneMix=false,frameStep=2,dialogueLines,adaptiveTimeline,mfaCandidate,warehouseCut=false,delivery=false,offset=0}:{offset?:number;delivery?:boolean;warehouseCut?:boolean;mfaCandidate?:CandidateTake[];voiceFrames?:number[];mouthFrames?:MouthId[];voiceSource?:"espeak"|"piper"|"qwen";sceneMix?:boolean;frameStep?:1|2;dialogueLines?:CaptionCue[];adaptiveTimeline?:AdaptiveShot[]})=>{
+ const outputFrame=useCurrentFrame()*frameStep+offset;
  const candidate=useMemo(()=>{
   if(mfaCandidate===undefined)return null;
   if(!adaptiveTimeline)throw new Error('MFA requires adaptive audio');
@@ -42,7 +42,7 @@ export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",s
  const highlight=caption.includes('оптимизировал')?'оптимизировал':caption.includes('чертёж')?'чертёж':caption.includes('нужен')?'нужен':'';
  const split=highlight?caption.indexOf(highlight):-1;
  return <AbsoluteFill style={{background:spec.palette.paper,color:spec.palette.ink,fontFamily:'sans-serif'}}>
- {voiced?<Audio src={staticFile(warehouseCut?"v2-generated/warehouse.wav":adaptive?"v2-generated/dialogue-qwen-adaptive.wav":sceneMix?"v2-generated/scene-mix.wav":voiceSource==="piper"?"v2-generated/dialogue-piper.wav":"v2-generated/dialogue.wav")}/>:null}
+ {voiced&&!delivery?<Audio src={staticFile(warehouseCut?"v2-generated/warehouse.wav":adaptive?"v2-generated/dialogue-qwen-adaptive.wav":sceneMix?"v2-generated/scene-mix.wav":voiceSource==="piper"?"v2-generated/dialogue-piper.wav":"v2-generated/dialogue.wav")}/>:null}
  <svg width="100%" height="100%" viewBox="0 0 1080 1920">
  <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
  <WorkshopPlane plane="background"/>
@@ -57,6 +57,6 @@ export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",s
  <div style={{position:'absolute',top:'3.3%',left:'5.5%',right:'5.5%',fontWeight:900,fontSize:18*uiScale,letterSpacing:uiScale}}>INDUSTRIAL EMPIRE · V2</div>
  <div style={{position:'absolute',top:'6%',left:'5.5%',fontSize:25*uiScale,fontWeight:800}}>Опытный специалист</div></>}
  {caption?<div style={{position:'absolute',top:'80%',left:'7.5%',right:'7.5%',...(cue?{width:'fit-content',maxWidth:'85%',margin:'0 auto',borderRadius:9*uiScale}:{}),background:spec.palette.ink,color:'#fff6e8',padding:`${12*uiScale}px ${15*uiScale}px`,fontWeight:900,fontSize:(cue?31:27)*uiScale,textAlign:'center',lineHeight:1.15,transform:'rotate(-1deg)'}}>{split<0?caption:<>{caption.slice(0,split)}<span style={{color:spec.palette.accent}}>{highlight}</span>{caption.slice(split+highlight.length)}</>}</div>:null}
- <div style={{position:'absolute',bottom:'3%',left:'5.5%',fontSize:12*uiScale,color:'#fff6e8'}}>{warehouseCut?'СТО ИЗ СТА · ЧЕРНОВИК':cue?'ПРОБА АРТИКУЛЯЦИИ · MFA · НЕ ПРИНЯТО':adaptive?'QWEN · АРТИКУЛЯЦИЯ ПРИБЛИЗИТЕЛЬНАЯ · НЕ ПРИНЯТО':sceneMix?'ТЕСТОВАЯ СЦЕНА · НЕ ПРИНЯТО':voiced?'ПРОБА СИНТЕЗА · НЕ ПРИНЯТО':'АНИМАТИК · БЕЗ ОЗВУЧКИ · НЕ ПРИНЯТО'}</div>
+ {!delivery?<div style={{position:'absolute',bottom:'3%',left:'5.5%',fontSize:12*uiScale,color:'#fff6e8'}}>{warehouseCut?'СТО ИЗ СТА · ЧЕРНОВИК':cue?'ПРОБА АРТИКУЛЯЦИИ · MFA · НЕ ПРИНЯТО':adaptive?'QWEN · АРТИКУЛЯЦИЯ ПРИБЛИЗИТЕЛЬНАЯ · НЕ ПРИНЯТО':sceneMix?'ТЕСТОВАЯ СЦЕНА · НЕ ПРИНЯТО':voiced?'ПРОБА СИНТЕЗА · НЕ ПРИНЯТО':'АНИМАТИК · БЕЗ ОЗВУЧКИ · НЕ ПРИНЯТО'}</div>:null}
  </AbsoluteFill>;
 };

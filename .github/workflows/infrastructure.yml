@@ -208,7 +208,10 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
-          if [[ "$subject" == *"[warehouse-cut]"* ]]; then
+          if [[ "$subject" == *"[warehouse-review]"* ]]; then
+            echo "aligned=true" >> "$GITHUB_OUTPUT"
+            echo "review=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[warehouse-cut]"* ]]; then
             echo "aligned=true" >> "$GITHUB_OUTPUT"
             echo "warehouse=true" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[mfa-draft]"* ]]; then
@@ -260,6 +263,12 @@ jobs:
           path: out/v2-qwen-selected/48970626574
           github-token: ${{ github.token }}
           run-id: 48970626574
+      - name: Assemble warehouse review with end card, subtitles and cover
+        if: steps.qwen_draft.outputs.review == 'true'
+        run: |
+          timeout 8m python3 scripts/v2-warehouse.py --mfa .cache/ci106 --review
+          cd out/warehouse
+          sha256sum --check checksums.sha256
       - name: Render and check the warehouse cut
         if: steps.qwen_draft.outputs.warehouse == 'true'
         run: timeout 8m python3 scripts/v2-warehouse.py --mfa .cache/ci106

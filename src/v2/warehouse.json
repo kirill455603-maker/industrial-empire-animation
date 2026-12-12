@@ -7,5 +7,6 @@
   "orderStart": 240,
   "stamp": 278,
   "reaction": 322,
-  "frames": 464
+  "frames": 464,
+  "edit": {"out": 312, "in": 342, "card": 90, "cover": 70}
 }

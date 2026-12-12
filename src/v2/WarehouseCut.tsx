@@ -65,7 +65,7 @@ const Rack=({frame}:{frame:number})=>{
 const Order=({frame}:{frame:number})=>{
   const {stamped}=warehouseAt(frame);
   const zoom=interpolate(frame,[story.orderStart,story.reaction],[.94,1.03]);
-  const scale=interpolate(frame-story.stamp,[0,3,7],[1.28,.94,1],{extrapolateRight:'clamp'});
+  const scale=interpolate(frame-story.stamp,[0,3,7],[1.02,.92,.975],{extrapolateRight:'clamp'});
   return <>
     <rect width={1080} height={1920} fill="#ab7750"/>
     {[210,537,877,1211,1570].map(y=><path key={y} d={`M0 ${y}l1080 -24`} stroke="#815237" strokeWidth={12}/>)}
@@ -83,7 +83,7 @@ const Order=({frame}:{frame:number})=>{
       <Label y={1103} size={88} color={ink}>{story.ordered} · {story.capacity} ШТ.</Label>
       <path d="M178 1170H902M178 1310H902M178 1450H902" stroke="#b9ac8e" strokeWidth={5}/>
       {stamped?<g transform={`translate(540 1350) rotate(10) scale(${scale}) translate(-540 -1350)`}>
-        <rect x={129} y={1184} width={822} height={318} rx={18} fill="#ffeace" stroke="#b13228" strokeWidth={18}/>
+        <rect x={151} y={1184} width={778} height={318} rx={18} fill="#ffeace" stroke="#b13228" strokeWidth={18}/>
         <Label y={1297} size={62} color="#b13228">НА СКЛАДЕ</Label>
         <Label y={1422} size={87} color="#b13228">0 ВАЛОВ</Label>
       </g>:null}

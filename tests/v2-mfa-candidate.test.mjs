@@ -1,3 +1,4 @@
+import {reviewCaptions,asSrt} from '../src/v2/review-captions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compileCandidate,shrugWeight} from '../src/v2/mfa-candidate.mjs';
@@ -62,4 +63,14 @@ test('shrug waits for the final question and stays within the authored pose',()=
   assert.equal(shrugWeight(frames,400),0);
   assert.equal(shrugWeight(frames,424),0.5);
   assert.equal(shrugWeight(frames,430),1);
+});
+
+test('warehouse review preserves captions and shifts only speech after the cut',()=>{
+  const {timeline,takes}=fixture();
+  const cues=reviewCaptions({adaptiveTimeline:timeline,mfaCandidate:takes});
+  assert.equal(cues.length,6);
+  assert.equal(cues[0].start,95);
+  assert.equal(cues.at(-1).start,394);
+  assert.match(asSrt(cues),/00:00:13,133 --> /);
+  assert.equal(cues.at(-1).text,'А он тоже нужен?');
 });
