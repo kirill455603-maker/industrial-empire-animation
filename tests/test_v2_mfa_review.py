@@ -27,7 +27,51 @@ class ReviewPackage(unittest.TestCase):
             w.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
             w.writeframes(b'\0\0' * 24000)
         self.grid = grids / '01-dima.TextGrid'
-        self.grid.write_text('fixture')
+        self.grid.write_text('''File type = "ooTextFile"
+Object class = "TextGrid"
+
+xmin = 0
+xmax = 1
+tiers? <exists>
+size = 2
+item []:
+    item [1]:
+        class = "IntervalTier"
+        name = "words"
+        xmin = 0
+        xmax = 1
+        intervals: size = 3
+        intervals [1]:
+            xmin = 0
+            xmax = 0.1
+            text = ""
+        intervals [2]:
+            xmin = 0.1
+            xmax = 0.3
+            text = "да"
+        intervals [3]:
+            xmin = 0.3
+            xmax = 1
+            text = ""
+    item [2]:
+        class = "IntervalTier"
+        name = "phones"
+        xmin = 0
+        xmax = 1
+        intervals: size = 3
+        intervals [1]:
+            xmin = 0
+            xmax = 0.1
+            text = ""
+        intervals [2]:
+            xmin = 0.1
+            xmax = 0.3
+            text = "a"
+        intervals [3]:
+            xmin = 0.3
+            xmax = 1
+            text = ""
+''', encoding='utf-8')
         self.lock = self.root / 'lock.json'
         self.lock.write_text(json.dumps({'takes':[{'index':1,'actor':'dima','file':self.wav.name,'sha256':sha(self.wav.read_bytes()),'samples':24000,'text':'Да'}]}))
         self.report = {'status':'TECHNICAL_ALIGNMENT_CANDIDATE','qualityReview':'pending','publicationApproved':False,
@@ -46,6 +90,15 @@ class ReviewPackage(unittest.TestCase):
         with self.assertRaises(ValueError): review.build(self.root, self.lock)
     def test_rejects_wrong_transcript_and_invalid_intervals(self):
         self.report['takes'][0]['words'][0]['label'] = 'нет'
+        self.save()
+        with self.assertRaises(ValueError): review.build(self.root, self.lock)
+    def test_rejects_phone_label_not_in_hashed_grid(self):
+        # The report remains structurally valid but no longer describes the grid.
+        self.report['takes'][0]['phones'][0]['label'] = 'o'
+        self.save()
+        with self.assertRaises(ValueError): review.build(self.root, self.lock)
+    def test_rejects_phone_boundary_not_in_hashed_grid(self):
+        self.report['takes'][0]['phones'][0]['startSeconds'] = .12
         self.save()
         with self.assertRaises(ValueError): review.build(self.root, self.lock)
     def test_rejects_report_claiming_approval(self):
