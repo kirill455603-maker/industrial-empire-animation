@@ -199,7 +199,6 @@ jobs:
     timeout-minutes: 15
     env:
       PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      HF_HOME: ${{ runner.temp }}/ie-qwen-hf
       HF_HUB_DISABLE_TELEMETRY: '1'
       CUDA_VISIBLE_DEVICES: ''
       OMP_NUM_THREADS: '4'
@@ -225,6 +224,8 @@ jobs:
           "$py" -m pip check
           "$py" -m pip freeze > out/v2-qwen-probe/runtime-versions.txt
       - name: Generate Russian dialogue and measure resources
+        env:
+          HF_HOME: ${{ runner.temp }}/ie-qwen-hf
         run: |
           timeout --signal=TERM --kill-after=10s 7m "$RUNNER_TEMP/ie-qwen/bin/python" -u scripts/v2-qwen-probe.py
       - uses: actions/upload-artifact@v4
