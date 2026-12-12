@@ -14,10 +14,22 @@ jobs:
   smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      qwen_requested: ${{ steps.qwen_request.outputs.requested }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+      - name: Select optional Qwen3-TTS experiment
+        id: qwen_request
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" == *"[qwen-probe]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -109,6 +121,8 @@ jobs:
           python3 -c "import wave,array,math; w=wave.open('out/v2-voiced-decoded.wav','rb'); a=array.array('h'); a.frombytes(w.readframes(w.getnframes())); assert max(map(abs,a))>200 and math.sqrt(sum(x*x for x in a)/len(a))>50"
       - name: Render V2 shoulder gesture sheet
         run: timeout 5m npx --no-install remotion still src/index.ts V2ShoulderSheet out/v2-shoulder-sheet.png --frame=0
+      - name: Check Qwen probe contract without model downloads
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_qwen_probe.py
       - name: Check Piper provenance gate
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_piper_probe.py
@@ -177,3 +191,46 @@ jobs:
         run: |
           git ls-files --error-unmatch package-lock.json
           git diff --exit-code -- package-lock.json
+
+  qwen-cpu-probe:
+    needs: smoke
+    if: ${{ needs.smoke.outputs.qwen_requested == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      HF_HOME: ${{ runner.temp }}/ie-qwen-hf
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install isolated CPU runtime
+        run: |
+          mkdir -p out/v2-qwen-probe
+          df -h > out/v2-qwen-probe/disk-before.txt
+          free -m > out/v2-qwen-probe/memory-before.txt
+          if ! command -v sox >/dev/null; then
+            timeout 90s sudo apt-get update
+            timeout 90s sudo apt-get install -y --no-install-recommends sox
+          fi
+          python3 -m venv "$RUNNER_TEMP/ie-qwen"
+          py="$RUNNER_TEMP/ie-qwen/bin/python"
+          timeout 3m "$py" -m pip install --no-cache-dir --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu "torch==2.8.0+cpu" "torchaudio==2.8.0+cpu"
+          timeout 3m "$py" -m pip install --no-cache-dir --disable-pip-version-check "qwen-tts==0.1.1" "torch==2.8.0+cpu" "torchaudio==2.8.0+cpu"
+          "$py" -m pip check
+          "$py" -m pip freeze > out/v2-qwen-probe/runtime-versions.txt
+      - name: Generate Russian dialogue and measure resources
+        run: |
+          timeout --signal=TERM --kill-after=10s 7m "$RUNNER_TEMP/ie-qwen/bin/python" -u scripts/v2-qwen-probe.py
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/v2-qwen-probe/
+          retention-days: 7
+          if-no-files-found: warn
