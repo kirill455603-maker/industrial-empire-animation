@@ -13,6 +13,9 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: 30
     outputs:
       qwen_requested: ${{ steps.qwen_request.outputs.requested }}
@@ -122,7 +125,9 @@ jobs:
       - name: Render V2 shoulder gesture sheet
         run: timeout 5m npx --no-install remotion still src/index.ts V2ShoulderSheet out/v2-shoulder-sheet.png --frame=0
       - name: Check Qwen probe contract without model downloads
-        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_qwen_probe.py
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_qwen_probe.py
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_qwen_adaptive.py
       - name: Check Piper provenance gate
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_piper_probe.py
@@ -180,6 +185,34 @@ jobs:
         run: timeout 5m npx --no-install remotion still src/index.ts V2ExpressionSheet out/v2-expression-sheet.png --frame=0
       - name: Render V2 style probe
         run: timeout 5m npx --no-install remotion still src/index.ts V2StyleProbe out/v2-style-probe.png --frame=0
+      - name: Select optional adaptive Qwen draft
+        id: qwen_draft
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" == *"[qwen-draft]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download exact user-reviewed CI96 speech
+        if: steps.qwen_draft.outputs.requested == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/v2-qwen-ci96
+          github-token: ${{ github.token }}
+          run-id: 48965851896
+      - name: Assemble and render adaptive Qwen dialogue draft
+        if: steps.qwen_draft.outputs.requested == 'true'
+        run: |
+          python3 scripts/v2-qwen-adaptive.py
+          timeout 8m npx --no-install remotion render src/index.ts V2QwenAdaptiveDraft out/v2-qwen-adaptive/draft.mp4 --props=out/v2-qwen-adaptive/props.json --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
+          ffmpeg -v error -xerror -i out/v2-qwen-adaptive/draft.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration -of json out/v2-qwen-adaptive/draft.mp4 > out/v2-qwen-adaptive/profile.json
+          node -e "const r=require('./out/v2-qwen-adaptive/report.json'),s=require('./out/v2-qwen-adaptive/profile.json').streams,v=s.find(x=>x.codec_type==='video'),a=s.find(x=>x.codec_type==='audio');if(!v||v.codec_name!=='h264'||v.width!==1080||v.height!==1920||v.r_frame_rate!=='30/1'||Number(v.nb_frames)!==r.frames||!a||a.codec_name!=='aac'||Math.abs(Number(a.duration)-r.durationSeconds)>.15)process.exit(1)"
+          sha256sum out/v2-qwen-adaptive/draft.mp4 > out/v2-qwen-adaptive/video-sha256.txt
+          ffmpeg -v error -y -i out/v2-qwen-adaptive/draft.mp4 -vf "select='eq(n,36)+eq(n,120)+eq(n,230)+eq(n,360)+eq(n,490)'" -fps_mode vfr out/v2-qwen-adaptive/frame-%02d.png
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:

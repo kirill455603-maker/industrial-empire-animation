@@ -14,6 +14,7 @@ import {CharacterFaceSheet, FACE_SHEET_FRAMES} from './characters/CharacterFaceS
 import {StyleProbe,V2ExpressionSheet,V2ShoulderSheet} from './v2/StyleProbe';
 
 import {PerformancePreview} from './v2/PerformancePreview';
+import {validateAdaptiveTimeline} from './v2/adaptive-timing.mjs';
 
 import {V2WorkshopSheet} from './v2/Workshop';
 import {V2EndCard} from './v2/EndCard';
@@ -23,6 +24,7 @@ export const Root = () => (
   <>
   <Composition id="V2EndCard" component={V2EndCard} width={END_CARD.width} height={END_CARD.height} fps={END_CARD.fps} durationInFrames={END_CARD.duration}/>
   <Composition id="V2WorkshopSheet" component={V2WorkshopSheet} width={1080} height={1920} fps={30} durationInFrames={1}/>
+  <Composition id="V2QwenAdaptiveDraft" component={PerformancePreview} width={1080} height={1920} fps={30} durationInFrames={450} defaultProps={{voiceSource:"qwen",frameStep:1}} calculateMetadata={({props})=>({durationInFrames:props.adaptiveTimeline?validateAdaptiveTimeline(props.adaptiveTimeline):450})}/>
   <Composition id="V2SceneReview" component={PerformancePreview} width={1080} height={1920} fps={30} durationInFrames={450} defaultProps={{voiceFrames:[] as number[],voiceSource:"piper",frameStep:1,sceneMix:false}}/>
   <Composition id="V2VoicedPreview" component={PerformancePreview} width={540} height={960} fps={15} durationInFrames={225} defaultProps={{voiceFrames:[] as number[]}}/>
   <Composition id="V2PerformancePreview" component={PerformancePreview} width={540} height={960} fps={15} durationInFrames={225}/>
