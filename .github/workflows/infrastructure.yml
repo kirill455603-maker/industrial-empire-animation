@@ -110,7 +110,9 @@ jobs:
       - name: Render V2 shoulder gesture sheet
         run: timeout 5m npx --no-install remotion still src/index.ts V2ShoulderSheet out/v2-shoulder-sheet.png --frame=0
       - name: Check Piper provenance gate
-        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_piper_probe.py
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_piper_probe.py
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_visemes.py
       - name: V2 neural Russian voice experiment
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
         env:
@@ -122,8 +124,9 @@ jobs:
             exit 0
           fi
           python3 -m venv /tmp/ie-piper
-          timeout 5m /tmp/ie-piper/bin/python -m pip install --disable-pip-version-check piper-tts==1.9.1
+          timeout 5m /tmp/ie-piper/bin/python -m pip install --disable-pip-version-check "piper-tts[alignment]==1.9.1"
           timeout 5m /tmp/ie-piper/bin/python scripts/v2-piper-probe.py
+          python3 -c "import json; p=json.load(open('out/v2-piper-voice-props.json')); r=json.load(open('out/v2-piper-voice-report.json')); assert len(p['mouthFrames'])==450 and len(set(p['mouthFrames']))>=4 and r['sync']=='piper-native-phoneme-duration'"
           timeout 5m npx --no-install remotion render src/index.ts V2VoicedPreview out/v2-piper-preview.mp4 --props=out/v2-piper-voice-props.json --codec=h264 --audio-codec=aac --enforce-audio-track --concurrency=2
           ffmpeg -v error -xerror -i out/v2-piper-preview.mp4 -f null -
           ffmpeg -v error -y -i out/v2-piper-preview.mp4 -map 0:a:0 -ac 1 -ar 48000 -c:a pcm_s16le out/v2-piper-decoded.wav

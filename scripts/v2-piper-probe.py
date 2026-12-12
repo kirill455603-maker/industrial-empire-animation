@@ -87,8 +87,17 @@ def main():
     spec.loader.exec_module(probe)
     with tempfile.TemporaryDirectory() as tmp:
         paths, records = prepare(pathlib.Path(tmp))
+        import wave
+        from piper_tts import PiperVoice
+        voices = {actor:PiperVoice.load(path,include_alignments=True) for actor,path in paths.items()}
         def synthesize(actor, text, target):
-            probe.run([sys.executable,"-m","piper_tts","-m",str(paths[actor]),"-f",str(target),"--",text])
+            with wave.open(str(target),"wb") as wav:
+                alignment = voices[actor].synthesize_wav(text,wav,include_alignments=True)
+            with wave.open(str(target),"rb") as wav:
+                count = wav.getnframes()
+            if not alignment:
+                raise ValueError("No native Piper alignment for "+actor)
+            return [(a.phoneme,int(a.num_samples)) for a in alignment],count
         probe.main(synthesize=synthesize,engine="piper-tts "+importlib.metadata.version("piper-tts"),
             prefix="v2-piper",audio_name="dialogue-piper.wav",provenance=records)
 

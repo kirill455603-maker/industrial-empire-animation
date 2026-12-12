@@ -1,17 +1,22 @@
 import {AbsoluteFill,Audio,staticFile,useCurrentFrame,useVideoConfig} from 'remotion';
 import {Worker} from './StyleProbe';
 import {WorkshopPlane,WorkshopGrain} from './Workshop';
-import {samplePerformance} from './performance.mjs';
+import {samplePerformance,MOUTHS,type MouthId} from './performance.mjs';
 import spec from './style-probe.json';
 import {compileCaptions,captionAt,type CaptionCue} from './captions.mjs';
 
-export const PerformancePreview=({voiceFrames,voiceSource="espeak",sceneMix=false,frameStep=2,dialogueLines}:{voiceFrames?:number[];voiceSource?:"espeak"|"piper";sceneMix?:boolean;frameStep?:1|2;dialogueLines?:CaptionCue[]})=>{
+export const PerformancePreview=({voiceFrames,mouthFrames,voiceSource="espeak",sceneMix=false,frameStep=2,dialogueLines}:{voiceFrames?:number[];mouthFrames?:MouthId[];voiceSource?:"espeak"|"piper";sceneMix?:boolean;frameStep?:1|2;dialogueLines?:CaptionCue[]})=>{
  const frame=useCurrentFrame()*frameStep,performance=samplePerformance(frame);
  const {width}=useVideoConfig(),uiScale=width/540;
  const voiced=voiceFrames!==undefined&&voiceFrames.length===450;
- if(voiced&&performance.speaker){const level=Math.max(voiceFrames![frame]??0,voiceFrames![Math.min(frame+frameStep-1,449)]??0);performance.actors[performance.speaker].mouth=level>=3?'wide':level===2?'open':level===1?'small':'closed';}
+ if(mouthFrames&&(mouthFrames.length!==450||mouthFrames.some(m=>!Object.hasOwn(MOUTHS,m))))throw new Error('Invalid aligned mouth track');
+ if(voiced&&voiceSource==="piper"&&!mouthFrames)throw new Error('Missing native Piper mouth track');
+ if(voiced&&performance.speaker){
+  const level=Math.max(voiceFrames![frame]??0,voiceFrames![Math.min(frame+frameStep-1,449)]??0);
+  performance.actors[performance.speaker].mouth=mouthFrames?mouthFrames[frame]:level>=3?'wide':level===2?'open':level===1?'small':'closed';
+ }
  const two=performance.shot==='two',older=performance.shot==='petrovich',reaction=performance.shot==='reaction';
- const zoom=reaction?1.72+(frame-270)/90*.32:1.8;
+ const zoom=reaction?1.72+(frame-270)/90*.32:1.48;
  const caption=sceneMix?captionAt(frame,compileCaptions(dialogueLines??[])):performance.text;
  const highlight=caption.includes('оптимизировал')?'оптимизировал':caption.includes('чертёж')?'чертёж':caption.includes('нужен')?'нужен':'';
  const split=highlight?caption.indexOf(highlight):-1;

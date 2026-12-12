@@ -76,6 +76,11 @@ def main(synthesize=None, engine=None, prefix='v2', audio_name='dialogue.wav', p
     public.mkdir(parents=True, exist_ok=True)
     mix = array.array("h", [0]) * (FRAMES*SPF)
     records = []
+    mouth_frames = ['closed'] * FRAMES
+    aligned = synthesize is not None
+    if aligned:
+        # Only the Piper entry point invokes this branch (scripts directory on sys.path).
+        from v2_visemes import place_visemes
     version = engine or run(["espeak-ng", "--version"], capture_output=True, text=True).stdout.strip()
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
@@ -84,10 +89,13 @@ def main(synthesize=None, engine=None, prefix='v2', audio_name='dialogue.wav', p
                 continue
             profile = cfg["profiles"][beat["speaker"]]
             source, pcm = tmp/f"{i}-raw.wav", tmp/f"{i}-pcm.wav"
+            alignment = None
             if synthesize is None:
                 run(["espeak-ng", "-v", profile["voice"], "-s", str(profile["speed"]), "-p", str(profile["pitch"]), "-w", str(source), "--stdin"], input=beat["text"], text=True, encoding="utf-8")
             else:
-                synthesize(beat["speaker"], beat["text"], source)
+                alignment = synthesize(beat["speaker"], beat["text"], source)
+                if alignment is None:
+                    raise ValueError("Piper native alignment unavailable")
             cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(source)]
             tail = ["-ac", "1", "-ar", str(RATE), "-c:a", "pcm_s16le", str(pcm)]
             run(cmd+tail)
@@ -100,6 +108,9 @@ def main(synthesize=None, engine=None, prefix='v2', audio_name='dialogue.wav', p
                 run(cmd+["-af", f"atempo={ratio:.6f}"]+tail)
                 samples = load_pcm(pcm)
             last = place_line(mix, samples, start, end)
+            if alignment is not None:
+                segments, source_samples = alignment
+                place_visemes(mouth_frames,segments,source_samples,len(samples),start,last)
             records.append({"speaker": beat["speaker"], "text": beat["text"], "startFrame":start, "endFrame":last, "samples":len(samples), "tempo":round(ratio,6)})
     frames = amplitude_frames(mix)
     if len(records)!=3 or sum(v>0 for v in frames)<30:
@@ -107,10 +118,15 @@ def main(synthesize=None, engine=None, prefix='v2', audio_name='dialogue.wav', p
     for record in records:
         if not any(frames[record["startFrame"]:record["endFrame"]]):
             raise ValueError("Silent dialogue")
+    if aligned:
+        # Silence gate from the same unmixed dialogue. Keep phonemic closures.
+        mouth_frames = [m if frames[i] else "closed" for i,m in enumerate(mouth_frames)]
+        if len(set(mouth_frames))<4:
+            raise ValueError("Insufficient aligned mouth shape variety")
     path = public/audio_name
     write_pcm(path,mix)
-    (out/f"{prefix}-voice-props.json").write_text(json.dumps({"voiceFrames":frames,"voiceSource": "piper" if synthesize else "espeak"}),encoding="utf-8")
-    (out/f"{prefix}-voice-report.json").write_text(json.dumps({"status":"TECHNICAL_PROTOTYPE", "publicationApproved":False,"engine":version,"provenance":provenance,"sampleRate":RATE,"durationSeconds":FRAMES/FPS,"sync":"amplitude-gate-not-phoneme","sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"lines":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (out/f"{prefix}-voice-props.json").write_text(json.dumps({"voiceFrames":frames,"voiceSource": "piper" if synthesize else "espeak",**({"mouthFrames":mouth_frames} if aligned else {})}),encoding="utf-8")
+    (out/f"{prefix}-voice-report.json").write_text(json.dumps({"status":"TECHNICAL_PROTOTYPE", "publicationApproved":False,"engine":version,"provenance":provenance,"sampleRate":RATE,"durationSeconds":FRAMES/FPS,"sync":"piper-native-phoneme-duration" if aligned else "amplitude-gate-not-phoneme","sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"lines":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (out/f"{prefix}-dialogue.wav").write_bytes(path.read_bytes())
 
 if __name__=="__main__":
