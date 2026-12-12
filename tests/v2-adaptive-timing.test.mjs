@@ -31,3 +31,7 @@ test('reject overlap, truncation and silent shot modification',()=>{
   const t=fixture();patch(t);assert.throws(()=>validateAdaptiveTimeline(t));
  }
 });
+
+test('metadata boundary rejects malformed untyped JSON input',()=>{
+ for(const invalid of [null,false,0,'',{},[],[null]])assert.throws(()=>validateAdaptiveTimeline(invalid));
+});
