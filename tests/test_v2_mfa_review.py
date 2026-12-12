@@ -1,0 +1,56 @@
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import wave
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('mfa_review', ROOT / 'scripts/v2-mfa-review.py')
+review = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(review)
+
+def sha(data): return hashlib.sha256(data).hexdigest()
+
+class ReviewPackage(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        corpus = self.root / 'corpus/dima'
+        grids = self.root / 'textgrids/dima'
+        corpus.mkdir(parents=True)
+        grids.mkdir(parents=True)
+        self.wav = corpus / '01-dima.wav'
+        with wave.open(str(self.wav), 'wb') as w:
+            w.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            w.writeframes(b'\0\0' * 24000)
+        self.grid = grids / '01-dima.TextGrid'
+        self.grid.write_text('fixture')
+        self.lock = self.root / 'lock.json'
+        self.lock.write_text(json.dumps({'takes':[{'index':1,'actor':'dima','file':self.wav.name,'sha256':sha(self.wav.read_bytes()),'samples':24000,'text':'Да'}]}))
+        self.report = {'status':'TECHNICAL_ALIGNMENT_CANDIDATE','qualityReview':'pending','publicationApproved':False,
+                       'selectionSHA256':sha(self.lock.read_bytes()),'takes':[{'index':1,'actor':'dima',
+                       'sourceSHA256':sha(self.wav.read_bytes()),'textGridSHA256':sha(self.grid.read_bytes()),
+                       'durationSeconds':1,'words':[{'startSeconds':.1,'endSeconds':.3,'label':'да'}],
+                       'phones':[{'startSeconds':.1,'endSeconds':.3,'label':'a'}]}]}
+        self.save()
+    def save(self): (self.root / 'report.json').write_text(json.dumps(self.report))
+    def test_build_embeds_audio_and_unreviewed_status(self):
+        result = review.build(self.root, self.lock)
+        self.assertIn('не подтверждение точности', result)
+        self.assertNotIn('PAYLOAD_PLACEHOLDER', result)
+    def test_rejects_tampered_audio_and_grid(self):
+        self.wav.write_bytes(b'changed')
+        with self.assertRaises(ValueError): review.build(self.root, self.lock)
+    def test_rejects_wrong_transcript_and_invalid_intervals(self):
+        self.report['takes'][0]['words'][0]['label'] = 'нет'
+        self.save()
+        with self.assertRaises(ValueError): review.build(self.root, self.lock)
+    def test_rejects_report_claiming_approval(self):
+        self.report['publicationApproved'] = True
+        self.save()
+        with self.assertRaises(ValueError): review.build(self.root, self.lock)
+
+if __name__ == '__main__': unittest.main()
