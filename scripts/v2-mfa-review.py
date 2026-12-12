@@ -128,7 +128,7 @@ def build(source, lock_path):
 
 HTML = '''<!doctype html><html lang="ru"><meta charset="utf-8"><title>MFA — проверка кандидата</title>
 <style>body{font:16px system-ui;max-width:1000px;margin:2em auto;padding:0 1em;color:#222}section{border-top:1px solid #999;padding:1em 0}button{margin:2px;padding:7px}small{overflow-wrap:anywhere}audio{display:block;width:100%;margin:1em 0}</style>
-<h1>Проверка фонемного выравнивания</h1><p>Кандидат MFA, не подтверждение точности или прав. Прослушайте полные реплики и отдельные интервалы; кнопки добавляют по 100 мс контекста. Исходные WAV не изменены. Итоговая проверка, рендер и приёмка остаются открыты.</p><main></main>
+<h1>Проверка фонемного выравнивания</h1><p>Голоса сгенерированы искусственным интеллектом. Кандидат MFA, не подтверждение точности или прав. Прослушайте полные реплики и отдельные интервалы; кнопки добавляют по 100 мс контекста. Исходные WAV не изменены. Итоговая проверка, рендер и приёмка остаются открыты.</p><main></main>
 <script>
 const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('PAYLOAD_PLACEHOLDER'),c=>c.charCodeAt(0))));
 const main=document.querySelector('main');
@@ -142,8 +142,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument("--audition", action="store_true")
     args = parser.parse_args()
-    result = build(args.source, ROOT / 'src/v2/qwen-dialogue-lock.json')
+    result = build(args.source, args.source/'voice-lock.json' if args.audition else ROOT / 'src/v2/qwen-dialogue-lock.json')
     args.output.write_text(result, encoding='utf-8')
 
 if __name__ == '__main__':

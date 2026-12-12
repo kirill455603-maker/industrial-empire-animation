@@ -20,6 +20,7 @@ jobs:
     outputs:
       qwen_requested: ${{ steps.qwen_request.outputs.requested }}
       qwen_mode: ${{ steps.qwen_request.outputs.mode }}
+      audition_mfa: ${{ steps.qwen_request.outputs.audition_mfa }}
       mfa_requested: ${{ steps.qwen_request.outputs.mfa_requested }}
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +33,10 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
-          if [[ "$subject" == *"[voice-audit]"* ]]; then
+          if [[ "$subject" == *"[audition-mfa]"* ]]; then
+            echo "mfa_requested=true" >> "$GITHUB_OUTPUT"
+            echo "audition_mfa=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[voice-audit]"* ]]; then
             echo "audit=true" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[mfa-probe]"* ]]; then
             echo "mfa_requested=true" >> "$GITHUB_OUTPUT"
@@ -146,6 +150,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_qwen_adaptive.py
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_mfa_probe.py
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_mfa_review.py
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_voice_selection.py
       - name: Check Piper provenance gate
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_v2_piper_probe.py
@@ -380,6 +385,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/download-artifact@v4
+        if: needs.smoke.outputs.audition_mfa == 'true'
+        with:
+          name: voice-audit
+          path: out/audition-source
+          github-token: ${{ github.token }}
+          run-id: 49031827968
+      - uses: actions/download-artifact@v4
+        if: needs.smoke.outputs.audition_mfa != 'true'
         with:
           name: infrastructure-smoke
           path: out/ci104-source
@@ -407,9 +420,16 @@ jobs:
       - name: Align locked speech without resynthesis
         shell: micromamba-shell {0}
         run: |
-          timeout 6m python -u scripts/v2-mfa-probe.py --source out/ci104-source/v2-qwen-selected
+          if [[ "${{ needs.smoke.outputs.audition_mfa }}" == "true" ]]; then
+            timeout 6m python -u scripts/v2-mfa-probe.py --source out/audition-source --selection src/v2/voice-selection.json
+          else
+            timeout 6m python -u scripts/v2-mfa-probe.py --source out/ci104-source/v2-qwen-selected
+          fi
       - name: Build listening review package
-        run: python3 scripts/v2-mfa-review.py --source out/v2-mfa-probe --output out/v2-mfa-probe/review.html
+        run: |
+          options=()
+          if [[ "${{ needs.smoke.outputs.audition_mfa }}" == "true" ]]; then options+=(--audition); fi
+          python3 scripts/v2-mfa-review.py --source out/v2-mfa-probe --output out/v2-mfa-probe/review.html "${options[@]}"
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:

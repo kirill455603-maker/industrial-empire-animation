@@ -65,13 +65,26 @@ def adaptive_loader():
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--source",type=Path,required=True)
+    parser.add_argument("--selection",type=Path)
     args=parser.parse_args()
     OUT.mkdir(parents=True,exist_ok=True)
+    selection = LOCK
+    run_id = 48974410912
+    if args.selection:
+        import voice_selection
+        source = json.loads(args.selection.read_bytes())
+        prepared = OUT/'prepared'
+        prepared.mkdir(exist_ok=True)
+        run_id = source['runId']
+        manifest = voice_selection.prepare(args.source,source,json.loads(LOCK.read_bytes()),prepared)
+        selection = OUT/'voice-lock.json'
+        selection.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        (OUT/'NOTICE.txt').write_text(voice_selection.NOTICE,encoding='utf-8')
     started=time.monotonic()
     report=dict(status="RUNNING",publicationApproved=False,qualityReview="pending",
                 alignment="mfa-forced-candidate-not-verified",engine=ENGINE,
                 acousticModel=MODEL,dictionary=MODEL,modelVersion=VERSION,
-                selectionSHA256=hashlib.sha256(LOCK.read_bytes()).hexdigest(),sourceRunId=48974410912,
+                selectionSHA256=hashlib.sha256(selection.read_bytes()).hexdigest(),sourceRunId=run_id,
                 takes=[])
     def save():
         report["elapsedSeconds"]=round(time.monotonic()-started,3)
@@ -83,13 +96,14 @@ def main():
         if version("Montreal-Forced-Aligner")!=ENGINE:
             raise ValueError("Unexpected MFA version")
         spec=json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
-        lock=json.loads(LOCK.read_text(encoding="utf-8"))
-        adaptive_loader().load_selected(spec,lock,args.source)
+        lock=json.loads(selection.read_text(encoding="utf-8"))
+        if not args.selection:
+            adaptive_loader().load_selected(spec,lock,args.source)
         corpus=OUT/"corpus"
         for take in lock["takes"]:
             folder=corpus/take["actor"]
             folder.mkdir(parents=True,exist_ok=True)
-            source=args.source/str(take["runId"])/take["file"]
+            source=(prepared if args.selection else args.source/str(take["runId"]))/take["file"]
             target=folder/take["file"]
             shutil.copyfile(source,target)
             if hashlib.sha256(target.read_bytes()).hexdigest()!=take["sha256"]:
