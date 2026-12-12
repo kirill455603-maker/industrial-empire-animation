@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {evaluateReview,WEIGHTS,BLOCKERS,VISUAL_CHECKS} from '../src/v2/review-gate.mjs';
 import review from '../docs/reviews/v2-ci84.json' with {type:'json'};
+import ci112 from '../docs/reviews/v2-ci112-acceptance.json' with {type:'json'};
 
 const complete=()=>{
  const r=structuredClone(review);
@@ -31,4 +32,35 @@ test('invalid scores, missing evidence and missing checks cannot bypass the gate
  for(const change of [r=>delete r.checks.rights,r=>r.scores.animation.score=16,r=>r.scores.story.score=NaN,r=>r.checks.rights.evidence='',r=>r.source.videoSHA256='unknown',r=>delete r.visual.movement]){
   const r=complete();change(r);assert.throws(()=>evaluateReview(r));
  }
+});
+
+// The current artifact-bound assessment must be internally consistent.
+// A future evidence-backed approval may update its scores and status.
+test('CI112 assessment preserves the script breakdown and never treats incomplete evidence as READY',()=>{
+ const r=evaluateReview(ci112);
+ const limits={dramaturgy:15,humor:15,dialogue:10,character:10,canon:10,industrialAccuracy:10,gameAccuracy:10,feasibility:10,pace:5,marketing:5};
+ assert.deepEqual(Object.keys(ci112.scriptScores).sort(),Object.keys(limits).sort());
+ let sum=0;
+ for(const [key,max] of Object.entries(limits)){
+  const {score,evidence}=ci112.scriptScores[key];
+  assert.ok(Number.isInteger(score)&&score>=0&&score<=max,key);
+  assert.ok(typeof evidence==='string'&&evidence.trim().length>0,key);
+  sum+=score;
+ }
+ assert.equal(sum,ci112.scriptGate.score);
+ assert.equal(ci112.source.runId,49030783781);
+ assert.equal(ci112.source.artifactId,16640264928);
+ assert.equal(ci112.source.videoSHA256,'3ab0bd55031bf5ac5e16be59f69a985adffe103b1519472eef95ddf87256cf75');
+ if(r.missingScores.length||r.blockers.length||r.visual.length||!r.scriptPassed){
+  assert.notEqual(r.status,'READY');
+  assert.equal(ci112.publicationApproved,false);
+ }
+ const incomplete=structuredClone(ci112);
+ incomplete.checks.rights={status:'pending',evidence:'regression: voice clearance unavailable'};
+ incomplete.scores.voices={score:null,evidence:'regression: listening review unavailable'};
+ const blocked=evaluateReview(incomplete);
+ assert.equal(blocked.total,null);
+ assert.ok(blocked.blockers.includes('rights'));
+ assert.ok(blocked.missingScores.includes('voices'));
+ assert.notEqual(blocked.status,'READY');
 });
