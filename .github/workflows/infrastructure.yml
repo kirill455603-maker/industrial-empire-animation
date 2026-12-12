@@ -32,7 +32,9 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
-          if [[ "$subject" == *"[mfa-probe]"* ]]; then
+          if [[ "$subject" == *"[voice-audit]"* ]]; then
+            echo "audit=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[mfa-probe]"* ]]; then
             echo "mfa_requested=true" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[qwen-question-repair]"* ]]; then
             echo "requested=true" >> "$GITHUB_OUTPUT"
@@ -297,6 +299,24 @@ jobs:
           path: out/
           retention-days: 7
           if-no-files-found: error
+      - name: Audition alternative Russian voices and capture their license
+        if: steps.qwen_request.outputs.audit == 'true'
+        env:
+          HF_HOME: ${{ runner.temp }}/voice-audit-model
+          HF_HUB_DISABLE_XET: "1"
+        run: |
+          python3 -m venv "$RUNNER_TEMP/voice-audit"
+          py="$RUNNER_TEMP/voice-audit/bin/python"
+          timeout 3m "$py" -m pip install --no-cache-dir "git+https://github.com/supertone-oss-archive/supertonic-py.git@df0f9686dac7fbbde391b759e2ee5286a3737622" huggingface_hub
+          timeout 5m "$py" scripts/v2-voice-audit.py
+      - name: Save separate audition evidence without weights
+        if: always() && steps.qwen_request.outputs.audit == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-audit
+          path: out/voice-audit/
+          if-no-files-found: error
+          retention-days: 7
       - name: Require committed lockfile before merge
         run: |
           git ls-files --error-unmatch package-lock.json
