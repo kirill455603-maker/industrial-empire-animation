@@ -144,17 +144,18 @@ def load_baseline(spec):
         samples[i]=read_pcm(source/name, expected)
     return samples
 
-# Only this candidate has undergone a listening pass. Never infer approval
-# from a fresh aligner run, even with the same voices and transcript.
+# The default is the pinned Qwen candidate. Other review-only sources must
+# supply an independently verified report digest, never one read from the
+# untrusted source itself. A matching pin is not artistic or rights approval.
 CI106_REPORT = "ac6906e32f3ec5cea24c60902e66a7b177d77f03a5a4af3d904429b5ade8e93e"
 
 
-def load_mfa(source, lock):
+def load_mfa(source, lock, *, expected_report_sha=CI106_REPORT):
     module = importlib.util.spec_from_file_location("review", ROOT/"scripts/v2-mfa-review.py")
     review = importlib.util.module_from_spec(module)
     module.loader.exec_module(review)
     verified = review.verified_alignment(source, lock)
-    if verified["reportSHA256"] != CI106_REPORT:
+    if verified["reportSHA256"] != expected_report_sha:
         raise ValueError("Unreviewed MFA report")
     manifest = json.loads(lock.read_bytes())
     samples = {t["index"]: read_pcm(source/"corpus"/t["actor"]/t["file"], t["sha256"])
