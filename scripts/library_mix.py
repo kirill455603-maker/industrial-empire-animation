@@ -66,6 +66,51 @@ def read_zip(path,expected):
     return zipfile.ZipFile(path)
 
 
+
+def review_pairs(clock,speech,master,*,expected_speech_sha,expected_mix_sha):
+    """Return exact review-only PCM pairs on the original half-open sample windows."""
+    import re
+    if sha(speech)!=expected_speech_sha or sha(master)!=expected_mix_sha:
+        raise ValueError('Review audio hash mismatch')
+    frames=clock.get('frames')
+    if (clock.get('status')!='REVIEW_PENDING' or clock.get('publicationApproved') is not False or
+        clock.get('fps')!=FPS or clock.get('sampleRate')!=RATE or type(frames) is not int or frames<=0):
+        raise ValueError('Invalid review clock')
+    count=frames*SPF
+    def read(data,channels,rate,n):
+        try:
+            with wave.open(io.BytesIO(data),'rb') as w:
+                if (w.getnchannels(),w.getsampwidth(),w.getframerate(),w.getnframes(),w.getcomptype())!=(channels,2,rate,n,'NONE'):
+                    raise ValueError('Invalid review PCM format or duration')
+                raw=w.readframes(n)
+        except (wave.Error,EOFError) as e:
+            raise ValueError('Invalid review WAV') from e
+        if len(raw)!=n*channels*2:raise ValueError('Truncated review PCM')
+        return raw
+    voice=read(speech,1,RATE,count)
+    stereo=read(master,2,2*RATE,2*count)
+    lines=clock.get('lines')
+    if not isinstance(lines,list) or not lines:raise ValueError('Missing review dialogue')
+    pairs=[];last=0
+    for index,line in enumerate(lines,1):
+        a,b,n,s,e=(line.get(k) for k in ('startSample','endSample','samples','startFrame','endFrame'))
+        actor=line.get('actor');text=line.get('text');source=line.get('sourceSHA256')
+        if (type(line.get('index')) is not int or line['index']!=index or
+            not isinstance(actor,str) or not re.fullmatch(r'[a-z]+',actor) or
+            not isinstance(text,str) or not text.strip() or
+            not isinstance(source,str) or not re.fullmatch(r'[0-9a-f]{64}',source) or
+            any(type(x) is not int for x in (a,b,n,s,e)) or
+            not last<=a<b<=count or b-a!=n or a!=s*SPF or e!=(b+SPF-1)//SPF):
+            raise ValueError('Invalid review line or window')
+        if any(voice[2*last:2*a]) or not any(voice[2*a:2*b]):
+            raise ValueError('Unexpected speech outside window or silent line')
+        pairs.append(dict(index=index,actor=actor,text=text,startSample=a,endSample=b,
+                          sourceSHA256=source,speechPCM=voice[2*a:2*b],mixPCM=stereo[8*a:8*b]))
+        last=b
+    if any(voice[2*last:]):raise ValueError('Unexpected speech tail')
+    return pairs
+
+
 def build(plan,speech_zip,sound_zip,out):
     if plan['publicationApproved'] is not False or plan['status']!='REVIEW_PENDING' or plan['fps']!=FPS or plan['sampleRate']!=RATE:
         raise ValueError('Invalid review mix plan')

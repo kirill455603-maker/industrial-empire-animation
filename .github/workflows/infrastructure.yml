@@ -34,6 +34,9 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" == *"[audio-review]"* ]]; then
+            echo "audio_review=true" >> "$GITHUB_OUTPUT"
+          fi
           if [[ "$subject" == *"[voice-matrix]"* ]]; then
             echo "voice_matrix=true" >> "$GITHUB_OUTPUT"
           fi
@@ -94,6 +97,23 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_library_dialogue.py
       - name: Test declarative library mixer
         run: python3 -m unittest discover -s tests -p test_library_mix.py
+      - name: Build exact review-only V2.7 audio pairs
+        if: steps.qwen_request.outputs.audio_review == 'true'
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          folder="$(mktemp -d)"
+          trap 'rm -rf "$folder"' EXIT
+          speech="$(jq -er '.speech.artifactId' src/v2/library/mix-plan.json)"
+          mix="$(jq -er '.mix.artifactId' src/v2/library/audio-review-lock.json)"
+          [[ "$speech" =~ ^[0-9]+$ && "$mix" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$speech/zip" > "$folder/speech.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$mix/zip" > "$folder/mix.zip"
+          unset GH_TOKEN
+          python3 scripts/library_audio_review.py "$folder/speech.zip" "$folder/mix.zip" out/audio-review
+          (cd out/audio-review && sha256sum -c SHA256SUMS)
       - name: Assemble review-only V2.7 sound mix
         if: steps.qwen_request.outputs.library_mix == 'true'
         timeout-minutes: 4

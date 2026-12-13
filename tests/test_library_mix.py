@@ -25,7 +25,7 @@ class AudioReviewTest(unittest.TestCase):
                 w.writeframes(raw)
             return b.getvalue()
         voice=wav(1,24000,struct.pack('<1600h',11,-12,13,*([0]*797),21,-22,23,-24,*([0]*796)))
-        stereo=wav(2,48000,struct.pack('<12800h',*range(12800)))
+        stereo=wav(2,48000,struct.pack('<6400h',*range(6400)))
         clock=dict(status='REVIEW_PENDING',publicationApproved=False,fps=30,sampleRate=24000,frames=2,lines=[
             dict(index=1,actor='dima',text='Вопрос?',startFrame=0,endFrame=1,startSample=0,endSample=3,samples=3,sourceSHA256='a'*64),
             dict(index=2,actor='anna',text='Ответ.',startFrame=1,endFrame=2,startSample=800,endSample=804,samples=4,sourceSHA256='b'*64)])
