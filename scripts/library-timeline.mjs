@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {dirname} from 'node:path';
+import {compileTimeline} from '../src/v2/library/timeline.mjs';
+const [source,output]=process.argv.slice(2);
+if(!source||!output)throw Error('Usage: library-timeline.mjs CANDIDATE OUTPUT');
+const bytes=readFileSync(source),hash=createHash('sha256').update(bytes).digest('hex');
+if(hash!=='7b6f7912ab55700479a24deee565037568b96db744f60cb578633288eddf04a1')throw Error('Unpinned CI129 candidate');
+const candidate=JSON.parse(bytes);
+if(candidate.status!=='REVIEW_PENDING'||candidate.publicationApproved!==false||candidate.fps!==30||candidate.sampleRate!==24000)throw Error('Invalid candidate metadata');
+const plan={...compileTimeline(candidate.takes),source:{...candidate.source,candidateSHA256:hash}};
+mkdirSync(dirname(output),{recursive:true});
+writeFileSync(output,JSON.stringify(plan,null,2)+'\n');
+console.log('Planned '+plan.lines.length+' lines, '+plan.shots.length+' shots, '+plan.frames+' frames. Review only.');

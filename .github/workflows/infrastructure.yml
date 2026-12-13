@@ -81,6 +81,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - name: Check exact review dialogue assembly
+        run: python3 -m unittest discover -s tests -p test_library_dialogue.py
       - name: Compile review-only V2.7 speech tracks
         if: steps.qwen_request.outputs.library_articulation == 'true'
         timeout-minutes: 3
@@ -98,6 +100,9 @@ jobs:
           printf '%s  %s\n' "$hash" "$folder/input.zip" | sha256sum -c -
           python3 -m zipfile -e "$folder/input.zip" "$folder/input"
           node scripts/library-articulation.mjs "$folder/input" out/library-articulation/candidate.json
+          node scripts/library-timeline.mjs out/library-articulation/candidate.json out/library-articulation/timeline.json
+          python3 scripts/library-dialogue.py "$folder/input" out/library-articulation/timeline.json out/library-articulation/dialogue-preview.wav
+          echo "39483fa6e1f21898b02acc9a7f806f175c5b0f2d13894ad01caa9ca0744bf24d  out/library-articulation/dialogue-preview.wav" | sha256sum -c -
       - name: Verify archived CI112 against original speech and alignment
         if: steps.qwen_request.outputs.verify_ci112 == 'true'
         timeout-minutes: 3
