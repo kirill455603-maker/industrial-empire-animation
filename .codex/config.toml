@@ -1,0 +1,6 @@
+# Project-scoped Codex settings; do not override the user's root model or permissions.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
+default_subagent_model = "gpt-6-luna"
+default_subagent_reasoning_effort = "high"
