@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "status": "REVIEW_PENDING",
+  "publicationApproved": false,
+  "fps": 30,
+  "sampleRate": 24000,
+  "frames": 1800,
+  "speech": {
+    "artifactId": 16672023578,
+    "zipSHA256": "58b90d3fb8570226d9a9b5592cb007d60bc1a836816fe55dac0126436569c478",
+    "timelineSHA256": "eda032d590a0fb8a9aa0918cb1244c9984b72746d7e41119571e702107a1208d",
+    "wavSHA256": "39483fa6e1f21898b02acc9a7f806f175c5b0f2d13894ad01caa9ca0744bf24d"
+  },
+  "sound": {
+    "artifactId": 16669666018,
+    "zipSHA256": "4af6249b139fa85b426f6ec93191b831b6adefeb2daae6b78de81266649b4e0a"
+  },
+  "cues": [
+    {
+      "id": "yard",
+      "startFrame": 0,
+      "endFrame": 150,
+      "gainDb": -11,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "warehouse",
+      "startFrame": 150,
+      "endFrame": 390,
+      "gainDb": -11,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "machining",
+      "startFrame": 390,
+      "endFrame": 810,
+      "gainDb": -10,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "assembly",
+      "startFrame": 810,
+      "endFrame": 1110,
+      "gainDb": -11,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "quality",
+      "startFrame": 1110,
+      "endFrame": 1350,
+      "gainDb": -13,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "accounts",
+      "startFrame": 1350,
+      "endFrame": 1572,
+      "gainDb": -13,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "lathe",
+      "startFrame": 390,
+      "endFrame": 480,
+      "gainDb": -22,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "vertical",
+      "startFrame": 390,
+      "endFrame": 480,
+      "gainDb": -25,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "mill",
+      "startFrame": 390,
+      "endFrame": 480,
+      "gainDb": -25,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "press",
+      "startFrame": 810,
+      "endFrame": 900,
+      "gainDb": -24,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "crane",
+      "startFrame": 810,
+      "endFrame": 900,
+      "gainDb": -25,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "clang",
+      "startFrame": 120,
+      "endFrame": 148,
+      "gainDb": -9,
+      "loop": false,
+      "duck": true
+    },
+    {
+      "id": "lid",
+      "startFrame": 372,
+      "endFrame": 385,
+      "gainDb": -8,
+      "loop": false,
+      "duck": true
+    },
+    {
+      "id": "paper",
+      "startFrame": 994,
+      "endFrame": 1021,
+      "gainDb": -8,
+      "loop": false,
+      "duck": true
+    },
+    {
+      "id": "place",
+      "startFrame": 1267,
+      "endFrame": 1277,
+      "gainDb": -7,
+      "loop": false,
+      "duck": true
+    },
+    {
+      "id": "sting",
+      "startFrame": 1279,
+      "endFrame": 1305,
+      "gainDb": -14,
+      "loop": false,
+      "duck": true
+    },
+    {
+      "id": "comic",
+      "startFrame": 0,
+      "endFrame": 1350,
+      "gainDb": -16,
+      "loop": true,
+      "duck": true
+    },
+    {
+      "id": "title",
+      "startFrame": 1650,
+      "endFrame": 1800,
+      "gainDb": -5,
+      "loop": false,
+      "duck": false
+    }
+  ]
+}
