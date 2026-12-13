@@ -142,9 +142,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument("--audition", action="store_true")
+    parser.add_argument("--prepared", "--audition", action="store_true")
     args = parser.parse_args()
-    result = build(args.source, args.source/'voice-lock.json' if args.audition else ROOT / 'src/v2/qwen-dialogue-lock.json')
+    result = build(args.source, args.source/'voice-lock.json' if args.prepared else ROOT / 'src/v2/qwen-dialogue-lock.json')
     args.output.write_text(result, encoding='utf-8')
 
 if __name__ == '__main__':

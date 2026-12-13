@@ -21,6 +21,7 @@ jobs:
       qwen_requested: ${{ steps.qwen_request.outputs.requested }}
       qwen_mode: ${{ steps.qwen_request.outputs.mode }}
       audition_mfa: ${{ steps.qwen_request.outputs.audition_mfa }}
+      library_mfa: ${{ steps.qwen_request.outputs.library_mfa }}
       mfa_requested: ${{ steps.qwen_request.outputs.mfa_requested }}
     steps:
       - uses: actions/checkout@v4
@@ -47,6 +48,9 @@ jobs:
           elif [[ "$subject" == *"[audition-mfa]"* ]]; then
             echo "mfa_requested=true" >> "$GITHUB_OUTPUT"
             echo "audition_mfa=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[library-mfa]"* ]]; then
+            echo "mfa_requested=true" >> "$GITHUB_OUTPUT"
+            echo "library_mfa=true" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[voice-audit]"* ]]; then
             echo "audit=true" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[mfa-probe]"* ]]; then
@@ -450,12 +454,26 @@ jobs:
           github-token: ${{ github.token }}
           run-id: 49031827968
       - uses: actions/download-artifact@v4
-        if: needs.smoke.outputs.audition_mfa != 'true'
+        if: needs.smoke.outputs.audition_mfa != 'true' && needs.smoke.outputs.library_mfa != 'true'
         with:
           name: infrastructure-smoke
           path: out/ci104-source
           github-token: ${{ github.token }}
           run-id: 48974410912
+      - uses: actions/download-artifact@v4
+        if: needs.smoke.outputs.library_mfa == 'true'
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/library-voice-sources/design
+          github-token: ${{ github.token }}
+          run-id: 49095624972
+      - uses: actions/download-artifact@v4
+        if: needs.smoke.outputs.library_mfa == 'true'
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/library-voice-sources/director
+          github-token: ${{ github.token }}
+          run-id: 49096758955
       - uses: mamba-org/setup-micromamba@v3
         with:
           environment-name: ie-mfa
@@ -480,13 +498,15 @@ jobs:
         run: |
           if [[ "${{ needs.smoke.outputs.audition_mfa }}" == "true" ]]; then
             timeout 6m python -u scripts/v2-mfa-probe.py --source out/audition-source --selection src/v2/voice-selection.json
+          elif [[ "${{ needs.smoke.outputs.library_mfa }}" == "true" ]]; then
+            timeout 6m python -u scripts/v2-mfa-probe.py --source out/library-voice-sources --library
           else
             timeout 6m python -u scripts/v2-mfa-probe.py --source out/ci104-source/v2-qwen-selected
           fi
       - name: Build listening review package
         run: |
           options=()
-          if [[ "${{ needs.smoke.outputs.audition_mfa }}" == "true" ]]; then options+=(--audition); fi
+          if [[ "${{ needs.smoke.outputs.audition_mfa }}" == "true" || "${{ needs.smoke.outputs.library_mfa }}" == "true" ]]; then options+=(--prepared); fi
           python3 scripts/v2-mfa-review.py --source out/v2-mfa-probe --output out/v2-mfa-probe/review.html "${options[@]}"
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
