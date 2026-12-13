@@ -34,6 +34,9 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" == *"[library-articulation]"* ]]; then
+            echo "library_articulation=true" >> "$GITHUB_OUTPUT"
+          fi
           if [[ "$subject" == *"[library-review]"* ]]; then
             echo "library_review=true" >> "$GITHUB_OUTPUT"
           fi
@@ -78,6 +81,23 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - name: Compile review-only V2.7 speech tracks
+        if: steps.qwen_request.outputs.library_articulation == 'true'
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          folder="$(mktemp -d)"
+          trap 'rm -rf "$folder"' EXIT
+          id="$(jq -er '.artifactId' src/v2/library/alignment-lock.json)"
+          hash="$(jq -er '.zipSHA256' src/v2/library/alignment-lock.json)"
+          [[ "$id" =~ ^[0-9]+$ && "$hash" =~ ^[0-9a-f]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$folder/input.zip"
+          unset GH_TOKEN
+          printf '%s  %s\n' "$hash" "$folder/input.zip" | sha256sum -c -
+          python3 -m zipfile -e "$folder/input.zip" "$folder/input"
+          node scripts/library-articulation.mjs "$folder/input" out/library-articulation/candidate.json
       - name: Verify archived CI112 against original speech and alignment
         if: steps.qwen_request.outputs.verify_ci112 == 'true'
         timeout-minutes: 3
