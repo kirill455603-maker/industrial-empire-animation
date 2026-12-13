@@ -1,7 +1,7 @@
 # Roadmap — Industrial Empire Animation
 
 ## Активное направление V2 (экспериментальная ветка)
-Art Direction V2 / PR #5, база 4d8747a. Текущий статус и единственная очередь — [CURRENT_STATE](AI_CONTEXT/CURRENT_STATE.md) и [NEXT_TASKS](AI_CONTEXT/NEXT_TASKS.md). Не изменять main, PR #4 и прежние ресурсы до согласованной приёмки V2.6; CP2 и пороги не отменены. [ART_DIRECTION_V2.md](ART_DIRECTION_V2.md).
+Art Direction V2 / PR #5, база 4d8747a. Текущий статус и единственная очередь — [CURRENT_STATE](AI_CONTEXT/CURRENT_STATE.md) и [NEXT_TASKS](AI_CONTEXT/NEXT_TASKS.md). 13.12.2026 пользователь принял стиль V2.6 на [CI112](docs/reviews/v2-ci112-acceptance.json). Активна V2.7. Права на озвучку и публикация остаются отдельными проверками. Прежние ресурсы, CP2 и пороги сохранены. [ART_DIRECTION_V2.md](ART_DIRECTION_V2.md).
 
 
 Статус: проектирование завершено 2026-12-11 (раунды 1–10). Версия 0.1 принята 2026-12-11; следующий этап 0.2.

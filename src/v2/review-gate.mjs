@@ -2,6 +2,7 @@
 export const WEIGHTS=Object.freeze({"story":15,"graphics":15,"animation":15,"voices":10,"sound":10,"sync":10,"technical":10,"captions":5,"marketing":5,"canon":5});
 export const BLOCKERS=Object.freeze(["decodableVideo","technicalProfile","graphicsPresent","visualDefects","audioSync","captions","canon","gameClaims","rights","logoAndCTA","exportPackage","previousGates"]);
 export const VISUAL_CHECKS=Object.freeze(["style","recognition","anatomy","equipment","composition","movement","layers","lighting","captions","artifacts","continuity","palette"]);
+export const SCRIPT_CHECKS=Object.freeze(['canon','gameClaims','copyright','feasibility','completeness','duration','originality','rules']);
 const statuses=new Set(['pass','fail','pending']);
 function fields(value,keys,label){
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==keys.length||keys.some(k=>!Object.hasOwn(value,k)))throw new Error('Invalid '+label);
@@ -35,6 +36,13 @@ export function evaluateReview(report){
  if(!script||!(script.score===null||Number.isInteger(script.score)&&script.score>=0&&script.score<=100)||!statuses.has(script.status))throw new Error('Invalid script gate');
  evidence(script.evidence,'script gate');
  if(script.status==='pass'&&(script.score===null||script.score<85))throw new Error('Script gate below threshold');
+ // Historical probes predate the eight-item Q8 breakdown.
+ if(Object.hasOwn(report,'scriptChecks') || Object.hasOwn(report,'scriptScores')){
+  const unresolved=reviewChecks(report.scriptChecks,SCRIPT_CHECKS,'script checks');
+  const expected=unresolved.some(k=>report.scriptChecks[k].status==='fail')?'fail':
+    unresolved.length?'pending':script.score>=85?'pass':'fail';
+  if(script.status!==expected)throw new Error('Script checks contradict gate');
+ }
  const scriptPassed=script.status==='pass'&&script.score>=85;
  const ready=total!==null&&total>=90&&blockers.length===0&&visual.length===0&&scriptPassed;
  const failed=Object.values(report.checks).some(c=>c.status==='fail')||Object.values(report.visual).some(c=>c.status==='fail')||script.status==='fail';

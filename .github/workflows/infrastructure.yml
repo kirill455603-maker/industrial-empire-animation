@@ -33,7 +33,9 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
-          if [[ "$subject" == *"[audition-mfa]"* ]]; then
+          if [[ "$subject" == *"[verify-ci112]"* ]]; then
+            echo "verify_ci112=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[audition-mfa]"* ]]; then
             echo "mfa_requested=true" >> "$GITHUB_OUTPUT"
             echo "audition_mfa=true" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[voice-audit]"* ]]; then
@@ -63,6 +65,22 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - name: Verify archived CI112 against original speech and alignment
+        if: steps.qwen_request.outputs.verify_ci112 == 'true'
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          folder="$(mktemp -d)"
+          trap 'rm -rf "$folder"' EXIT
+          jq -r '.archives[] | [.id, .name] | @tsv' docs/reviews/v2-ci112-script-package.json |
+          while read -r id name; do
+            [[ "$id" =~ ^[0-9]+$ && "$name" =~ ^[a-z0-9]+\.zip$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$folder/$name"
+          done
+          unset GH_TOKEN
+          python3 scripts/verify-ci112.py "$folder"
       - name: Validate active SVG XML before rendering
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_svg_xml.py

@@ -5,13 +5,14 @@
     "commit": "3a4b2469c9769cd9d751096172eeded0a87a99e0",
     "runId": 49030783781,
     "artifactId": 16640264928,
-    "videoSHA256": "3ab0bd55031bf5ac5e16be59f69a985adffe103b1519472eef95ddf87256cf75"
+    "videoSHA256": "3ab0bd55031bf5ac5e16be59f69a985adffe103b1519472eef95ddf87256cf75",
+    "zipSHA256": "31194557bfb4d05b1e7cf800a8197301f641f5593eccf47f97b65ab31b1c83de"
   },
   "publicationApproved": false,
   "metadata": {
     "episodeId": "v2-warehouse-review-sto-iz-sta",
     "title": "Сто из ста",
-    "number": null,
+    "number": "V2.6-CI112",
     "category": "Самостоятельный производственный скетч",
     "fps": 30,
     "frames": 524,
@@ -306,12 +307,15 @@
     "dialogueSHA256": "c39fc6a4539d05551d8a56d1630b7cf8496b750f3f5ecf469fec8cfc46a5630b",
     "music": "Процедурный мотив заставки",
     "effects": "Процедурные звуки склада, бумаги, штампа и фон",
-    "rights": "pending"
+    "rights": "pending",
+    "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    "modelCardSHA256": "64f65e809b51cc0c35f393fbbfcc2d735c0cb3fdbbc6f3fdc4a5e6ce55e9d088"
   },
   "storyMemory": {
     "canonChangeProposed": false,
     "publicationConfirmed": false,
-    "duplicateCheck": "pending: полный реестр выпусков не подтверждён"
+    "duplicateCheck": "Журнал проекта до пилота не содержит выпущенных серий. Предыдущие варианты этой пробы не являются отдельными выпусками.",
+    "publishedEpisodes": []
   },
   "publication": {
     "cover": "warehouse/cover.png",
@@ -325,5 +329,42 @@
     "cta": "Следи за заводскими буднями!",
     "disclosure": "Синтетические голоса. Сюжет и заказ вымышлены.",
     "approved": false
-  }
+  },
+  "files": {
+    "review.mp4": "3ab0bd55031bf5ac5e16be59f69a985adffe103b1519472eef95ddf87256cf75",
+    "review.json": "1ed70334e6063061603f92d6ac23704136a9d0adfc86f4179436306482d664be",
+    "cover.png": "6b3b957d0269861b2d8b00cea2d47443579646c7879291d94ef05c4a76c9c244",
+    "captions.srt": "65c9a2ee6186c0c79bf5506b0fc24743d46376fd7d0867a53ed8b39db075abef",
+    "captions.json": "e8dee5cb0e54e61f92e4be47c017cd5992ddf34a66ee033dabaacfc2e184d3c7",
+    "description.txt": "d223dadfab36b629faa980ff3ff1e9eea9427e3d5989d6050aa7f0755af24e4d",
+    "props.json": "664344f108f4398cb6a54ba817d208eb436eb3dd9e15ffa73bf72532ec98df35",
+    "checksums.sha256": "09d968f98c5f93d7fb7f75fd3fb1f26ef7919aee06a01dba1a6c30f92a1364de"
+  },
+  "archives": [
+    {
+      "name": "ci112.zip",
+      "id": 16640264928,
+      "sha256": "31194557bfb4d05b1e7cf800a8197301f641f5593eccf47f97b65ab31b1c83de"
+    },
+    {
+      "name": "mfa.zip",
+      "id": 16617659640,
+      "sha256": "44fac0db70e0935477986ba4c2f0b11fab44858ae13d8973375782237a5a0e14"
+    },
+    {
+      "name": "qv1.zip",
+      "id": 16614856559,
+      "sha256": "d98d8047f609e3d4490ee5c5e493eabc831897037c2ca67b4aa0f54720c5bfbb"
+    },
+    {
+      "name": "qv2.zip",
+      "id": 16615497858,
+      "sha256": "44ae85e6f9d245deec2c4ef7682913db407cad3d5d694af32ad6a4fcc1567d82"
+    },
+    {
+      "name": "qv4.zip",
+      "id": 16615024431,
+      "sha256": "9b49e904abb0dab77e69f83bcb841823e79eabbf07fa21691cbbeee6d4d55ab5"
+    }
+  ]
 }
