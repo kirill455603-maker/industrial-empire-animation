@@ -8,6 +8,9 @@ export const speechForms=Object.freeze({
  lip:{mouth:'M178 250Q218 244 264 249L252 270Q214 287 188 269Z',mouthFill:true,teeth:true},
  consonant:{mouth:'M179 261 Q224 249 259 263 Q225 277 179 261Z',mouthFill:true,teeth:false},
 });
+// The two newer moustache profiles share a lower, role-specific mouth anchor.
+// Preserve the original coordinates of every other role, including the accepted V2.6 cast.
+export const mouthOffsetY=role=>role==='semenych'||role==='mihalych'?15:0;
 export const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 export function acting(role,frame,expression='neutral',gesture='rest',strength=1){
  if(!Object.hasOwn(cast,role)||!Number.isInteger(frame)||frame<0||

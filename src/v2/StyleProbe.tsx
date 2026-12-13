@@ -1,6 +1,6 @@
 import cast from './library/cast.json';
 import {Hair,Clothes,Details,type Role,type Protection} from './library/Costume';
-import {speechForms,type Viseme} from './library/acting.mjs';
+import {speechForms,mouthOffsetY,type Viseme} from './library/acting.mjs';
 import {AbsoluteFill} from 'remotion';
 import spec from './style-probe.json';
 import {expressionFor,EXPRESSION_IDS,type ExpressionId} from './expression-model.mjs';
@@ -32,6 +32,8 @@ export const Worker=({older=false,expression,motion,role,protection='none',visem
  const shape=viseme?speechForms[viseme]:motion?.mouth?MOUTHS[motion.mouth]:null;
  const e=base?{...base,...(ironic?{leftBrow:'M119 136 Q148 106 178 140',mouth:'M178 275 Q235 287 260 258',teeth:false,mouthFill:false}:{}),...shape}:null;
  const blink=motion?.blink??1;
+ const mouthY=mouthOffsetY(role);
+ const mouthTransform=mouthY?`translate(0 ${mouthY})`:undefined;
  const cloth=profile?.cloth??(older?'#687c72':'#587d93'),skin=profile?.skin??(older?'#d8a580':'#efbb95');
  return <g stroke={ink} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" transform={motion?`translate(0 ${motion.bob}) rotate(${motion.bodyTilt} 225 650)`:undefined}>
  <g transform={`translate(223 0) scale(${profile?.width??BODY_WIDTH[older?'petrovich':'dima']} 1) translate(-223 0)`}>
@@ -56,10 +58,10 @@ export const Worker=({older=false,expression,motion,role,protection='none',visem
  <path d={older?'M118 160 Q152 148 179 160 M237 153 Q269 145 302 160':'M121 143 L178 154 M238 150 L294 135'} fill="none" strokeWidth={12}/>
  </>}
  <path d="M213 180 Q200 215 227 225 Q239 222 242 215" fill="none" strokeWidth={5}/>
- {e?<g>
+ {e?<g transform={mouthTransform}>
  {older?<><g transform="translate(0 13) scale(1 .96)"><path d={e.mouth} fill={e.mouthFill?'#533533':'none'} strokeWidth={5}/>{e.teeth?<path d="M182 260 Q220 278 254 251 L250 268 Q220 281 187 271Z" fill="#fff3df" stroke="none"/>:null}</g><path d="M169 240 Q187 222 214 237 Q240 224 270 242 Q247 260 214 250 Q187 262 169 240Z" fill="#81796c"/></>:<><path d={e.mouth} fill={e.mouthFill?'#533533':'none'} strokeWidth={5}/>{e.teeth?<path d="M176 253 Q220 270 257 247 L252 267 Q219 278 184 267Z" fill="#fff3df" stroke="none"/>:null}</>}
  </g>:<>
- {older?<><path d="M169 247 Q187 229 214 244 Q240 231 270 249 Q247 272 214 259 Q187 271 169 247Z" fill="#81796c"/><path d="M183 282 Q221 289 256 277" fill="none" strokeWidth={5}/><path d="M124 233 l12 6 M283 230 l13 -5 M147 302 l12 4" fill="none" stroke="#ad795b" strokeWidth={4}/></>:<><path d="M165 247 Q219 274 269 238 Q260 299 219 301 Q178 295 165 247Z" fill="#533533"/><path d="M176 253 Q220 270 257 247 L252 267 Q219 278 184 267Z" fill="#fff3df" stroke="none"/></>}
+ {older?<><path d="M169 247 Q187 229 214 244 Q240 231 270 249 Q247 272 214 259 Q187 271 169 247Z" fill="#81796c"/><path d="M183 282 Q221 289 256 277" fill="none" strokeWidth={5}/><path d="M124 233 l12 6 M283 230 l13 -5 M147 302 l12 4" fill="none" stroke="#ad795b" strokeWidth={4}/></>:<g transform={mouthTransform}><path d="M165 247 Q219 274 269 238 Q260 299 219 301 Q178 295 165 247Z" fill="#533533"/><path d="M176 253 Q220 270 257 247 L252 267 Q219 278 184 267Z" fill="#fff3df" stroke="none"/></g>}
  </>}
  <g stroke="none" fill="#c98169" opacity=".62"><ellipse cx="117" cy="237" rx="19" ry="9"/><ellipse cx="312" cy="230" rx="18" ry="9"/></g>
  {role&&<Details role={role} protection={protection}/>}
