@@ -31,7 +31,7 @@ function Cast({frame,protectedSet}:{frame:number;protectedSet:boolean}){
   </g>;
  })}</>;
 }
-function Sheet({page,frame}:{page:number;frame:number}){
+function Sheet({page,frame,animateProps}:{page:number;frame:number;animateProps:boolean}){
  if(page<2)return <Cast frame={frame} protectedSet={page===1}/>;
  if(page<4)return <>{places.map((place,i)=><svg key={place} x={i%2*535+19} y={Math.floor(i/2)*600+100} width="505" height="585" viewBox="0 0 1080 1920">
    <Location place={place} view={page===2?'front':'side'} frame={frame} emptyCycle pan={Math.sin(frame/20)*32}/>
@@ -39,7 +39,9 @@ function Sheet({page,frame}:{page:number;frame:number}){
  if(page===4)return <>{equipment.map((id,i)=><g key={id} transform={'translate(78 '+(i*351+110)+')'}>
   <MachinePair id={id} frame={frame}/></g>)}</>;
  if(page===5)return <>{props.map((id,i)=><g key={id} transform={'translate('+(i%3*355+45)+' '+(Math.floor(i/3)*428+180)+')'}>
-   <g transform={'translate(0 '+(id==='defect'?-60*(1-ease(frame/23)):0)+')'}><Prop id={id} progress={frame/24}/></g>
+   <g transform={'translate(0 '+(animateProps&&id==='defect'?-60*(1-ease(frame/23)):0)+')'}>
+    <Prop id={id} progress={animateProps?frame/24:1}/>
+   </g>
    <text x="140" y="255" textAnchor="middle" fontSize="29">{world.props[id]}</text>
  </g>)}</>;
  return <>{roles.map((role,i)=><g key={role} transform={'translate(0 '+(i*222+98)+')'}>
@@ -62,7 +64,7 @@ export const LibraryReview=()=>{
   <svg width="1080" height="1920" fontFamily="sans-serif" fontWeight="bold" fill="#302b2b">
    <text x="40" y="65" fontSize="41">{['Состав','Защита','Декорации • прямо','Декорации • сбоку','Оборудование','Реквизит','Артикуляция'][page]}</text>
    <text x="1040" y="65" textAnchor="end" fontSize="28">INDUSTRIAL EMPIRE</text>
-   <Sheet page={page} frame={frame}/><WorkshopGrain/>
+   <Sheet page={page} frame={frame} animateProps={f>=7}/><WorkshopGrain/>
   </svg>
  </AbsoluteFill>;
 };
