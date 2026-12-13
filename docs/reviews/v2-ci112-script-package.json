@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "scope": "Retrospective V2.6 script package / not an executable schema or a production approval",
+  "source": {
+    "commit": "3a4b2469c9769cd9d751096172eeded0a87a99e0",
+    "runId": 49030783781,
+    "artifactId": 16640264928,
+    "videoSHA256": "3ab0bd55031bf5ac5e16be59f69a985adffe103b1519472eef95ddf87256cf75"
+  },
+  "publicationApproved": false,
+  "metadata": {
+    "episodeId": "v2-warehouse-review-sto-iz-sta",
+    "title": "Сто из ста",
+    "number": null,
+    "category": "Самостоятельный производственный скетч",
+    "fps": 30,
+    "frames": 524,
+    "width": 1080,
+    "height": 1920
+  },
+  "story": {
+    "hook": "Склад заполняется с 97 до 100 шестерён.",
+    "conflict": "Дима оптимизировал программу, но выполнил не тот заказ.",
+    "turn": "В заказе №17 нужны 100 валов; на складе 0 валов.",
+    "resolution": "Дима удивлён, спрашивает о необходимости чертежа.",
+    "tone": "Производственный юмор; вымышленная ситуация, без обещаний игровых функций."
+  },
+  "assets": {
+    "versionBasis": "3a4b2469c9769cd9d751096172eeded0a87a99e0",
+    "characters": [
+      "Дима",
+      "Петрович"
+    ],
+    "locations": [
+      "Условный склад",
+      "Стилизованный цех",
+      "Предметная вставка заказа"
+    ],
+    "graphics": [
+      "src/v2/WarehouseCut.tsx",
+      "src/v2/PerformancePreview.tsx",
+      "src/v2/StyleProbe.tsx",
+      "src/v2/Workshop.tsx",
+      "src/v2/EndCard.tsx"
+    ],
+    "data": [
+      "src/v2/warehouse.json",
+      "src/v2/style-probe.json",
+      "src/v2/qwen-dialogue-lock.json"
+    ],
+    "renderProps": "warehouse/props.json",
+    "assetRights": "pending final rights review"
+  },
+  "scenes": [
+    {
+      "sceneId": "warehouse",
+      "duration": {
+        "startFrame": 0,
+        "endFrameExclusive": 90,
+        "frames": 90
+      },
+      "location": "Склад, ящик шестерён",
+      "characters": [],
+      "equipment": [
+        "Условный индикатор склада"
+      ],
+      "props": [
+        "Шестерни",
+        "Ящик",
+        "Табло"
+      ],
+      "actions": [
+        "Три детали падают; счётчик 97→100; появляется «ПЛАН 100%»"
+      ],
+      "dialogues": [],
+      "camera": "Предметный фронтальный план",
+      "effects": [
+        "Смена цвета счётчика",
+        "Появление плашки"
+      ],
+      "audio": [
+        "Три процедурных звуковых акцента; сигнал завершения"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "dima_claim",
+      "duration": {
+        "startFrame": 90,
+        "endFrameExclusive": 182,
+        "frames": 92
+      },
+      "location": "Стилизованный цех, станок на фоне выключен, верстак перед героем",
+      "characters": [
+        "Дима, центр, фронтально за верстаком"
+      ],
+      "equipment": [
+        "Фоновый условный станок, рабочий цикл отсутствует"
+      ],
+      "props": [
+        "Лист, вал на верстаке"
+      ],
+      "actions": [
+        "Поднимает правую по экрану руку и возвращает к корпусу"
+      ],
+      "dialogues": [
+        {
+          "actor": "Дима",
+          "text": "Петрович, я программу оптимизировал!",
+          "emotion": "Гордость",
+          "audioFrames": [
+            95,
+            177
+          ],
+          "take": 1
+        }
+      ],
+      "camera": "Средний фронтальный план",
+      "effects": [
+        "Фразовые субтитры"
+      ],
+      "audio": [
+        "Qwen take 1",
+        "Тихий процедурный фон"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "petrovich_question",
+      "duration": {
+        "startFrame": 182,
+        "endFrameExclusive": 240,
+        "frames": 58
+      },
+      "location": "Стилизованный цех, станок на фоне выключен, верстак перед героем",
+      "characters": [
+        "Петрович, центр, фронтально за верстаком"
+      ],
+      "equipment": [
+        "Фоновый условный станок, рабочий цикл отсутствует"
+      ],
+      "props": [
+        "Лист, вал на верстаке"
+      ],
+      "actions": [
+        "Поднимает левую по экрану руку"
+      ],
+      "dialogues": [
+        {
+          "actor": "Петрович",
+          "text": "А чертёж ты посмотрел?",
+          "emotion": "Скепсис",
+          "audioFrames": [
+            187,
+            235
+          ],
+          "take": "2D"
+        }
+      ],
+      "camera": "Средний фронтальный план",
+      "effects": [
+        "Фразовые субтитры"
+      ],
+      "audio": [
+        "Qwen take 2D",
+        "Тихий фон"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "order",
+      "duration": {
+        "startFrame": 240,
+        "endFrameExclusive": 312,
+        "frames": 72
+      },
+      "location": "Предметная вставка заказа",
+      "characters": [],
+      "equipment": [],
+      "props": [
+        "Заказ №17",
+        "Схематический чертёж вала"
+      ],
+      "actions": [
+        "Показ заказа на 100 валов; на кадре 278 появляется штамп «НА СКЛАДЕ 0 ВАЛОВ»"
+      ],
+      "dialogues": [],
+      "camera": "Крупный план документа",
+      "effects": [
+        "Небольшое движение карточки",
+        "Красный штамп"
+      ],
+      "audio": [
+        "Шорох и удар штампа"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "reaction",
+      "duration": {
+        "startFrame": 312,
+        "endFrameExclusive": 332,
+        "frames": 20
+      },
+      "location": "Стилизованный цех, станок на фоне выключен, верстак перед героем",
+      "characters": [
+        "Дима, центр, фронтально за верстаком"
+      ],
+      "equipment": [
+        "Фоновый условный станок, рабочий цикл отсутствует"
+      ],
+      "props": [
+        "Лист, вал на верстаке"
+      ],
+      "actions": [
+        "Удивлённое лицо; укрупнение реакции после сокращения паузы"
+      ],
+      "dialogues": [],
+      "camera": "Крупный план",
+      "effects": [
+        "Приближение"
+      ],
+      "audio": [
+        "Тихий фон"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "dima_reply",
+      "duration": {
+        "startFrame": 332,
+        "endFrameExclusive": 434,
+        "frames": 102
+      },
+      "location": "Стилизованный цех, станок на фоне выключен, верстак перед героем",
+      "characters": [
+        "Дима, центр, фронтально за верстаком"
+      ],
+      "equipment": [
+        "Фоновый условный станок, рабочий цикл отсутствует"
+      ],
+      "props": [
+        "Лист, вал на верстаке"
+      ],
+      "actions": [
+        "Пауза/выдох, движение головы, жест двумя руками, возврат к нейтральной стойке"
+      ],
+      "dialogues": [
+        {
+          "actor": "Дима",
+          "text": "А он тоже нужен?",
+          "emotion": "Растерянность",
+          "audioFrames": [
+            337,
+            429
+          ],
+          "take": "4B",
+          "captionFrames": [
+            394,
+            432
+          ]
+        }
+      ],
+      "camera": "Средний фронтальный план",
+      "effects": [
+        "Мимика и фразовый субтитр"
+      ],
+      "audio": [
+        "Qwen take 4B, выдох сохранён",
+        "Тихий фон"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "end_card",
+      "duration": {
+        "startFrame": 434,
+        "endFrameExclusive": 524,
+        "frames": 90
+      },
+      "location": "Фирменная карточка",
+      "characters": [],
+      "equipment": [],
+      "props": [
+        "Оригинальная условная шестерня",
+        "Название"
+      ],
+      "actions": [
+        "Показ CTA"
+      ],
+      "dialogues": [],
+      "camera": "Статичная карточка с начальным движением шестерни",
+      "effects": [
+        "Акцентная линия"
+      ],
+      "audio": [
+        "Авторский процедурный мотив"
+      ],
+      "transition": "end"
+    }
+  ],
+  "audio": {
+    "tts": "Qwen3-TTS 1.7B CustomVoice",
+    "revision": "fde9314ef0a9146d0ef5f991f1de868e3d78fabe",
+    "takes": "1/2D/4B",
+    "dialogueSHA256": "c39fc6a4539d05551d8a56d1630b7cf8496b750f3f5ecf469fec8cfc46a5630b",
+    "music": "Процедурный мотив заставки",
+    "effects": "Процедурные звуки склада, бумаги, штампа и фон",
+    "rights": "pending"
+  },
+  "storyMemory": {
+    "canonChangeProposed": false,
+    "publicationConfirmed": false,
+    "duplicateCheck": "pending: полный реестр выпусков не подтверждён"
+  },
+  "publication": {
+    "cover": "warehouse/cover.png",
+    "description": "warehouse/description.txt",
+    "captions": "warehouse/captions.srt",
+    "hashtags": [
+      "#IndustrialEmpire",
+      "#ЗаводскиеБудни",
+      "#Анимация"
+    ],
+    "cta": "Следи за заводскими буднями!",
+    "disclosure": "Синтетические голоса. Сюжет и заказ вымышлены.",
+    "approved": false
+  }
+}

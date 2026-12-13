@@ -41,7 +41,7 @@
     },
     "animation": {
       "score": null,
-      "evidence": "Динамическая художественная оценка полного воспроизведения открыта; выборка кадров и MAD из отчёта CI112 недостаточны."
+      "evidence": "CI112: 146 sampled frames across all seven plans, including highest within-shot differences; held arm poses and static close-up expression observed. Full-speed playback not confirmed. See v2-ci112-temporal-inspection.md."
     },
     "voices": {
       "score": null,
@@ -75,7 +75,7 @@
   "scriptGate": {
     "score": 89,
     "status": "pending",
-    "evidence": "Ретроспективная содержательная оценка EPISODES Q8; порог 85 достигнут. Полный формальный допуск, включая права, обязательные элементы сценарного пакета и отсутствие дублирования ранее опубликованных историй, не подтверждён."
+    "evidence": "Retrospective EPISODES Q8 score 89/100 preserved; seven-section Q5 script package documented in v2-ci112-script-package.json. Formal schema validation, rights and duplicate check remain pending."
   },
   "scriptScores": {
     "dramaturgy": {
@@ -134,7 +134,7 @@
     },
     "visualDefects": {
       "status": "pending",
-      "evidence": "В 35 кадрах нет явных критических дефектов; оценка полного движения не закрыта."
+      "evidence": "146 sampled frames across all seven plans; no obvious detached limbs or clipped key props in this sample. Full-speed movement review remains open."
     },
     "audioSync": {
       "status": "pending",
@@ -192,7 +192,7 @@
     },
     "movement": {
       "status": "pending",
-      "evidence": "CI112 max within-shot MAD 9,577; намеренно статичная заставка; художественное воспроизведение открыто."
+      "evidence": "Seven temporal sheets inspected, 146 frames; held gestures and fixed reaction expression limit acting variety. Full-speed playback remains open."
     },
     "layers": {
       "status": "pending",
@@ -212,7 +212,7 @@
     },
     "continuity": {
       "status": "pending",
-      "evidence": "Последовательность заказа и реакции понятна; непрерывность всех движений не подтверждена."
+      "evidence": "Seven shot endpoints and dense samples inspected; order, stamp, reaction and CTA coherent. Uninterrupted playback still pending."
     },
     "palette": {
       "status": "pass",
