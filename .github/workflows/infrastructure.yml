@@ -489,8 +489,20 @@ jobs:
           set -euo pipefail
           mkdir -p out/v2-mfa-probe
           micromamba list --explicit > out/v2-mfa-probe/runtime-versions.txt
-          timeout 2m mfa model download acoustic russian_mfa --version 3.1.0
-          timeout 2m mfa model download dictionary russian_mfa --version 3.1.0
+          export MFA_ROOT_DIR="$RUNNER_TEMP/ie-mfa-models"
+          models="$MFA_ROOT_DIR/pretrained_models"
+          mkdir -p "$models/acoustic" "$models/dictionary"
+          releases='https://github.com/MontrealCorpusTools/mfa-models/releases/download'
+          curl --fail --silent --show-error --location --max-time 120 \
+            "$releases/acoustic-russian_mfa-v3.1.0/russian_mfa.zip" -o "$models/acoustic/russian_mfa.zip"
+          curl --fail --silent --show-error --location --max-time 120 \
+            "$releases/dictionary-russian_mfa-v3.1.0/russian_mfa.dict" -o "$models/dictionary/russian_mfa.dict"
+          cat > out/v2-mfa-probe/model-sha256.txt <<'EOF'
+          bf2cdc58f3ce2cd15ee2ef1f33a56f3c901b28707b3c3fd896129050c03b3bf4  acoustic/russian_mfa.zip
+          f225655b9d835b73fbf510baf8283b78c5cf2d3303306005f733854670ff707f  dictionary/russian_mfa.dict
+          EOF
+          (cd "$models" && sha256sum --check "$GITHUB_WORKSPACE/out/v2-mfa-probe/model-sha256.txt")
+          echo "MFA_ROOT_DIR=$MFA_ROOT_DIR" >> "$GITHUB_ENV"
           mfa model inspect acoustic russian_mfa > out/v2-mfa-probe/acoustic-model.txt
           mfa model inspect dictionary russian_mfa > out/v2-mfa-probe/dictionary-model.txt
       - name: Align locked speech without resynthesis
