@@ -1,7 +1,7 @@
 # Industrial Empire: Заводские будни
 
 ## Активное направление V2 (экспериментальная ветка)
-Art Direction V2 / PR #5, база 4d8747a. Текущий статус и единственная очередь — [CURRENT_STATE](AI_CONTEXT/CURRENT_STATE.md) и [NEXT_TASKS](AI_CONTEXT/NEXT_TASKS.md). Не изменять main, PR #4 и прежние ресурсы до согласованной приёмки V2.6; CP2 и пороги не отменены. [ART_DIRECTION_V2.md](ART_DIRECTION_V2.md).
+Art Direction V2 / PR #5, база 4d8747a. Текущий статус и единственная очередь — [CURRENT_STATE](AI_CONTEXT/CURRENT_STATE.md) и [NEXT_TASKS](AI_CONTEXT/NEXT_TASKS.md). Стиль V2.6 принят. В разработке [библиотека V2.7](docs/V2_LIBRARY.md). Прежняя CP2, пороги и проверка прав сохранены. [ART_DIRECTION_V2.md](ART_DIRECTION_V2.md).
 
 
 Независимый проект короткого вертикального 2D-мультсериала для продвижения Industrial Empire. Единый переиспользуемый движок Remotion; оригинальные персонажи, декорации, сценарии и звук.

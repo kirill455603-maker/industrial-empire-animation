@@ -130,11 +130,34 @@ def wave_stats(path):
             "lastSamplePCM16": data[-1],
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
+def designed_voices():
+    """One original Russian take per fictional role. Never uses preset or speaker audio."""
+    import re
+    from huggingface_hub import HfApi
+    library = ROOT / "src/v2/library"
+    cast = json.loads((library/"cast.json").read_text())
+    lines = json.loads((library/"pilot-lines.json").read_text())
+    if len(cast) != 8 or len(lines) != 14 or set(cast) != {l["actor"] for l in lines}:
+        raise ValueError("Incomplete pilot cast")
+    model = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+    revision = HfApi().model_info(model).sha
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("Missing VoiceDesign revision")
+    beats = []
+    for actor, profile in cast.items():
+        voice = profile["voice"]
+        if set(voice) != {"instruct", "seed"} or not voice["instruct"].startswith("Fictional animated character,"):
+            raise ValueError("Unexpected voice input")
+        first = next(line for line in lines if line["actor"] == actor)
+        beats.append({**first, **voice})
+    return model, revision, beats
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     spec = json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
     mode = os.environ.get("QWEN_PROBE_MODE", "baseline")
-    model_id, revision, beats = probe_config(mode, spec)
+    model_id, revision, beats = designed_voices() if mode == "design" else probe_config(mode, spec)
     report = {"schemaVersion": 1, "status": "RUNNING", "publicationApproved": False,
               "rightsReview": "pending", "qualityReview": "pending",
               "alignment": "unavailable", "mode": mode, "model": model_id, "revision": revision, "prosodyReview": "pending",
@@ -188,9 +211,14 @@ def main():
             torch.manual_seed(beat.get("seed",20261212+beat["index"]))
             before = time.monotonic()
             with torch.inference_mode():
-                wavs, sr = model.generate_custom_voice(text=beat["text"], language="Russian",
-                                                       speaker=beat["speaker"], max_new_tokens=192,
-                                                       **({"instruct": beat["instruct"]} if mode in ("prosody","questions","question-repair") else {}))
+                if mode == "design":
+                    wavs, sr = model.generate_voice_design(
+                        text=beat["text"], language="Russian", instruct=beat["instruct"],
+                        max_new_tokens=128)
+                else:
+                    wavs, sr = model.generate_custom_voice(text=beat["text"], language="Russian",
+                                                           speaker=beat["speaker"], max_new_tokens=192,
+                                                           **({"instruct": beat["instruct"]} if mode in ("prosody","questions","question-repair") else {}))
             seconds = time.monotonic()-before
             if len(wavs) != 1 or sr != 24000:
                 raise ValueError("Unexpected synthesis output")

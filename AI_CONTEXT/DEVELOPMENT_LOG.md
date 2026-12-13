@@ -3,6 +3,7 @@
 
 | Дата | Этап / ревизия | Фактический результат |
 | --- | --- | --- |
+| 2026-12-13 | V2.7 | Сверка CI112 в Actions прошла. Профили восьми героев, текст пилота, отдельная проба авторских тембров в Qwen 1.7B. |
 | 2026-12-13 | V2.6 принята пользователем | CI121 success. [CI112](../docs/reviews/v2-ci112-acceptance.json) 89/91, проверены движение и звук. Права открыты. Проверка 5 архивов ожидается. Следующая V2.7. |
 | 2026-12-13 | V2.6 | CI120 success; 146 кадров по всем 7 планам CI112, сценарный пакет Q5, доказательства обновлены без изменения баллов и gates. Новый CI ожидается. |
 | 2026-12-13 | V2.6 | CI119 success. В npm test добавлена проверка фактического отчёта CI112, суммы сценарных баллов и запрета READY при неполных доказательствах; новый CI ожидается. |
@@ -12,16 +13,5 @@
 | 2026-12-12 | V2.6 | CI113 остановился на написании Open RAIL-M. Проверены условия, закреплены документы и пометка ИИ. |
 | 2026-12-12 | V2.6 | [CI112](../docs/reviews/v2-ci112.md) проверен, 7/7. Изолированная проверка лицензии и голосов Supertonic. |
 | 2026-12-12 | V2.6 | CI111 проверен. [Warehouse review](../docs/reviews/v2-warehouse-review.md) — сокращена пауза, добавлены заставка, SRT и комплект. |
-| 2026-12-12 | V2.6 | CI110 проверен. Добавлен [вариант со складом](../docs/reviews/v2-warehouse.md), повторно использованы голоса и риги. |
 
-
-Предыдущие краткие записи: [снимок ac45dcc](https://github.com/kirill455603-maker/industrial-empire-animation/blob/ac45dcc5fc7c81d781954dc1a9afa33049f85aad/AI_CONTEXT/DEVELOPMENT_LOG.md).
-
-
-Предыдущие краткие записи: [снимок dcc81ed](https://github.com/kirill455603-maker/industrial-empire-animation/blob/dcc81ed5a98ccfc447bc8e97700ed3eebe642f03/AI_CONTEXT/DEVELOPMENT_LOG.md).
-
-[Снимок журнала перед этой итерацией](https://github.com/kirill455603-maker/industrial-empire-animation/blob/7c633d663bb285002ce965363ce68704f628eb22/AI_CONTEXT/DEVELOPMENT_LOG.md).
-
-Старые подробные отчёты: [V2_REVIEW](../docs/V2_REVIEW.md), [docs/reviews](../docs/reviews), [GitHub Actions](https://github.com/kirill455603-maker/industrial-empire-animation/actions).
-
-История: [неизменяемый снимок f61a6f9](https://github.com/kirill455603-maker/industrial-empire-animation/blob/f61a6f915145987dc1a1b49732b309e08666068c/AI_CONTEXT/DEVELOPMENT_LOG.md). Читать только при расследовании регрессии или восстановлении решения, не включать в обычный контекст.
+[Предыдущая история](https://github.com/kirill455603-maker/industrial-empire-animation/blob/934602711c81eab554de568bbe104aa5bef0b5a6/AI_CONTEXT/DEVELOPMENT_LOG.md).

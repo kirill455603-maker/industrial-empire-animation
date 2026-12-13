@@ -35,6 +35,9 @@ jobs:
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
           if [[ "$subject" == *"[verify-ci112]"* ]]; then
             echo "verify_ci112=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[cast-design]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+            echo "mode=design" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[audition-mfa]"* ]]; then
             echo "mfa_requested=true" >> "$GITHUB_OUTPUT"
             echo "audition_mfa=true" >> "$GITHUB_OUTPUT"
@@ -381,7 +384,7 @@ jobs:
           HF_HOME: ${{ runner.temp }}/ie-qwen-hf
           QWEN_PROBE_MODE: ${{ needs.smoke.outputs.qwen_mode }}
         run: |
-          timeout --signal=TERM --kill-after=10s 7m "$RUNNER_TEMP/ie-qwen/bin/python" -u scripts/v2-qwen-probe.py
+          timeout --signal=TERM --kill-after=10s 10m "$RUNNER_TEMP/ie-qwen/bin/python" -u scripts/v2-qwen-probe.py
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:

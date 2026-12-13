@@ -1,0 +1,86 @@
+[
+  {
+    "index": 1,
+    "actor": "viktor",
+    "text": "Добро пожаловать! У нас на заводе всё работает как часы!",
+    "slotSeconds": 4.6
+  },
+  {
+    "index": 2,
+    "actor": "viktor",
+    "text": "Материалы всегда в наличии.",
+    "slotSeconds": 2.9
+  },
+  {
+    "index": 3,
+    "actor": "semenych",
+    "text": "На складе есть. Но не для вас.",
+    "slotSeconds": 3.8
+  },
+  {
+    "index": 4,
+    "actor": "viktor",
+    "text": "Здесь работают настоящие профессионалы!",
+    "slotSeconds": 3.2
+  },
+  {
+    "index": 5,
+    "actor": "dima",
+    "text": "А что будет, если нажать сюда?",
+    "slotSeconds": 3.7
+  },
+  {
+    "index": 6,
+    "actor": "petrovich",
+    "text": "Работать будешь до пенсии. Как я.",
+    "slotSeconds": 3.9
+  },
+  {
+    "index": 7,
+    "actor": "mihalych",
+    "text": "Мне нужен результат, а не объяснения!",
+    "slotSeconds": 3.1
+  },
+  {
+    "index": 8,
+    "actor": "viktor",
+    "text": "Передовые инженерные решения!",
+    "slotSeconds": 2.9
+  },
+  {
+    "index": 9,
+    "actor": "alexander",
+    "text": "Теоретически это должно работать.",
+    "slotSeconds": 3.9
+  },
+  {
+    "index": 10,
+    "actor": "viktor",
+    "text": "А практически?",
+    "slotSeconds": 2
+  },
+  {
+    "index": 11,
+    "actor": "viktor",
+    "text": "Идеальное качество каждой детали!",
+    "slotSeconds": 2.8
+  },
+  {
+    "index": 12,
+    "actor": "anna",
+    "text": "А по чертежу вы смотрели?",
+    "slotSeconds": 2.8
+  },
+  {
+    "index": 13,
+    "actor": "viktor",
+    "text": "Как видите, всё прекрасно! Нам нужно увеличить производство вдвое!",
+    "slotSeconds": 4.4
+  },
+  {
+    "index": 14,
+    "actor": "elena",
+    "text": "А бюджет на это кто согласовал?",
+    "slotSeconds": 3.4
+  }
+]
