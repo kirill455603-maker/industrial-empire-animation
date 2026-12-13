@@ -1,0 +1,585 @@
+{
+  "schemaVersion": 1,
+  "characterId": "alexander",
+  "revision": "0.1.1",
+  "rigVersion": "1.0.0",
+  "views": [
+    "front",
+    "side"
+  ],
+  "origin": "Original parameterized vector character layers authored for Industrial Empire Animation",
+  "rights": "Original project prototype; no third-party art included; project licensing remains to be finalized",
+  "qualityStatus": "PROTOTYPE",
+  "layers": [
+    {
+      "id": "front-torso",
+      "view": "front",
+      "bone": "torso",
+      "path": "characters/alexander/0.1.1/front/torso.svg",
+      "sha256": "0993d222dda1c32a7202d99e24e967b52cf61cd6e94f8828c5c80660d313a09c",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "zIndex": 0,
+      "assetRevision": "0.1.1"
+    },
+    {
+      "id": "front-neck",
+      "view": "front",
+      "bone": "neck",
+      "path": "characters/alexander/0.1.1/front/neck.svg",
+      "sha256": "b64ee8f9d687d037a177ff84a613e0bed663f0fdb94d88fa0e4de6df1c662788",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        -103
+      ],
+      "zIndex": 2,
+      "assetRevision": "0.1.1"
+    },
+    {
+      "id": "front-head",
+      "view": "front",
+      "bone": "head",
+      "path": "characters/alexander/0.1.1/front/head.svg",
+      "sha256": "29989d561b0dc718c5e5677e80ad4b0a4383b3ef22775f766f35807565d0bfa2",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        -22
+      ],
+      "zIndex": 4,
+      "assetRevision": "0.1.1"
+    },
+    {
+      "id": "front-leftUpperArm",
+      "view": "front",
+      "bone": "leftUpperArm",
+      "path": "characters/alexander/0.1.0/front/leftUpperArm.svg",
+      "sha256": "db7876ef9a8ff4e0f0d54463d8e945369f6a31c3f5c4d6e455228385db5eeec0",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        -49,
+        -78
+      ],
+      "zIndex": 3,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftForearm",
+      "view": "front",
+      "bone": "leftForearm",
+      "path": "characters/alexander/0.1.0/front/leftForearm.svg",
+      "sha256": "419e6332b4834e24a566642519dd91189af1b15bf1d29bfb3afd16729ee39fa4",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        76
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftHand",
+      "view": "front",
+      "bone": "leftHand",
+      "path": "characters/alexander/0.1.0/front/leftHand.svg",
+      "sha256": "b04670ebfee67c1919703bff4deab0bad3abe14c62dd89c438205b959dbde8c1",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        62
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightUpperArm",
+      "view": "front",
+      "bone": "rightUpperArm",
+      "path": "characters/alexander/0.1.0/front/rightUpperArm.svg",
+      "sha256": "1586de8b7c977d15d30221e07f03a2651b6bc1e032669b43bc7fc6ae2e56e78c",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        49,
+        -78
+      ],
+      "zIndex": 3,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightForearm",
+      "view": "front",
+      "bone": "rightForearm",
+      "path": "characters/alexander/0.1.0/front/rightForearm.svg",
+      "sha256": "d6f56fdd8aac95eef00af44836143fd4dafdbca9d77710ca6cd1eee339a2d72b",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        76
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightHand",
+      "view": "front",
+      "bone": "rightHand",
+      "path": "characters/alexander/0.1.0/front/rightHand.svg",
+      "sha256": "792eab343e312fc04d771b5f5e794962f632fa6719f5d9d45874803adf9089b2",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        62
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftThigh",
+      "view": "front",
+      "bone": "leftThigh",
+      "path": "characters/alexander/0.1.0/front/leftThigh.svg",
+      "sha256": "d777896dfd3cc3bd4e10227a9db309b2cb2446d5bf8770e95178813e67a870ba",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        -32,
+        82
+      ],
+      "zIndex": -2,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftShin",
+      "view": "front",
+      "bone": "leftShin",
+      "path": "characters/alexander/0.1.0/front/leftShin.svg",
+      "sha256": "7fc503b49d501872c2bf7f1b38d976ada119008f322d1068fbb9bca74e4a6042",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        101
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftFoot",
+      "view": "front",
+      "bone": "leftFoot",
+      "path": "characters/alexander/0.1.0/front/leftFoot.svg",
+      "sha256": "709cead4e4e0edaf1a0968572f973bcf144454f34688d6fd15adf560c4576a02",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        96
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightThigh",
+      "view": "front",
+      "bone": "rightThigh",
+      "path": "characters/alexander/0.1.0/front/rightThigh.svg",
+      "sha256": "aa444448bbe3edfc020d1a4a3403073c6e1d85303368635e13f5324b21e04eee",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        32,
+        82
+      ],
+      "zIndex": -2,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightShin",
+      "view": "front",
+      "bone": "rightShin",
+      "path": "characters/alexander/0.1.0/front/rightShin.svg",
+      "sha256": "a8f146317d1c84e6e243242dc44ee258505c34bc4bc6d37d3311a5e75bccf76b",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        101
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightFoot",
+      "view": "front",
+      "bone": "rightFoot",
+      "path": "characters/alexander/0.1.0/front/rightFoot.svg",
+      "sha256": "9fb813719b9afa857b4a226d981195b4d84092da927202b97a53888ac0a50fb6",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        96
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-torso",
+      "view": "side",
+      "bone": "torso",
+      "path": "characters/alexander/0.1.1/side/torso.svg",
+      "sha256": "ae85bef5f3691fa2240504539b09374c4b5e44d6c4167ebfadeb6f7f9d7f247d",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "zIndex": 0,
+      "assetRevision": "0.1.1"
+    },
+    {
+      "id": "side-neck",
+      "view": "side",
+      "bone": "neck",
+      "path": "characters/alexander/0.1.1/side/neck.svg",
+      "sha256": "79cc970f72922082f393de708193be5e7d1d7ccbb5c6793db4f2445f791e87db",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        -103
+      ],
+      "zIndex": 2,
+      "assetRevision": "0.1.1"
+    },
+    {
+      "id": "side-head",
+      "view": "side",
+      "bone": "head",
+      "path": "characters/alexander/0.1.0/side/head.svg",
+      "sha256": "a63ec8abba34241dcf190b68431165743460bb912d7a93fe9c4b624676644f55",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        -22
+      ],
+      "zIndex": 4,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftUpperArm",
+      "view": "side",
+      "bone": "leftUpperArm",
+      "path": "characters/alexander/0.1.0/side/leftUpperArm.svg",
+      "sha256": "224688dc48bc17d031714e0fd73d4ce2c678b221d4aba51889b81503db2a3acc",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        -9,
+        -78
+      ],
+      "zIndex": -4,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftForearm",
+      "view": "side",
+      "bone": "leftForearm",
+      "path": "characters/alexander/0.1.0/side/leftForearm.svg",
+      "sha256": "24b8bb96c5914111e435d9cf191935a66164aecb8ba1e5e42526afd2f05410bf",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        76
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftHand",
+      "view": "side",
+      "bone": "leftHand",
+      "path": "characters/alexander/0.1.0/side/leftHand.svg",
+      "sha256": "aea247bee3dfea753903ad1b368c1546a963f0f2ec5848aaabee6ad8769c1ab4",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        62
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightUpperArm",
+      "view": "side",
+      "bone": "rightUpperArm",
+      "path": "characters/alexander/0.1.0/side/rightUpperArm.svg",
+      "sha256": "85b334776239e7ecad9ab7069be4b967127e855f1ac85fb93c5cf4c5f5a324de",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        9,
+        -78
+      ],
+      "zIndex": 3,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightForearm",
+      "view": "side",
+      "bone": "rightForearm",
+      "path": "characters/alexander/0.1.0/side/rightForearm.svg",
+      "sha256": "721e0f02a1be3e07e2b29df4e650ea7370aa23e38703dddd5251b36f8bbb0ae6",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        76
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightHand",
+      "view": "side",
+      "bone": "rightHand",
+      "path": "characters/alexander/0.1.0/side/rightHand.svg",
+      "sha256": "d7cbce3ee693fc7e230edbcdebfdf535e0464b2bf18356adb395d70faacaa09b",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        62
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftThigh",
+      "view": "side",
+      "bone": "leftThigh",
+      "path": "characters/alexander/0.1.0/side/leftThigh.svg",
+      "sha256": "00c8bb292b63b42a24c27f58abdba0b2d08bcd609c601abf5890cea370b524e3",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        -10,
+        82
+      ],
+      "zIndex": -5,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftShin",
+      "view": "side",
+      "bone": "leftShin",
+      "path": "characters/alexander/0.1.0/side/leftShin.svg",
+      "sha256": "561a06a90f1f8f22f13f1d814575c752e19f89a04552358406abfb943c32e27f",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        101
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftFoot",
+      "view": "side",
+      "bone": "leftFoot",
+      "path": "characters/alexander/0.1.0/side/leftFoot.svg",
+      "sha256": "ef179fc5f2ef70a75177445462cf0653d71aff76198a4d29efdaa3fdfd8ee391",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        96
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightThigh",
+      "view": "side",
+      "bone": "rightThigh",
+      "path": "characters/alexander/0.1.0/side/rightThigh.svg",
+      "sha256": "522fc4bf649dec4ba61db7a7c59909ff6a554f0ceb2327d0ec190ad6378506fb",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        11,
+        82
+      ],
+      "zIndex": -2,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightShin",
+      "view": "side",
+      "bone": "rightShin",
+      "path": "characters/alexander/0.1.0/side/rightShin.svg",
+      "sha256": "1d7fa914e4bf38ea90c765508c5b744a0da459652cc4d88da499b979a973b676",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        101
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightFoot",
+      "view": "side",
+      "bone": "rightFoot",
+      "path": "characters/alexander/0.1.0/side/rightFoot.svg",
+      "sha256": "ea5b99a15b1c362088eb2ae77a31e608c4599aa506bf056c3ea57c006bd24cc7",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        96
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "v2-style-probe-experienced-specialist",
+  "source": {
+    "commit": "140cf5fb2effd41b6a20c9a229708faea5bd6aba",
+    "checkoutCommit": "77a0d176717f8475e0b670dd7d892955ffe0f634",
+    "runId": 48961500542,
+    "artifactId": 16610992946,
+    "videoSHA256": "6f8f8418b05fa460e3f23727b083ac76c8ada6f362a9384b63805ecf130633d5"
+  },
+  "scope": "15-second review-only scene, not pilot or published episode",
+  "measurements": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "frames": 450,
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": 48000,
+    "channels": 2,
+    "durationSeconds": 15,
+    "audioDurationSeconds": 15.019,
+    "audioBitRate": 189371,
+    "integratedLUFS": -13.98,
+    "truePeakDBTP": -1.49,
+    "keyFrames": [
+      0,
+      44,
+      89,
+      90,
+      134,
+      179,
+      180,
+      224,
+      269,
+      270,
+      314,
+      359,
+      360,
+      404,
+      449
+    ],
+    "jsTests": 146,
+    "svgValidated": 252
+  },
+  "scores": {
+    "story": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "graphics": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "animation": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "voices": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "sound": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "sync": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "technical": {
+      "score": 10,
+      "evidence": "CI90 final MP4 technical evidence; bitrate target, not exact CBR."
+    },
+    "captions": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "marketing": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    },
+    "canon": {
+      "score": null,
+      "evidence": "Окончательная оценка критерия не проведена; не подменять техническими тестами."
+    }
+  },
+  "scriptGate": {
+    "score": null,
+    "status": "pending",
+    "evidence": "Structure passed; character conflict and independent factory humor reviewed. Final score not assigned; full series requires an approved hook, brand end card/CTA and complete checks."
+  },
+  "checks": {
+    "decodableVideo": {
+      "status": "pass",
+      "evidence": "CI90: decode passed; downloaded MP4 SHA256 independently matched."
+    },
+    "technicalProfile": {
+      "status": "pass",
+      "evidence": "CI90: five technical checks passed, 189371 bit/s, -14.07 LUFS/-1.47 dBTP."
+    },
+    "graphicsPresent": {
+      "status": "pass",
+      "evidence": "CI90: 252 valid SVG; all 15 downloaded PNG hashes matched."
+    },
+    "visualDefects": {
+      "status": "pending",
+      "evidence": "CI90: exact MP4 and 15 PNG hashes independently verified; inspected 15 stills. No obvious wrist clipping, floating torsos or empty frames in sample; automated temporal diagnostics pass, full motion assessment open."
+    },
+    "audioSync": {
+      "status": "pending",
+      "evidence": "CI90: 450 PCM windows matched, 117 audible frames, 82 mouth-open frames, all three lines matched visible speaker and caption; waveform lag 0 ms on three lines. Perceptual sync not independently judged."
+    },
+    "captions": {
+      "status": "pending",
+      "evidence": "Three dialogue captions visible at frames 134,224,404; matching PCM windows tested, full playback not evaluated."
+    },
+    "canon": {
+      "status": "pass",
+      "evidence": "Manual script review against CHARACTERS.md Q3/Q4: Dima's overconfidence and Petrovich's practical sarcasm match established conflict; no persistent state changes."
+    },
+    "gameClaims": {
+      "status": "pass",
+      "evidence": "Reviewed all three authored lines and visible text: no claim of currently available game mechanics."
+    },
+    "rights": {
+      "status": "pending",
+      "evidence": "CI90 credits generated and checked against pinned model provenance. Attribution draft available; rights approval remains pending."
+    },
+    "logoAndCTA": {
+      "status": "fail",
+      "evidence": "В тестовой сцене есть текстовый заголовок, нет утверждённой финальной заставки и CTA."
+    },
+    "exportPackage": {
+      "status": "fail",
+      "evidence": "CI90 generated review MP4 and technical reports, not a finished publication package. New review package added after CI90."
+    },
+    "previousGates": {
+      "status": "pending",
+      "evidence": "V2.6, Script Quality Gate, итоговая слуховая и правовая проверка открыты."
+    }
+  },
+  "visual": {
+    "style": {
+      "status": "pending",
+      "evidence": "15 CI90 keyframes reviewed; full criterion assessment remains open."
+    },
+    "recognition": {
+      "status": "pass",
+      "evidence": "15 keyframes: distinct hair, moustache, face proportions, body width and clothing colors remain consistent."
+    },
+    "anatomy": {
+      "status": "pending",
+      "evidence": "15 keyframes: shoulder attachment, bent sleeves and wrists visible with no edge clipping; dynamic check open."
+    },
+    "equipment": {
+      "status": "pending",
+      "evidence": "15 CI90 keyframes reviewed; full criterion assessment remains open."
+    },
+    "composition": {
+      "status": "pass",
+      "evidence": "CI90 frames 270/314/359: workshop, bench, props and Dima zoom together; no visible edge gaps. Sample-based judgment, not full playback."
+    },
+    "movement": {
+      "status": "pending",
+      "evidence": "CI90 temporal diagnostics: all 450 frames, min spatial stddev 34.524, max within-shot MAD 7.1176, zero flat frames, still runs and high intra-shot deltas. Artistic motion remains unassessed in full."
+    },
+    "layers": {
+      "status": "pass",
+      "evidence": "15 keyframes: bench consistently occludes lower torsos, machinery behind actors; no visible layer reversal in sample."
+    },
+    "lighting": {
+      "status": "pending",
+      "evidence": "15 CI90 keyframes reviewed; full criterion assessment remains open."
+    },
+    "captions": {
+      "status": "pass",
+      "evidence": "At frames 134/224/404 all three caption texts legible at full composition scale, within authored margins."
+    },
+    "artifacts": {
+      "status": "pending",
+      "evidence": "15 PNGs decoded and hashes verified; no obvious corruption on contact sheet, not a complete temporal artifact inspection."
+    },
+    "continuity": {
+      "status": "pending",
+      "evidence": "15 CI90 keyframes reviewed; full criterion assessment remains open."
+    },
+    "palette": {
+      "status": "pending",
+      "evidence": "15 CI90 keyframes reviewed; full criterion assessment remains open."
+    }
+  }
+}

@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {compileVoiceMatrix} from '../src/v2/library/voice-matrix.mjs';
+const [input,output]=process.argv.slice(2);
+const bytes=readFileSync(input);
+if(createHash('sha256').update(bytes).digest('hex')!=='eda032d590a0fb8a9aa0918cb1244c9984b72746d7e41119571e702107a1208d')throw Error('Unpinned timeline');
+const matrix=compileVoiceMatrix(JSON.parse(bytes));
+if(matrix.frames!==930)throw Error('Unexpected review duration');
+writeFileSync(output,JSON.stringify(matrix)+'\n');
+console.log('Compiled',matrix.clips.length,'clips;',matrix.frames,'frames');

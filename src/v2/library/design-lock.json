@@ -1,0 +1,23 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "modelCardSHA256": "acfaf6c0d433866cb5e2bb73e7915ea3767f5a2e3abca413b485635a2c72b5e6",
+  "commit": "39ceb537e386ec5aae3833c71d095dca53b7b4b6",
+  "runId": 49095624972,
+  "artifactId": 16668274850,
+  "publicationApproved": false,
+  "takes": {
+    "viktor": "0cbe3c5abf204b70a0974244b920caf0d22699b6567d6897335727aed619361a",
+    "alexander": "92726bf7527998d3faafbd9ab8072d4e0ed34b857b808028097dbb4d53981258",
+    "mihalych": "33660f115c6a70fd30e1794f754fc31202de2021ecdd66c6f1d7c9e35273f4c8",
+    "petrovich": "83da0c3896b68e5efdf5cd01727024d298a8ad22bd0db9c6418edb9dbf927884",
+    "dima": "d58e7b9adadd4700bc5a43b15620569f857db9d24d731984a1c0fd3d23fd4271",
+    "anna": "d0b469ea881a837f501a6fc7ce1e753a07e0476c63db3b65936245ea361c1633",
+    "semenych": "112dc044ba07c6d05943d802be233746c86544d8527077cb29545cf82530bf99",
+    "elena": "1287a8dfc2e338f7d525eb8ce5f1450da910f15d354f2e40ce2d867aee0dab01"
+  },
+  "rejected": [
+    "anna",
+    "dima"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "provider": "piper-tts",
+  "version": "1.9.1",
+  "repository": "rhasspy/piper-voices",
+  "revision": "5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7",
+  "publicationApproved": false,
+  "voices": {
+    "dima": {
+      "voice": "ru_RU-dmitri-medium",
+      "base": "hifi_tts_92",
+      "modelSHA256": "9ed9941bac7373f2ec1be36627e0e71a349a59ca5522d4363fd50701db05193a",
+      "configSHA256": "c3741c9c1558fc38e902fd80d39155c32a7d019d7d17e3a43eac66b7bd3fbe09",
+      "cardSHA256": "4da875aca6642bd96f0327705e874cbbcc44bc1790ee1d08b3fc0eb266523e5d"
+    },
+    "petrovich": {
+      "voice": "ru_RU-denis-medium",
+      "base": "rdh",
+      "modelSHA256": "879bc365cb14d1380e3f5ed6044162ccf54c99f6161871569b7f830aec3ce841",
+      "configSHA256": "5891b94580ae739a8cdc5d17591db6800333f85164d13599aca893883d99b9eb",
+      "cardSHA256": "917110d5056810771fd3daea2644bbadf1341816b7631f2043b33be245903432"
+    }
+  }
+}

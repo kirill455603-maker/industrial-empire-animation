@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "scope": "Retrospective V2.6 script package / not an executable schema or a production approval",
+  "source": {
+    "commit": "3a4b2469c9769cd9d751096172eeded0a87a99e0",
+    "runId": 49030783781,
+    "artifactId": 16640264928,
+    "videoSHA256": "3ab0bd55031bf5ac5e16be59f69a985adffe103b1519472eef95ddf87256cf75",
+    "zipSHA256": "31194557bfb4d05b1e7cf800a8197301f641f5593eccf47f97b65ab31b1c83de"
+  },
+  "publicationApproved": false,
+  "metadata": {
+    "episodeId": "v2-warehouse-review-sto-iz-sta",
+    "title": "Сто из ста",
+    "number": "V2.6-CI112",
+    "category": "Самостоятельный производственный скетч",
+    "fps": 30,
+    "frames": 524,
+    "width": 1080,
+    "height": 1920
+  },
+  "story": {
+    "hook": "Склад заполняется с 97 до 100 шестерён.",
+    "conflict": "Дима оптимизировал программу, но выполнил не тот заказ.",
+    "turn": "В заказе №17 нужны 100 валов; на складе 0 валов.",
+    "resolution": "Дима удивлён, спрашивает о необходимости чертежа.",
+    "tone": "Производственный юмор; вымышленная ситуация, без обещаний игровых функций."
+  },
+  "assets": {
+    "versionBasis": "3a4b2469c9769cd9d751096172eeded0a87a99e0",
+    "characters": [
+      "Дима",
+      "Петрович"
+    ],
+    "locations": [
+      "Условный склад",
+      "Стилизованный цех",
+      "Предметная вставка заказа"
+    ],
+    "graphics": [
+      "src/v2/WarehouseCut.tsx",
+      "src/v2/PerformancePreview.tsx",
+      "src/v2/StyleProbe.tsx",
+      "src/v2/Workshop.tsx",
+      "src/v2/EndCard.tsx"
+    ],
+    "data": [
+      "src/v2/warehouse.json",
+      "src/v2/style-probe.json",
+      "src/v2/qwen-dialogue-lock.json"
+    ],
+    "renderProps": "warehouse/props.json",
+    "assetRights": "pending final rights review"
+  },
+  "scenes": [
+    {
+      "sceneId": "warehouse",
+      "duration": {
+        "startFrame": 0,
+        "endFrameExclusive": 90,
+        "frames": 90
+      },
+      "location": "Склад, ящик шестерён",
+      "characters": [],
+      "equipment": [
+        "Условный индикатор склада"
+      ],
+      "props": [
+        "Шестерни",
+        "Ящик",
+        "Табло"
+      ],
+      "actions": [
+        "Три детали падают; счётчик 97→100; появляется «ПЛАН 100%»"
+      ],
+      "dialogues": [],
+      "camera": "Предметный фронтальный план",
+      "effects": [
+        "Смена цвета счётчика",
+        "Появление плашки"
+      ],
+      "audio": [
+        "Три процедурных звуковых акцента; сигнал завершения"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "dima_claim",
+      "duration": {
+        "startFrame": 90,
+        "endFrameExclusive": 182,
+        "frames": 92
+      },
+      "location": "Стилизованный цех, станок на фоне выключен, верстак перед героем",
+      "characters": [
+        "Дима, центр, фронтально за верстаком"
+      ],
+      "equipment": [
+        "Фоновый условный станок, рабочий цикл отсутствует"
+      ],
+      "props": [
+        "Лист, вал на верстаке"
+      ],
+      "actions": [
+        "Поднимает правую по экрану руку и возвращает к корпусу"
+      ],
+      "dialogues": [
+        {
+          "actor": "Дима",
+          "text": "Петрович, я программу оптимизировал!",
+          "emotion": "Гордость",
+          "audioFrames": [
+            95,
+            177
+          ],
+          "take": 1
+        }
+      ],
+      "camera": "Средний фронтальный план",
+      "effects": [
+        "Фразовые субтитры"
+      ],
+      "audio": [
+        "Qwen take 1",
+        "Тихий процедурный фон"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "petrovich_question",
+      "duration": {
+        "startFrame": 182,
+        "endFrameExclusive": 240,
+        "frames": 58
+      },
+      "location": "Стилизованный цех, станок на фоне выключен, верстак перед героем",
+      "characters": [
+        "Петрович, центр, фронтально за верстаком"
+      ],
+      "equipment": [
+        "Фоновый условный станок, рабочий цикл отсутствует"
+      ],
+      "props": [
+        "Лист, вал на верстаке"
+      ],
+      "actions": [
+        "Поднимает левую по экрану руку"
+      ],
+      "dialogues": [
+        {
+          "actor": "Петрович",
+          "text": "А чертёж ты посмотрел?",
+          "emotion": "Скепсис",
+          "audioFrames": [
+            187,
+            235
+          ],
+          "take": "2D"
+        }
+      ],
+      "camera": "Средний фронтальный план",
+      "effects": [
+        "Фразовые субтитры"
+      ],
+      "audio": [
+        "Qwen take 2D",
+        "Тихий фон"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "order",
+      "duration": {
+        "startFrame": 240,
+        "endFrameExclusive": 312,
+        "frames": 72
+      },
+      "location": "Предметная вставка заказа",
+      "characters": [],
+      "equipment": [],
+      "props": [
+        "Заказ №17",
+        "Схематический чертёж вала"
+      ],
+      "actions": [
+        "Показ заказа на 100 валов; на кадре 278 появляется штамп «НА СКЛАДЕ 0 ВАЛОВ»"
+      ],
+      "dialogues": [],
+      "camera": "Крупный план документа",
+      "effects": [
+        "Небольшое движение карточки",
+        "Красный штамп"
+      ],
+      "audio": [
+        "Шорох и удар штампа"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "reaction",
+      "duration": {
+        "startFrame": 312,
+        "endFrameExclusive": 332,
+        "frames": 20
+      },
+      "location": "Стилизованный цех, станок на фоне выключен, верстак перед героем",
+      "characters": [
+        "Дима, центр, фронтально за верстаком"
+      ],
+      "equipment": [
+        "Фоновый условный станок, рабочий цикл отсутствует"
+      ],
+      "props": [
+        "Лист, вал на верстаке"
+      ],
+      "actions": [
+        "Удивлённое лицо; укрупнение реакции после сокращения паузы"
+      ],
+      "dialogues": [],
+      "camera": "Крупный план",
+      "effects": [
+        "Приближение"
+      ],
+      "audio": [
+        "Тихий фон"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "dima_reply",
+      "duration": {
+        "startFrame": 332,
+        "endFrameExclusive": 434,
+        "frames": 102
+      },
+      "location": "Стилизованный цех, станок на фоне выключен, верстак перед героем",
+      "characters": [
+        "Дима, центр, фронтально за верстаком"
+      ],
+      "equipment": [
+        "Фоновый условный станок, рабочий цикл отсутствует"
+      ],
+      "props": [
+        "Лист, вал на верстаке"
+      ],
+      "actions": [
+        "Пауза/выдох, движение головы, жест двумя руками, возврат к нейтральной стойке"
+      ],
+      "dialogues": [
+        {
+          "actor": "Дима",
+          "text": "А он тоже нужен?",
+          "emotion": "Растерянность",
+          "audioFrames": [
+            337,
+            429
+          ],
+          "take": "4B",
+          "captionFrames": [
+            394,
+            432
+          ]
+        }
+      ],
+      "camera": "Средний фронтальный план",
+      "effects": [
+        "Мимика и фразовый субтитр"
+      ],
+      "audio": [
+        "Qwen take 4B, выдох сохранён",
+        "Тихий фон"
+      ],
+      "transition": "cut"
+    },
+    {
+      "sceneId": "end_card",
+      "duration": {
+        "startFrame": 434,
+        "endFrameExclusive": 524,
+        "frames": 90
+      },
+      "location": "Фирменная карточка",
+      "characters": [],
+      "equipment": [],
+      "props": [
+        "Оригинальная условная шестерня",
+        "Название"
+      ],
+      "actions": [
+        "Показ CTA"
+      ],
+      "dialogues": [],
+      "camera": "Статичная карточка с начальным движением шестерни",
+      "effects": [
+        "Акцентная линия"
+      ],
+      "audio": [
+        "Авторский процедурный мотив"
+      ],
+      "transition": "end"
+    }
+  ],
+  "audio": {
+    "tts": "Qwen3-TTS 1.7B CustomVoice",
+    "revision": "fde9314ef0a9146d0ef5f991f1de868e3d78fabe",
+    "takes": "1/2D/4B",
+    "dialogueSHA256": "c39fc6a4539d05551d8a56d1630b7cf8496b750f3f5ecf469fec8cfc46a5630b",
+    "music": "Процедурный мотив заставки",
+    "effects": "Процедурные звуки склада, бумаги, штампа и фон",
+    "rights": "pending",
+    "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    "modelCardSHA256": "64f65e809b51cc0c35f393fbbfcc2d735c0cb3fdbbc6f3fdc4a5e6ce55e9d088"
+  },
+  "storyMemory": {
+    "canonChangeProposed": false,
+    "publicationConfirmed": false,
+    "duplicateCheck": "Журнал проекта до пилота не содержит выпущенных серий. Предыдущие варианты этой пробы не являются отдельными выпусками.",
+    "publishedEpisodes": []
+  },
+  "publication": {
+    "cover": "warehouse/cover.png",
+    "description": "warehouse/description.txt",
+    "captions": "warehouse/captions.srt",
+    "hashtags": [
+      "#IndustrialEmpire",
+      "#ЗаводскиеБудни",
+      "#Анимация"
+    ],
+    "cta": "Следи за заводскими буднями!",
+    "disclosure": "Синтетические голоса. Сюжет и заказ вымышлены.",
+    "approved": false
+  },
+  "files": {
+    "review.mp4": "3ab0bd55031bf5ac5e16be59f69a985adffe103b1519472eef95ddf87256cf75",
+    "review.json": "1ed70334e6063061603f92d6ac23704136a9d0adfc86f4179436306482d664be",
+    "cover.png": "6b3b957d0269861b2d8b00cea2d47443579646c7879291d94ef05c4a76c9c244",
+    "captions.srt": "65c9a2ee6186c0c79bf5506b0fc24743d46376fd7d0867a53ed8b39db075abef",
+    "captions.json": "e8dee5cb0e54e61f92e4be47c017cd5992ddf34a66ee033dabaacfc2e184d3c7",
+    "description.txt": "d223dadfab36b629faa980ff3ff1e9eea9427e3d5989d6050aa7f0755af24e4d",
+    "props.json": "664344f108f4398cb6a54ba817d208eb436eb3dd9e15ffa73bf72532ec98df35",
+    "checksums.sha256": "09d968f98c5f93d7fb7f75fd3fb1f26ef7919aee06a01dba1a6c30f92a1364de"
+  },
+  "archives": [
+    {
+      "name": "ci112.zip",
+      "id": 16640264928,
+      "sha256": "31194557bfb4d05b1e7cf800a8197301f641f5593eccf47f97b65ab31b1c83de"
+    },
+    {
+      "name": "mfa.zip",
+      "id": 16617659640,
+      "sha256": "44fac0db70e0935477986ba4c2f0b11fab44858ae13d8973375782237a5a0e14"
+    },
+    {
+      "name": "qv1.zip",
+      "id": 16614856559,
+      "sha256": "d98d8047f609e3d4490ee5c5e493eabc831897037c2ca67b4aa0f54720c5bfbb"
+    },
+    {
+      "name": "qv2.zip",
+      "id": 16615497858,
+      "sha256": "44ae85e6f9d245deec2c4ef7682913db407cad3d5d694af32ad6a4fcc1567d82"
+    },
+    {
+      "name": "qv4.zip",
+      "id": 16615024431,
+      "sha256": "9b49e904abb0dab77e69f83bcb841823e79eabbf07fa21691cbbeee6d4d55ab5"
+    }
+  ]
+}

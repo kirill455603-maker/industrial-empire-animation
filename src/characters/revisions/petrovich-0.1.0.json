@@ -1,0 +1,585 @@
+{
+  "schemaVersion": 1,
+  "characterId": "petrovich",
+  "revision": "0.1.0",
+  "rigVersion": "1.0.0",
+  "views": [
+    "front",
+    "side"
+  ],
+  "origin": "Original vector model sheet and rig layers authored for this project",
+  "rights": "Original project prototype; no third-party art included; project licensing remains to be finalized",
+  "qualityStatus": "PROTOTYPE",
+  "layers": [
+    {
+      "id": "front-torso",
+      "view": "front",
+      "bone": "torso",
+      "path": "characters/petrovich/0.1.0/front/torso.svg",
+      "sha256": "bc52896b23b8ef86c08626f9577ffef3cd76019ca461851e37277682ab8af404",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        180,
+        280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "zIndex": 0,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-neck",
+      "view": "front",
+      "bone": "neck",
+      "path": "characters/petrovich/0.1.0/front/neck.svg",
+      "sha256": "9d8d9ff20e7303062b83010d02d59a9f908bedf22434bb8edc30691729cda35d",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        180,
+        219
+      ],
+      "offset": [
+        0,
+        -61
+      ],
+      "zIndex": 2,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-head",
+      "view": "front",
+      "bone": "head",
+      "path": "characters/petrovich/0.1.0/front/head.svg",
+      "sha256": "653b171b5cbd9ae3f768098d2ede2441a68f4fcab5dc785976c88143d231ac84",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        180,
+        202
+      ],
+      "offset": [
+        0,
+        -17
+      ],
+      "zIndex": 4,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftUpperArm",
+      "view": "front",
+      "bone": "leftUpperArm",
+      "path": "characters/petrovich/0.1.0/front/leftUpperArm.svg",
+      "sha256": "07bff1bec1d4dbb5dd477bde6b7654dc66b7f9528c8af8671a4fb03796851bc1",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        95,
+        251
+      ],
+      "offset": [
+        -85,
+        -29
+      ],
+      "zIndex": 3,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftForearm",
+      "view": "front",
+      "bone": "leftForearm",
+      "path": "characters/petrovich/0.1.0/front/leftForearm.svg",
+      "sha256": "591eebf3283bb1dad08733d8b53f78a301dcd7fd173fc091affe509296d69507",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        85,
+        302
+      ],
+      "offset": [
+        -10,
+        51
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftHand",
+      "view": "front",
+      "bone": "leftHand",
+      "path": "characters/petrovich/0.1.0/front/leftHand.svg",
+      "sha256": "23a0c260f3402a96070e04ef780694c298311968d07743ec6daf255c0de61332",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        85,
+        354
+      ],
+      "offset": [
+        0,
+        52
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightUpperArm",
+      "view": "front",
+      "bone": "rightUpperArm",
+      "path": "characters/petrovich/0.1.0/front/rightUpperArm.svg",
+      "sha256": "067c926a6a7c0acf99861a4f390020c8c2e968ba14d2d9b6523ac8e58ed3e86a",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        265,
+        251
+      ],
+      "offset": [
+        85,
+        -29
+      ],
+      "zIndex": 3,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightForearm",
+      "view": "front",
+      "bone": "rightForearm",
+      "path": "characters/petrovich/0.1.0/front/rightForearm.svg",
+      "sha256": "670db8536e9f23fc30014ae8a024b70775d591ce5ac4ece3297fb434a97002a6",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        275,
+        302
+      ],
+      "offset": [
+        10,
+        51
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightHand",
+      "view": "front",
+      "bone": "rightHand",
+      "path": "characters/petrovich/0.1.0/front/rightHand.svg",
+      "sha256": "bf4700e03cb797a25ec1160c69675102864581ebb6f42759c659d250b3a57afd",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        275,
+        354
+      ],
+      "offset": [
+        0,
+        52
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftThigh",
+      "view": "front",
+      "bone": "leftThigh",
+      "path": "characters/petrovich/0.1.0/front/leftThigh.svg",
+      "sha256": "84bcaff956a59a22609df5be38193e4cb6b1be31c843e2fd5e0ee27b5e07e85c",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        137,
+        352
+      ],
+      "offset": [
+        -43,
+        72
+      ],
+      "zIndex": -2,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftShin",
+      "view": "front",
+      "bone": "leftShin",
+      "path": "characters/petrovich/0.1.0/front/leftShin.svg",
+      "sha256": "278bd09ceb0ce791bbe03adc9f53f4c09d973e6ea3389ebffc0610ae899b52c9",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        136,
+        443
+      ],
+      "offset": [
+        -1,
+        91
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftFoot",
+      "view": "front",
+      "bone": "leftFoot",
+      "path": "characters/petrovich/0.1.0/front/leftFoot.svg",
+      "sha256": "1c790e4bff0156238adff339b91f2671b13af59c5e00be9084a798a7d45bdb51",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        136,
+        544
+      ],
+      "offset": [
+        0,
+        101
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightThigh",
+      "view": "front",
+      "bone": "rightThigh",
+      "path": "characters/petrovich/0.1.0/front/rightThigh.svg",
+      "sha256": "f9c2c781986c699f182b4a9e5e376a5eb1fba670766118755fc41c1c7223e6fe",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        214,
+        352
+      ],
+      "offset": [
+        34,
+        72
+      ],
+      "zIndex": -2,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightShin",
+      "view": "front",
+      "bone": "rightShin",
+      "path": "characters/petrovich/0.1.0/front/rightShin.svg",
+      "sha256": "4cfdc9b405c5851e318ca97621196679c1356010a6b8827635cbfa4c77f619df",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        214,
+        443
+      ],
+      "offset": [
+        0,
+        91
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightFoot",
+      "view": "front",
+      "bone": "rightFoot",
+      "path": "characters/petrovich/0.1.0/front/rightFoot.svg",
+      "sha256": "8648b42e09524b194a830c18f4b1baa0e9247be4da1429e53039af678ba56fde",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        214,
+        544
+      ],
+      "offset": [
+        0,
+        101
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-torso",
+      "view": "side",
+      "bone": "torso",
+      "path": "characters/petrovich/0.1.0/side/torso.svg",
+      "sha256": "a41b5fb36087742ae4bda6e7c176e587fedf00473dd07099429c75cab8cb94d8",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        180,
+        280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "zIndex": 0,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-neck",
+      "view": "side",
+      "bone": "neck",
+      "path": "characters/petrovich/0.1.0/side/neck.svg",
+      "sha256": "b0800d1b3de8f4028eacb1071bcec33ac6f9dbaf19bcca42b51504235d097c27",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        180,
+        219
+      ],
+      "offset": [
+        0,
+        -61
+      ],
+      "zIndex": 2,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-head",
+      "view": "side",
+      "bone": "head",
+      "path": "characters/petrovich/0.1.0/side/head.svg",
+      "sha256": "9930812272a5f1dc8f5c14ecd0cef59606a6897e41a0969a2d36f5faac0ebbe9",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        190,
+        202
+      ],
+      "offset": [
+        10,
+        -17
+      ],
+      "zIndex": 4,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftUpperArm",
+      "view": "side",
+      "bone": "leftUpperArm",
+      "path": "characters/petrovich/0.1.0/side/leftUpperArm.svg",
+      "sha256": "08b4f8dab9fdbdef8e755f8eff5dbc802ec4f60e98736adad637682ea795f259",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        208,
+        251
+      ],
+      "offset": [
+        28,
+        -29
+      ],
+      "zIndex": -3,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftForearm",
+      "view": "side",
+      "bone": "leftForearm",
+      "path": "characters/petrovich/0.1.0/side/leftForearm.svg",
+      "sha256": "c7fb078915dd06de44696221e55b6ddfbca1826d0b0d563e3c091deb2ce73fe7",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        208,
+        302
+      ],
+      "offset": [
+        0,
+        51
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftHand",
+      "view": "side",
+      "bone": "leftHand",
+      "path": "characters/petrovich/0.1.0/side/leftHand.svg",
+      "sha256": "b9e80876e6f3e5746253ffd3320862e77c3a98302cf569a55d2d3459433b959e",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        208,
+        354
+      ],
+      "offset": [
+        0,
+        52
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightUpperArm",
+      "view": "side",
+      "bone": "rightUpperArm",
+      "path": "characters/petrovich/0.1.0/side/rightUpperArm.svg",
+      "sha256": "5cd937baaa56e77e40b7e021e2a0bd81bf8388c440601169eb32677bbf3531cf",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        146,
+        251
+      ],
+      "offset": [
+        -34,
+        -29
+      ],
+      "zIndex": 5,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightForearm",
+      "view": "side",
+      "bone": "rightForearm",
+      "path": "characters/petrovich/0.1.0/side/rightForearm.svg",
+      "sha256": "17930d5e7dd4b59827195e868dd6f91391a6cab4f44fd6f40c02709d9584978b",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        146,
+        302
+      ],
+      "offset": [
+        0,
+        51
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightHand",
+      "view": "side",
+      "bone": "rightHand",
+      "path": "characters/petrovich/0.1.0/side/rightHand.svg",
+      "sha256": "a3183a3d317885f352b7e6854b8705c3423218aba33c86b0698f8f1a8d67c93e",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        146,
+        354
+      ],
+      "offset": [
+        0,
+        52
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftThigh",
+      "view": "side",
+      "bone": "leftThigh",
+      "path": "characters/petrovich/0.1.0/side/leftThigh.svg",
+      "sha256": "fee55ce3499eabcbd1f4cc774b3114f55b96c55d2dcfe301b4a00c334919c4c4",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        160,
+        352
+      ],
+      "offset": [
+        -20,
+        72
+      ],
+      "zIndex": -4,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftShin",
+      "view": "side",
+      "bone": "leftShin",
+      "path": "characters/petrovich/0.1.0/side/leftShin.svg",
+      "sha256": "415dbf4584155c394550c78f5d0209e9fa56494a8669851baa7e73d1525b231a",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        160,
+        443
+      ],
+      "offset": [
+        0,
+        91
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftFoot",
+      "view": "side",
+      "bone": "leftFoot",
+      "path": "characters/petrovich/0.1.0/side/leftFoot.svg",
+      "sha256": "f2b7047640b6688a6e61b67a949adadc4cb00541bd04138fd0c6f072377e0edc",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        160,
+        544
+      ],
+      "offset": [
+        0,
+        101
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightThigh",
+      "view": "side",
+      "bone": "rightThigh",
+      "path": "characters/petrovich/0.1.0/side/rightThigh.svg",
+      "sha256": "fa5e87b25dab5a3a419b8ab03a2abf48640c6864b70681fecda594fe268b8f66",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        196,
+        352
+      ],
+      "offset": [
+        16,
+        72
+      ],
+      "zIndex": -2,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightShin",
+      "view": "side",
+      "bone": "rightShin",
+      "path": "characters/petrovich/0.1.0/side/rightShin.svg",
+      "sha256": "efcb4d29fcabe560f573c1f3f1fa05e78f611987fde621e21b956d54a0f057eb",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        196,
+        443
+      ],
+      "offset": [
+        0,
+        91
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightFoot",
+      "view": "side",
+      "bone": "rightFoot",
+      "path": "characters/petrovich/0.1.0/side/rightFoot.svg",
+      "sha256": "17bb09c79ee7d439726e6b6837e93025111b010be01453066c1c324e2dc5f0ae",
+      "width": 360,
+      "height": 620,
+      "pivot": [
+        196,
+        544
+      ],
+      "offset": [
+        0,
+        101
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    }
+  ]
+}

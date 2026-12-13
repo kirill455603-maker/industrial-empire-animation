@@ -1,0 +1,23 @@
+{
+  "publicationApproved": false,
+  "sources": {
+    "design": {
+      "runId": 49095624972,
+      "artifactId": 16668274850,
+      "reportSHA256": "5940c24f8bbf75208ff63e37a89845f68295fcfb9338b71f8c59d059ad43549c",
+      "lines": [1, 3, 6, 7, 9, 14]
+    },
+    "director": {
+      "runId": 49096758955,
+      "artifactId": 16669302728,
+      "reportSHA256": "dd12736752d4a51dca7f04a63602705238426a33b550fecae2a89a696e2310f8",
+      "lines": [2, 4, 8, 10, 11, 13]
+    },
+    "director/retakes": {
+      "runId": 49096758955,
+      "artifactId": 16669302728,
+      "reportSHA256": "f912939d64936d39d9b0c6345897ffa53c6f5499cfa59a5363303654086e5b23",
+      "lines": [5, 12]
+    }
+  }
+}

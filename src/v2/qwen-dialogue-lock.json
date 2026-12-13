@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT_SELECTION",
+  "publicationApproved": false,
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "fde9314ef0a9146d0ef5f991f1de868e3d78fabe",
+  "takes": [
+    {
+      "index": 1,
+      "actor": "dima",
+      "speaker": "Ryan",
+      "text": "Петрович, я программу оптимизировал!",
+      "review": "retained_not_final",
+      "runId": 48968584436,
+      "artifactId": 16614856559,
+      "sourceCommit": "9b710f4c214d3527466935d802ff8010a3238f30",
+      "mode": "prosody",
+      "file": "01-dima.wav",
+      "sha256": "7a2380deed0b82de3fdb672aaedc06d09467ad9eec7004e5c29bdadf298c6bff",
+      "samples": 65280
+    },
+    {
+      "index": 2,
+      "actor": "petrovich",
+      "speaker": "Uncle_Fu",
+      "text": "А чертёж ты посмотрел?",
+      "review": "user_selected",
+      "variant": "d",
+      "runId": 48971995610,
+      "artifactId": 16615497858,
+      "sourceCommit": "87ba6091fc18750f8a77a098107d50103e5d0af0",
+      "mode": "question-repair",
+      "file": "02-petrovich-d.wav",
+      "sha256": "ad928168018306fbeb1f94ad70194375c501ab71437993acf790669d31acd7f6",
+      "samples": 38400
+    },
+    {
+      "index": 4,
+      "actor": "dima",
+      "speaker": "Ryan",
+      "text": "А он тоже нужен?",
+      "review": "user_selected",
+      "variant": "b",
+      "runId": 48970626574,
+      "artifactId": 16615024431,
+      "sourceCommit": "e1123789d99cbcc9fad7a19a14c7f8787a50841a",
+      "mode": "questions",
+      "file": "04-dima-b.wav",
+      "sha256": "d107acde919afeb0cb3838ebbcc91a07f6d9badcf4d5894fa83a908aec34820b",
+      "samples": 72960
+    }
+  ]
+}

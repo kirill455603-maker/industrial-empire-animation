@@ -1,0 +1,114 @@
+{
+  "viktor": {
+    "name": "Виктор Павлович",
+    "age": 52,
+    "cloth": "#30425e",
+    "skin": "#edb78c",
+    "hair": "#806246",
+    "width": 1.18,
+    "uniform": "suit",
+    "style": "receding",
+    "voice": {
+      "instruct": "Fictional animated character, native standard Russian, clean close studio sound. A confident man in his early fifties, deep resonant baritone, quick precise Russian speech, exuberant host with commanding intonation.",
+      "seed": 271090
+    }
+  },
+  "alexander": {
+    "name": "Александр Сергеевич",
+    "age": 46,
+    "cloth": "#637587",
+    "skin": "#e5b38f",
+    "hair": "#775339",
+    "width": 0.94,
+    "uniform": "jacket",
+    "style": "parted",
+    "voice": {
+      "instruct": "Fictional animated character, native standard Russian, clean close studio sound. A thoughtful male engineer in his forties, clear mid pitch, measured rhythm, slightly hesitant at the start then certain.",
+      "seed": 271091
+    }
+  },
+  "mihalych": {
+    "name": "Михалыч",
+    "age": 55,
+    "cloth": "#426652",
+    "skin": "#dc9973",
+    "hair": "#543829",
+    "width": 1.19,
+    "uniform": "jacket",
+    "style": "crew",
+    "voice": {
+      "instruct": "Fictional animated character, native standard Russian, clean close studio sound. A forceful man of fifty five with a low punchy commanding voice, sharp consonants, impatient and firm, moderate pace.",
+      "seed": 271092
+    }
+  },
+  "petrovich": {
+    "name": "Петрович",
+    "age": 58,
+    "cloth": "#687c72",
+    "skin": "#d8a580",
+    "hair": "#a9a59a",
+    "width": 1.12,
+    "uniform": "jacket",
+    "style": "grey",
+    "voice": {
+      "instruct": "Fictional animated character, native standard Russian, clean close studio sound. A seasoned man of about sixty, low slightly gravelly warm voice, slow dryly sarcastic delivery. A short pause before the last two words.",
+      "seed": 271093
+    }
+  },
+  "dima": {
+    "name": "Дима",
+    "age": 23,
+    "cloth": "#587d93",
+    "skin": "#efbb95",
+    "hair": "#69503b",
+    "width": 1,
+    "uniform": "jacket",
+    "style": "messy",
+    "voice": {
+      "instruct": "Fictional animated character, native standard Russian, clean close studio sound. A spirited young man aged twenty three, bright higher tenor, fast, full of curiosity. Ask a real question with a strong pitch rise on the final word.",
+      "seed": 271094
+    }
+  },
+  "anna": {
+    "name": "Анна",
+    "age": 32,
+    "cloth": "#b3bfc1",
+    "skin": "#efb38a",
+    "hair": "#7f432d",
+    "width": 0.94,
+    "uniform": "jacket",
+    "style": "bun",
+    "voice": {
+      "instruct": "Fictional animated character, native standard Russian, clean close studio sound. A confident woman in her early thirties, clear medium pitch, measured and precise. A pointed question with a rise on the stressed syllable.",
+      "seed": 271095
+    }
+  },
+  "semenych": {
+    "name": "Семёныч",
+    "age": 61,
+    "cloth": "#92643d",
+    "skin": "#dfab80",
+    "hair": "#bbb1a2",
+    "width": 1.15,
+    "uniform": "vest",
+    "style": "sparse",
+    "voice": {
+      "instruct": "Fictional animated character, native standard Russian, clean close studio sound. A stocky elderly man, muted slightly nasal voice, slow sly humor, a pause between sentences, emphasize the last word.",
+      "seed": 271096
+    }
+  },
+  "elena": {
+    "name": "Елена Викторовна",
+    "age": 43,
+    "cloth": "#8e3d51",
+    "skin": "#f0b593",
+    "hair": "#4c302b",
+    "width": 1,
+    "uniform": "suit",
+    "style": "bob",
+    "voice": {
+      "instruct": "Fictional animated character, native standard Russian, clean close studio sound. A composed woman in her early forties, low alto, even and unhurried. A calm businesslike question, skeptical emphasis on who.",
+      "seed": 271097
+    }
+  }
+}

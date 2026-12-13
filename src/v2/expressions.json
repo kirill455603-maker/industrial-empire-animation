@@ -1,0 +1,57 @@
+{
+  "neutral": {
+    "label": "Спокойствие",
+    "leftBrow": "M120 151 Q150 140 178 151",
+    "rightBrow": "M238 148 Q268 138 298 149",
+    "eyeHeight": 24,
+    "pupilX": 5,
+    "pupilY": 0,
+    "mouth": "M180 268 Q220 278 258 265",
+    "mouthFill": false,
+    "teeth": false
+  },
+  "confidence": {
+    "label": "Уверенность",
+    "leftBrow": "M119 143 L178 153",
+    "rightBrow": "M238 151 L297 132",
+    "eyeHeight": 29,
+    "pupilX": 9,
+    "pupilY": -2,
+    "mouth": "M166 248 Q219 274 270 238 Q260 299 219 301 Q178 295 166 248Z",
+    "mouthFill": true,
+    "teeth": true
+  },
+  "surprise": {
+    "label": "Удивление",
+    "leftBrow": "M120 125 Q150 103 179 122",
+    "rightBrow": "M237 120 Q269 100 300 122",
+    "eyeHeight": 42,
+    "pupilX": 0,
+    "pupilY": 1,
+    "mouth": "M220 242 C185 243 186 304 220 306 C254 304 254 244 220 242Z",
+    "mouthFill": true,
+    "teeth": false
+  },
+  "annoyed": {
+    "label": "Раздражение",
+    "leftBrow": "M119 137 L179 166",
+    "rightBrow": "M238 166 L298 137",
+    "eyeHeight": 15,
+    "pupilX": -7,
+    "pupilY": 1,
+    "mouth": "M181 280 Q218 250 259 277",
+    "mouthFill": false,
+    "teeth": false
+  },
+  "confused": {
+    "label": "Растерянность",
+    "leftBrow": "M119 129 Q149 111 178 139",
+    "rightBrow": "M238 153 Q271 166 298 154",
+    "eyeHeight": 22,
+    "pupilX": 12,
+    "pupilY": -5,
+    "mouth": "M182 272 Q197 253 219 266 Q239 279 259 262",
+    "mouthFill": false,
+    "teeth": false
+  }
+}

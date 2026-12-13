@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "publicationApproved": false,
+  "status": "PARTIAL_SELECTION",
+  "selected": [
+    {
+      "index": 4,
+      "actor": "dima",
+      "text": "А он тоже нужен?",
+      "variant": "b",
+      "runId": 48970626574,
+      "artifactId": 16615024431,
+      "file": "04-dima-b.wav",
+      "sha256": "d107acde919afeb0cb3838ebbcc91a07f6d9badcf4d5894fa83a908aec34820b",
+      "durationSeconds": 3.04,
+      "review": "user_selected"
+    }
+  ],
+  "retainedCandidates": [
+    {
+      "index": 1,
+      "actor": "dima",
+      "runId": 48968584436,
+      "artifactId": 16614856559,
+      "file": "01-dima.wav",
+      "sha256": "7a2380deed0b82de3fdb672aaedc06d09467ad9eec7004e5c29bdadf298c6bff",
+      "review": "retained_not_final"
+    }
+  ],
+  "rejected": [
+    {
+      "index": 2,
+      "runId": 48970626574,
+      "artifactId": 16615024431,
+      "variant": "a",
+      "sha256": "b82eb918f60965bde15de9d48aa4f0e0fafdc3b0c17896ec0203c8e0c43e8af0"
+    },
+    {
+      "index": 2,
+      "runId": 48970626574,
+      "artifactId": 16615024431,
+      "variant": "b",
+      "sha256": "70833049d18efee649c44404d3e4153ced3251c01683bd5ad1d2753c1210ac21"
+    }
+  ],
+  "repairTakes": [
+    {
+      "index": 2,
+      "actor": "petrovich",
+      "text": "А чертёж ты посмотрел?",
+      "variant": "c",
+      "seed": 20261224,
+      "focus": "посмотрел",
+      "instruct": "Обычный живой русский разговор. Спроси собеседника, посмотрел ли он чертёж. Ты действительно хочешь узнать ответ. Спокойный доброжелательный вопрос, без сарказма и без актёрской декламации. Чётко слышимая вопросительная интонация. Произнеси только заданный текст."
+    },
+    {
+      "index": 2,
+      "actor": "petrovich",
+      "text": "А чертёж ты посмотрел?",
+      "variant": "d",
+      "seed": 20261224,
+      "focus": "чертёж",
+      "instruct": "Естественная разговорная русская речь. Удивлённый мастер уточняет у ученика, проверил ли он чертёж. Это искренний вопрос с лёгким удивлением и ожиданием ответа, а не замечание или утверждение. Скажи ровно написанные слова, без добавлений."
+    }
+  ]
+}

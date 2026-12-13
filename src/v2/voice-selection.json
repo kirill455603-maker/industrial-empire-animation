@@ -1,0 +1,12 @@
+{
+  "status": "AUDITION_ONLY",
+  "publicationApproved": false,
+  "model": "supertone-oss-archive/supertonic-3",
+  "revision": "aafc6e32416a594460b32413efc49d7fe4ce6d46",
+  "runId": 49031827968,
+  "reportSHA256": "3d2be5338326dae7ba0680f37c0b738364bc846c484cbab37cadd63aa2439ff1",
+  "voices": {
+    "dima": "M3",
+    "petrovich": "M5"
+  }
+}

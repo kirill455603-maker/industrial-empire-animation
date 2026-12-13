@@ -1,0 +1,10 @@
+{
+  "dima": {
+    "seed": 214185,
+    "instruct": "Fictional animated character, native standard Russian. Clearly masculine adult male voice, a young man in his twenties, warm mid-register male tenor, energetic and curious. Slower, clearly articulate each word; pitch goes up when asking a question."
+  },
+  "anna": {
+    "seed": 214028,
+    "instruct": "Fictional animated character, native standard Russian. A woman in her thirties with a calm natural medium-pitched voice, speaking softly and slowly at conversational volume, asking a skeptical question with a gentle upward inflection."
+  }
+}

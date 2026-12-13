@@ -1,0 +1,585 @@
+{
+  "schemaVersion": 1,
+  "characterId": "anna",
+  "revision": "0.1.1",
+  "rigVersion": "1.0.0",
+  "views": [
+    "front",
+    "side"
+  ],
+  "origin": "Original parameterized vector character layers authored for Industrial Empire Animation",
+  "rights": "Original project prototype; no third-party art included; project licensing remains to be finalized",
+  "qualityStatus": "PROTOTYPE",
+  "layers": [
+    {
+      "id": "front-torso",
+      "view": "front",
+      "bone": "torso",
+      "path": "characters/anna/0.1.1/front/torso.svg",
+      "sha256": "cf4a62a3aff6a1daaec0d806de58372e11d5d3ca6a4bffe95a033299f4abbf98",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "zIndex": 0,
+      "assetRevision": "0.1.1"
+    },
+    {
+      "id": "front-neck",
+      "view": "front",
+      "bone": "neck",
+      "path": "characters/anna/0.1.1/front/neck.svg",
+      "sha256": "6f2f5f36c748b802988aca494e6f037a4093262d655d61ad870d3b95ddc97d76",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        -103
+      ],
+      "zIndex": 2,
+      "assetRevision": "0.1.1"
+    },
+    {
+      "id": "front-head",
+      "view": "front",
+      "bone": "head",
+      "path": "characters/anna/0.1.1/front/head.svg",
+      "sha256": "f10d8c60420e631b9aeecc5aa1c2cab5c32f94d4d907fbad8c6e211d5694f4cb",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        -22
+      ],
+      "zIndex": 4,
+      "assetRevision": "0.1.1"
+    },
+    {
+      "id": "front-leftUpperArm",
+      "view": "front",
+      "bone": "leftUpperArm",
+      "path": "characters/anna/0.1.0/front/leftUpperArm.svg",
+      "sha256": "c89033f4ff7490efd3f8bc9d2eff69a2e557a632ac7eb0079f2045502cc953a2",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        -50,
+        -78
+      ],
+      "zIndex": 3,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftForearm",
+      "view": "front",
+      "bone": "leftForearm",
+      "path": "characters/anna/0.1.0/front/leftForearm.svg",
+      "sha256": "2eec9ec63d2323fdfba2f9b5a7396d111d6a7b4ed02f67df8afee9f525e758ab",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        67
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftHand",
+      "view": "front",
+      "bone": "leftHand",
+      "path": "characters/anna/0.1.0/front/leftHand.svg",
+      "sha256": "47b4053d66903bdfef5c6a58c3449d93415acbfcf84aa14b9dede27bf9656b7d",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        55
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightUpperArm",
+      "view": "front",
+      "bone": "rightUpperArm",
+      "path": "characters/anna/0.1.0/front/rightUpperArm.svg",
+      "sha256": "61f505d9c6f68a3204cf6fa6bd2972423927f281c29a4674623b2d2657d29095",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        50,
+        -78
+      ],
+      "zIndex": 3,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightForearm",
+      "view": "front",
+      "bone": "rightForearm",
+      "path": "characters/anna/0.1.0/front/rightForearm.svg",
+      "sha256": "26d15db31216399d48abd6207129cc2c89503c09ced212034ef50005772b1e1b",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        67
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightHand",
+      "view": "front",
+      "bone": "rightHand",
+      "path": "characters/anna/0.1.0/front/rightHand.svg",
+      "sha256": "2789cfa4b6f8bf6755f4a3dbd8d2c3e75d54cdd51b00aae5d2dea21b002f7179",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        55
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftThigh",
+      "view": "front",
+      "bone": "leftThigh",
+      "path": "characters/anna/0.1.0/front/leftThigh.svg",
+      "sha256": "cbb5ed0afdea216ccce1eaec61eeefd4271d9f33694d61cd12b591e187619430",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        -38,
+        82
+      ],
+      "zIndex": -2,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftShin",
+      "view": "front",
+      "bone": "leftShin",
+      "path": "characters/anna/0.1.0/front/leftShin.svg",
+      "sha256": "1830d06501eb2e6e4544c21f0eee5326697549840e72f234d18aa37b20349b29",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        96
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-leftFoot",
+      "view": "front",
+      "bone": "leftFoot",
+      "path": "characters/anna/0.1.0/front/leftFoot.svg",
+      "sha256": "f840ea5e6646d4103acbb7ff5a5bdf366cd2d0bb572b21a0c9c330f575e24a4b",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        93
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightThigh",
+      "view": "front",
+      "bone": "rightThigh",
+      "path": "characters/anna/0.1.0/front/rightThigh.svg",
+      "sha256": "9ce9442e3a3a172d7a21c8f2e70e0ee0ebd45673a87dca113d50de70546cfa63",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        38,
+        82
+      ],
+      "zIndex": -2,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightShin",
+      "view": "front",
+      "bone": "rightShin",
+      "path": "characters/anna/0.1.0/front/rightShin.svg",
+      "sha256": "38cd9b4ed031eadfe91537848c282f09b32e42fceb0a9a50aba0d78796e5dde4",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        96
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "front-rightFoot",
+      "view": "front",
+      "bone": "rightFoot",
+      "path": "characters/anna/0.1.0/front/rightFoot.svg",
+      "sha256": "684b8ef73c44911f54667088b1844daec1e9c3adc6bd0ba6dba1329023892615",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        93
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-torso",
+      "view": "side",
+      "bone": "torso",
+      "path": "characters/anna/0.1.1/side/torso.svg",
+      "sha256": "5152f76b35a2ff53f62828892a2f2e9a2e40594f066f37629cd6bd4234c7b49a",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "zIndex": 0,
+      "assetRevision": "0.1.1"
+    },
+    {
+      "id": "side-neck",
+      "view": "side",
+      "bone": "neck",
+      "path": "characters/anna/0.1.1/side/neck.svg",
+      "sha256": "a2063b9921bc6fe77d855438ba21bed987fdd0806c95171295862a61501a308b",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        -103
+      ],
+      "zIndex": 2,
+      "assetRevision": "0.1.1"
+    },
+    {
+      "id": "side-head",
+      "view": "side",
+      "bone": "head",
+      "path": "characters/anna/0.1.0/side/head.svg",
+      "sha256": "f16934d30292880663718805181d04aab1d7e397f629bb91837f4b134e9be4c8",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        -22
+      ],
+      "zIndex": 4,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftUpperArm",
+      "view": "side",
+      "bone": "leftUpperArm",
+      "path": "characters/anna/0.1.0/side/leftUpperArm.svg",
+      "sha256": "af128c0f1e051676f18bd193088ddf3861aac7af01543473e4f9b85704a75f8c",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        -9,
+        -78
+      ],
+      "zIndex": -4,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftForearm",
+      "view": "side",
+      "bone": "leftForearm",
+      "path": "characters/anna/0.1.0/side/leftForearm.svg",
+      "sha256": "5b48504ed09c6797f65cc250a52e6b32b209737805d17a064b4885ba5be5a993",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        67
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftHand",
+      "view": "side",
+      "bone": "leftHand",
+      "path": "characters/anna/0.1.0/side/leftHand.svg",
+      "sha256": "91f7241eb97c05d5f56d52a7eb41a6f30e50bfb5943c1c02884c0db1dc47a079",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        55
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightUpperArm",
+      "view": "side",
+      "bone": "rightUpperArm",
+      "path": "characters/anna/0.1.0/side/rightUpperArm.svg",
+      "sha256": "fe87b52ad413cc523cef83555da9d04f45bd6938251a6359a1e578605469f4c1",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        9,
+        -78
+      ],
+      "zIndex": 3,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightForearm",
+      "view": "side",
+      "bone": "rightForearm",
+      "path": "characters/anna/0.1.0/side/rightForearm.svg",
+      "sha256": "c97d13690caf734149bf8d1fb3d620009a8fe6e4f50e51685e2e84d1b93aadc5",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        67
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightHand",
+      "view": "side",
+      "bone": "rightHand",
+      "path": "characters/anna/0.1.0/side/rightHand.svg",
+      "sha256": "fe99ba8d85aa8b2b009779e8f4cb6711c9d1a15f7b1a02ca3e3e9990e50955d6",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        55
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftThigh",
+      "view": "side",
+      "bone": "leftThigh",
+      "path": "characters/anna/0.1.0/side/leftThigh.svg",
+      "sha256": "012eb31d44e836c2d2df5427e8144aff3a2c9a4ca0e8f800debf49c81ed922c5",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        -10,
+        82
+      ],
+      "zIndex": -5,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftShin",
+      "view": "side",
+      "bone": "leftShin",
+      "path": "characters/anna/0.1.0/side/leftShin.svg",
+      "sha256": "fa433bd87365339c07ef6da9cc8105f7123b0d01fd896743016fe77adce6b452",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        96
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-leftFoot",
+      "view": "side",
+      "bone": "leftFoot",
+      "path": "characters/anna/0.1.0/side/leftFoot.svg",
+      "sha256": "9374ea83f1878ef538aa97bf7437cf8095790ea27703d3e912200bcf43f5c9bd",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        93
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightThigh",
+      "view": "side",
+      "bone": "rightThigh",
+      "path": "characters/anna/0.1.0/side/rightThigh.svg",
+      "sha256": "9e41dbf1824d9713d1d5f1d3c40fc2af35b0d976c0bcfb0e53f4d8d56b6c49f7",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        11,
+        82
+      ],
+      "zIndex": -2,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightShin",
+      "view": "side",
+      "bone": "rightShin",
+      "path": "characters/anna/0.1.0/side/rightShin.svg",
+      "sha256": "e01a240790f7e4ea8903543f1c3671cb2820084cfd58b3ed3bcf322b63787093",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        96
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    },
+    {
+      "id": "side-rightFoot",
+      "view": "side",
+      "bone": "rightFoot",
+      "path": "characters/anna/0.1.0/side/rightFoot.svg",
+      "sha256": "b34fcec257d221f4a981b5f8758d37b4753861e6842d06c13a9d482715cbba4e",
+      "width": 400,
+      "height": 650,
+      "pivot": [
+        200,
+        325
+      ],
+      "offset": [
+        0,
+        93
+      ],
+      "zIndex": 1,
+      "assetRevision": "0.1.0"
+    }
+  ]
+}

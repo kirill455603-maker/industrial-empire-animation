@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "publicationApproved": false,
+  "policySource": "https://github.com/OHF-Voice/piper1-gpl/blob/v1.9.1/docs/LICENSING.md",
+  "chainSource": "https://github.com/OHF-Voice/piper1-gpl/blob/v1.9.1/docs/COMMERCIAL_USE.md",
+  "voices": {
+    "dima": {
+      "voice": "ru_RU-dmitri-medium",
+      "base": "hifi_tts_92",
+      "datasetLicense": "CC0-1.0",
+      "datasetURL": "https://github.com/OHF-Voice/voice-datasets",
+      "baseDataset": "Hi-Fi Multi-Speaker English TTS Dataset",
+      "baseReader": "Cori Samuel (reader 92)",
+      "baseLicense": "CC-BY-4.0",
+      "baseURL": "https://www.openslr.org/109/",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true
+    },
+    "petrovich": {
+      "voice": "ru_RU-denis-medium",
+      "base": "rdh",
+      "datasetLicense": "CC0-1.0",
+      "datasetURL": "https://github.com/OHF-Voice/voice-datasets",
+      "baseDataset": "Dutch Flemish TTS dataset (RDH)",
+      "baseLicense": "CC0-1.0",
+      "baseURL": "https://github.com/r-dh/dutch-vl-tts",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false
+    }
+  },
+  "limitations": [
+    "Dataset licensing is not an explicit license grant for the model weights or synthesized output.",
+    "Full source attribution metadata, trainer permissions and applicable voice/personality rights must be reviewed before external publication."
+  ]
+}
