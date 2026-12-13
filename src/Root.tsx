@@ -1,3 +1,4 @@
+import {VoiceMatrix,type VoiceMatrixProps} from './v2/library/VoiceMatrix';
 import {WarehouseProbe} from './v2/library/WarehouseProbe';
 import type {WarehouseProbeProps} from './v2/library/WarehouseProbe';
 import {LibraryReview} from './v2/library/LibraryReview';
@@ -26,6 +27,7 @@ import {END_CARD} from './v2/end-card.mjs';
 
 export const Root = () => (
   <>
+  <Composition id="V2VoiceMatrix" component={VoiceMatrix} width={540} height={960} fps={30} durationInFrames={930} defaultProps={{clips:[] as VoiceMatrixProps["clips"]}}/>
   <Composition id="V2WarehouseProbe" component={WarehouseProbe} width={540} height={960} fps={30} durationInFrames={240} defaultProps={{frames:[] as WarehouseProbeProps["frames"]}}/>
   <Composition id="V2LibraryReview" component={LibraryReview} width={1080} height={1920} fps={30} durationInFrames={182}/>
   <Composition id="V2WarehouseReview" component={WarehouseReview} width={1080} height={1920} fps={30} durationInFrames={reviewDuration}/>

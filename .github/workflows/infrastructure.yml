@@ -34,6 +34,9 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" == *"[voice-matrix]"* ]]; then
+            echo "voice_matrix=true" >> "$GITHUB_OUTPUT"
+          fi
           if [[ "$subject" == *"[warehouse-probe]"* ]]; then
             echo "warehouse_probe=true" >> "$GITHUB_OUTPUT"
           fi
@@ -186,6 +189,28 @@ jobs:
           test "$(find out/warehouse-probe -name '*.png' | wc -l)" = 13
           cp "$folder/excerpt.wav" out/warehouse-probe/excerpt.wav
           sha256sum out/warehouse-probe/preview.mp4 out/warehouse-probe/excerpt.wav out/warehouse-probe/props.json out/warehouse-probe/*.png > out/warehouse-probe/SHA256SUMS
+      - name: Render V2.7 eight-character voice matrix
+        if: steps.qwen_request.outputs.voice_matrix == 'true'
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          folder="$(mktemp -d)"
+          trap 'rm -rf "$folder"' EXIT
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16672023578/zip" > "$folder/speech.zip"
+          unset GH_TOKEN
+          mkdir -p out/voice-matrix
+          python3 scripts/library-voice-matrix.py "$folder/speech.zip" out/voice-matrix
+          npx --no-install remotion render src/index.ts V2VoiceMatrix "$folder/video.mp4" --props=out/voice-matrix/props.json --codec=h264 --crf=18 --concurrency=2
+          ffmpeg -v error -y -i "$folder/video.mp4" -i out/voice-matrix/speech.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -ar 48000 -ac 2 -b:a 192k out/voice-matrix/preview.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/voice-matrix/preview.mp4)" = 930
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 out/voice-matrix/preview.mp4)" = 30/1
+          test "$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 out/voice-matrix/preview.mp4)" = 48000
+          ffmpeg -v error -xerror -i out/voice-matrix/preview.mp4 -f null -
+          ffmpeg -v error -xerror -i out/voice-matrix/preview.mp4 -vf "select='eq(n,36)+eq(n,171)+eq(n,325)+eq(n,414)+eq(n,530)+eq(n,643)+eq(n,761)+eq(n,850)'" -fps_mode vfr out/voice-matrix/frame-%02d.png
+          test "$(find out/voice-matrix -name '*.png' | wc -l)" = 8
+          sha256sum out/voice-matrix/preview.mp4 out/voice-matrix/speech.wav out/voice-matrix/props.json out/voice-matrix/*.png > out/voice-matrix/SHA256SUMS
       - name: Smoke render
         run: timeout 15m npm run render:smoke
       - name: Key frame
