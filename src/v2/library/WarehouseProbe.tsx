@@ -5,6 +5,8 @@ import {Location} from './Location';
 import {Prop} from './Props';
 import {acting,ease,type Viseme,type Mood} from './acting.mjs';
 import type {Role} from './Costume';
+import cast from './cast.json';
+import {warehouseLeftContact} from './contact.mjs';
 
 type ReviewCue={
  sourceFrame:number;shot:number;speaker:Role|null;caption:string;
@@ -15,13 +17,14 @@ export type WarehouseProbeProps={frames:ReviewCue[]};
 
 function Character({role,cue,x,y,scale}:{role:'viktor'|'semenych';cue:ReviewCue;x:number;y:number;scale:number}){
  const active=cue.speaker===role;
- const reach=role==='semenych'&&cue.shot===5?ease((cue.sourceFrame-365)/7)*ease((389-cue.sourceFrame)/4):0;
  const strength=active&&cue.lineStartFrame!==null&&cue.lineEndFrame!==null?
   ease(Math.min((cue.sourceFrame-cue.lineStartFrame)/12,(cue.lineEndFrame-1-cue.sourceFrame)/12)):0;
  const mood:Mood=role==='viktor'?(cue.sourceFrame<240?'confidence':cue.sourceFrame<330?'confused':'annoyed'):(active?'sarcasm':'neutral');
- const pose=acting(role,cue.sourceFrame,mood,reach>0?'question':active&&cue.shot===4?'explain':'rest',reach>0?reach*.38:strength*.65);
+ const pose=acting(role,cue.sourceFrame,mood,active&&cue.shot===4?'explain':'rest',strength*.65);
+ const contact=role==='semenych'&&cue.shot===5&&cue.sourceFrame>365&&cue.sourceFrame<389?
+  warehouseLeftContact(cue.sourceFrame,cue.actions.lid??0,{x,y,scale,width:cast[role].width,bob:pose.motion.bob,bodyTilt:pose.motion.bodyTilt}):undefined;
  return <g transform={`translate(${x} ${y}) scale(${scale})`}>
-  <Worker role={role} protection="shop" {...pose} viseme={cue.mouths[role]??'rest'}/>
+  <Worker role={role} protection="shop" leftContact={contact} {...pose} viseme={cue.mouths[role]??'rest'}/>
  </g>;
 }
 

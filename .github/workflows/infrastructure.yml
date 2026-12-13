@@ -182,8 +182,8 @@ jobs:
           test "$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 out/warehouse-probe/preview.mp4)" = 48000
           test "$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 out/warehouse-probe/preview.mp4)" = 2
           ffmpeg -v error -xerror -i out/warehouse-probe/preview.mp4 -f null -
-          ffmpeg -v error -xerror -i out/warehouse-probe/preview.mp4 -vf "select='eq(n,0)+eq(n,30)+eq(n,89)+eq(n,90)+eq(n,120)+eq(n,179)+eq(n,180)+eq(n,219)+eq(n,222)+eq(n,228)+eq(n,235)+eq(n,239)'" -fps_mode vfr out/warehouse-probe/frame-%02d.png
-          test "$(find out/warehouse-probe -name '*.png' | wc -l)" = 12
+          ffmpeg -v error -xerror -i out/warehouse-probe/preview.mp4 -vf "select='eq(n,0)+eq(n,30)+eq(n,89)+eq(n,90)+eq(n,120)+eq(n,141)+eq(n,179)+eq(n,180)+eq(n,219)+eq(n,222)+eq(n,228)+eq(n,235)+eq(n,239)'" -fps_mode vfr out/warehouse-probe/frame-%02d.png
+          test "$(find out/warehouse-probe -name '*.png' | wc -l)" = 13
           cp "$folder/excerpt.wav" out/warehouse-probe/excerpt.wav
           sha256sum out/warehouse-probe/preview.mp4 out/warehouse-probe/excerpt.wav out/warehouse-probe/props.json out/warehouse-probe/*.png > out/warehouse-probe/SHA256SUMS
       - name: Smoke render

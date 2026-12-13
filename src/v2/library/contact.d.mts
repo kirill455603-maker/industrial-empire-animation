@@ -1,0 +1,9 @@
+export type Point={x:number;y:number};
+export type ContactPose={x:number;y:number;scale:number;width:number;bob:number;bodyTilt:number};
+export type LeftContact={target:Point;blend:number};
+export function crateLidTransform(t:number):string;
+export function crateLidPoint(t:number):Point;
+export function shoulderToWorld(point:Point,pose:ContactPose):Point;
+export function worldToShoulder(point:Point,pose:ContactPose):Point;
+export function contactArmGeometry(target:Point,blend:number):{bend:number;elbow:Point;wrist:Point;path:string};
+export function warehouseLeftContact(frame:number,lid:number,pose:ContactPose):LeftContact;

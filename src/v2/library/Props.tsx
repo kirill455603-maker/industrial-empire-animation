@@ -1,5 +1,6 @@
 import world from './world.json';
 import {ease} from './acting.mjs';
+import {crateLidTransform} from './contact.mjs';
 
 export type Item=keyof typeof world.props;
 const steel='#b4c8c8', rim='#657d80',gold='#e4a948';
@@ -19,7 +20,7 @@ export function Prop({id,progress=1}:{id:Item;progress?:number}){
    <path d="M20 116H260M48 71v99M229 71v99" stroke="#775534"/>
    <rect x="101" y="91" width="80" height="46" fill="#edd6a6"/>
    <path d="M116 107h43m-43 14h24" strokeWidth="4"/>
-   <g transform={'translate(0 '+(-40*(1-t))+') rotate('+(-6*(1-t))+' 140 60)'}>
+   <g transform={crateLidTransform(t)}>
    <rect x="12" y="36" width="256" height="40" rx="5" fill="#d79e60"/><path d="M51 40v31M225 40v31" stroke="#986438"/></g>
   </>,
   pallet:<>{[20,119,216].map(x=><rect key={x} x={x} y="104" width="42" height="44" fill="#a96f43"/>)}<path d="M9 99L58 35H222L271 99V119H9Z" fill="#dea763"/><path d="M9 99H271M41 57H238M25 79H254M9 150H271" fill="none"/></>,

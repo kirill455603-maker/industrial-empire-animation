@@ -9,11 +9,12 @@ import {MOUTHS,type PerformancePose,type GestureId} from './performance.mjs';
 import {shoulderTransform,type ArmSide} from './shoulders.mjs';
 
 import {armGeometry,BODY_WIDTH} from './arm-geometry.mjs';
+import {contactArmGeometry,type LeftContact} from './library/contact.mjs';
 
 const ink=spec.palette.ink;
-const Arm=({side,angle,gesture,cloth,skin}:{side:ArmSide;angle:number;gesture:GestureId;cloth:string;skin:string})=>{
- const g=armGeometry(side,angle,gesture);
- return <g transform={shoulderTransform(side,angle)}>
+const Arm=({side,angle,gesture,cloth,skin,contact}:{side:ArmSide;angle:number;gesture:GestureId;cloth:string;skin:string;contact?:LeftContact})=>{
+ const g=contact?contactArmGeometry(contact.target,contact.blend):armGeometry(side,angle,gesture);
+ return <g transform={shoulderTransform(side,contact?0:angle)}>
  <path d={g.path} fill="none" stroke={ink} strokeWidth={69} strokeLinecap="round" strokeLinejoin="round"/>
  <path d={g.path} fill="none" stroke={cloth} strokeWidth={56} strokeLinecap="round" strokeLinejoin="round"/>
  <g transform={`translate(${g.wrist.x} ${g.wrist.y}) rotate(${g.bend})`}>
@@ -23,7 +24,7 @@ const Arm=({side,angle,gesture,cloth,skin}:{side:ArmSide;angle:number;gesture:Ge
  </g>
  </g>;
 };
-export const Worker=({older=false,expression,motion,role,protection='none',viseme,ironic=false}:{role?:Role;protection?:Protection;viseme?:Viseme;ironic?:boolean;older?:boolean;expression?:ExpressionId;motion?:PerformancePose})=>{
+export const Worker=({older=false,expression,motion,role,protection='none',viseme,ironic=false,leftContact}:{leftContact?:LeftContact;role?:Role;protection?:Protection;viseme?:Viseme;ironic?:boolean;older?:boolean;expression?:ExpressionId;motion?:PerformancePose})=>{
  const profile=role?cast[role]:null;
  const custom=role&&role!=='dima'&&role!=='petrovich'?role:null;
  if(role)older=role==='petrovich';
@@ -35,7 +36,7 @@ export const Worker=({older=false,expression,motion,role,protection='none',visem
  return <g stroke={ink} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" transform={motion?`translate(0 ${motion.bob}) rotate(${motion.bodyTilt} 225 650)`:undefined}>
  <g transform={`translate(223 0) scale(${profile?.width??BODY_WIDTH[older?'petrovich':'dima']} 1) translate(-223 0)`}>
  <path d={older?"M112 343 Q136 328 171 330 L278 329 Q313 331 335 349 Q355 380 348 459 L363 650 Q224 681 85 650 L99 462 Q96 383 112 343Z":"M112 343 Q136 328 171 330 L278 329 Q313 331 335 349 Q355 380 345 459 L344 650 Q224 676 104 650 L102 462 Q96 383 112 343Z"} fill={cloth}/>
- <Arm side="left" angle={motion?.leftArm??0} gesture={motion?.gesture??"rest"} cloth={role==='semenych'?'#879287':cloth} skin={skin}/>
+ <Arm side="left" contact={leftContact} angle={motion?.leftArm??0} gesture={motion?.gesture??"rest"} cloth={role==='semenych'?'#879287':cloth} skin={skin}/>
  <Arm side="right" angle={motion?.rightArm??0} gesture={motion?.gesture??"rest"} cloth={role==='semenych'?'#879287':cloth} skin={skin}/>
  {custom?<Clothes role={custom}/>:<><path d="M164 331 L221 395 L282 331 M220 396 L223 650" fill="none"/>
  <path d="M160 465 L204 469 L204 518 L160 514Z M247 469 L289 465 L290 514 L247 518Z" fill={older?'#52655e':'#476a81'} strokeWidth={4}/></>}
