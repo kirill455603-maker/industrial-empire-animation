@@ -1,0 +1,55 @@
+{
+  "version": "2.7.0",
+  "medium": "SVG",
+  "provenance": "Industrial Empire · original procedural drawings",
+  "publicationApproved": false,
+  "views": [
+    "front",
+    "side"
+  ],
+  "planes": [
+    "rear",
+    "middle",
+    "front"
+  ],
+  "locations": {
+    "yard": "Проходная",
+    "warehouse": "Склад сырья",
+    "machining": "Механический цех",
+    "assembly": "Сборочный цех",
+    "quality": "Отдел контроля качества",
+    "accounts": "Бухгалтерия"
+  },
+  "machines": {
+    "lathe": "16К20",
+    "vertical": "1512",
+    "mill": "6Р12",
+    "press": "Гидравлический пресс",
+    "crane": "Мостовой кран"
+  },
+  "props": {
+    "blank": "Заготовка",
+    "shaft": "Деталь",
+    "defect": "Брак",
+    "crate": "Ящик",
+    "pallet": "Поддон",
+    "cart": "Тележка",
+    "panel": "Пульт",
+    "watch": "Часы",
+    "drawing": "Чертёж",
+    "caliper": "Штангенциркуль",
+    "bills": "Документы",
+    "calculator": "Калькулятор"
+  },
+  "placement": {
+    "machining": [
+      "lathe",
+      "vertical",
+      "mill"
+    ],
+    "assembly": [
+      "press",
+      "crane"
+    ]
+  }
+}

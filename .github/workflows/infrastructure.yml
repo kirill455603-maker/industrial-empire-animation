@@ -33,7 +33,13 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
-          if [[ "$subject" == *"[verify-ci112]"* ]]; then
+          if [[ "$subject" == *"[library-review]"* ]]; then
+            echo "library_review=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ "$subject" == *"[director-lines]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+            echo "mode=director" >> "$GITHUB_OUTPUT"
+          elif [[ "$subject" == *"[verify-ci112]"* ]]; then
             echo "verify_ci112=true" >> "$GITHUB_OUTPUT"
           elif [[ "$subject" == *"[cast-design]"* ]]; then
             echo "requested=true" >> "$GITHUB_OUTPUT"
@@ -88,6 +94,19 @@ jobs:
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_svg_xml.py
           python3 scripts/check-svg-xml.py
+      - name: Render V2.7 asset matrices and motion
+        if: steps.qwen_request.outputs.library_review == 'true'
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          mkdir -p out/library
+          node scripts/library-index.mjs
+          python3 scripts/library_sound.py
+          npx --no-install remotion render src/index.ts V2LibraryReview out/library/matrix.mp4 --codec=h264 --crf=13 --concurrency=2
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/library/matrix.mp4)" = 182
+          ffmpeg -v error -xerror -i out/library/matrix.mp4 -vf "select='lt(n,7)+eq(n,22)+eq(n,82)+eq(n,151)+eq(n,181)'" -fps_mode vfr out/library/frame-%02d.png
+          test "$(find out/library -name '*.png' | wc -l)" = 11
+          sha256sum out/library/*.mp4 out/library/*.png > out/library/SHA256SUMS
       - name: Smoke render
         run: timeout 15m npm run render:smoke
       - name: Key frame
@@ -349,10 +368,13 @@ jobs:
           git diff --exit-code -- package-lock.json
 
   qwen-cpu-probe:
+    permissions:
+      contents: read
+      actions: read
     needs: smoke
     if: ${{ needs.smoke.outputs.qwen_requested == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 24
     env:
       PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -364,6 +386,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: needs.smoke.outputs.qwen_mode == 'director'
+        with:
+          name: v2-qwen-cpu-probe
+          path: out/design
+          github-token: ${{ github.token }}
+          run-id: 49095624972
       - name: Install isolated CPU runtime
         run: |
           mkdir -p out/v2-qwen-probe
@@ -379,6 +408,14 @@ jobs:
           timeout 3m "$py" -m pip install --no-cache-dir --disable-pip-version-check "qwen-tts==0.1.1" "torch==2.8.0+cpu" "torchaudio==2.8.0+cpu"
           "$py" -m pip check
           "$py" -m pip freeze > out/v2-qwen-probe/runtime-versions.txt
+      - name: Retake only the two rejected design samples
+        if: needs.smoke.outputs.qwen_mode == 'director'
+        env:
+          QWEN_PROBE_MODE: repair
+        run: |
+          export HF_HOME="$(mktemp -d "$RUNNER_TEMP/design.XXXXXXXX")"
+          timeout 6m "$RUNNER_TEMP/ie-qwen/bin/python" -u scripts/v2-qwen-probe.py
+          python3 -c 'import os,shutil; shutil.rmtree(os.environ["HF_HOME"])'
       - name: Generate Russian dialogue and measure resources
         env:
           HF_HOME: ${{ runner.temp }}/ie-qwen-hf

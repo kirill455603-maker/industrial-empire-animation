@@ -24,7 +24,7 @@ const Wall=()=> <g>
  </g>;
 
 // Original stylized conventional lathe. Stationary silhouette only; not an engineering drawing.
-const Lathe=()=> <g stroke="#465b56" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+export const Lathe=()=> <g stroke="#465b56" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
  <path d="M38 300H963L946 346H56Z" fill="#596e68"/>
  <path d="M70 346H271V470H58Z M746 346H927L946 470H734Z" fill="#6a8176"/>
  <path d="M91 376H244V439H86Z M767 376H903V439H760Z" fill="#7f9488" strokeWidth="5"/>

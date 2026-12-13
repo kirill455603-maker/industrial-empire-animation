@@ -130,7 +130,7 @@ def wave_stats(path):
             "lastSamplePCM16": data[-1],
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
-def designed_voices():
+def designed_voices(repair=False):
     """One original Russian take per fictional role. Never uses preset or speaker audio."""
     import re
     from huggingface_hub import HfApi
@@ -140,7 +140,14 @@ def designed_voices():
     if len(cast) != 8 or len(lines) != 14 or set(cast) != {l["actor"] for l in lines}:
         raise ValueError("Incomplete pilot cast")
     model = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
-    revision = HfApi().model_info(model).sha
+    if repair:
+        revision = json.loads((library/"design-lock.json").read_text())["revision"]
+        patches = json.loads((library/"retakes.json").read_text())
+        if set(patches) != {"dima", "anna"}:
+            raise ValueError("Invalid retake scope")
+        cast = {actor: {"voice": voice} for actor, voice in patches.items()}
+    else:
+        revision = HfApi().model_info(model).sha
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Missing VoiceDesign revision")
     beats = []
@@ -153,11 +160,49 @@ def designed_voices():
     return model, revision, beats
 
 
+def director_lines(folder):
+    """Reuse only a digest-pinned synthetic voice created by the project's design job."""
+    import re
+    from huggingface_hub import HfApi
+    library = ROOT / "src/v2/library"
+    lock = json.loads((library/"design-lock.json").read_text())
+    lines = json.loads((library/"pilot-lines.json").read_text())
+    src = json.loads((folder/"report.json").read_text())
+    if (src["mode"] != "design" or src["status"] != "TECHNICAL_PROBE_COMPLETE"
+            or src["model"] != "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+            or str(src["runId"]) != str(lock["runId"]) or src["sourceCommit"] != lock["commit"]
+            or src["revision"] != lock["revision"]
+            or hashlib.sha256((folder/"MODEL_CARD.md").read_bytes()).hexdigest() != lock["modelCardSHA256"]):
+        raise ValueError("Invalid design source")
+    ref, = [s for s in src["samples"] if s["actor"] == "viktor"]
+    if ref["file"] != "01-viktor.wav" or ref["text"] != lines[0]["text"] or ref["index"] != 1:
+        raise ValueError("Unexpected director reference")
+    path = folder / ref["file"]
+    digest = wave_stats(path)["sha256"]
+    if digest != ref["sha256"] or digest != lock["takes"]["viktor"]:
+        raise ValueError("Director reference changed")
+    model = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+    revision = HfApi().model_info(model).sha
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("Missing Base revision")
+    beats = [{**line, "seed": 272000 + line["index"], "referenceSHA256": digest}
+             for line in lines[1:] if line["actor"] == "viktor"]
+    if len(beats) != 6:
+        raise ValueError("Expected six director follow-ups")
+    return model, revision, beats, path, ref["text"]
+
+
 def main():
+    global OUT
+    if os.environ.get("QWEN_PROBE_MODE") == "repair":
+        OUT = OUT / "retakes"
     OUT.mkdir(parents=True, exist_ok=True)
     spec = json.loads((ROOT/"src/v2/style-probe.json").read_text(encoding="utf-8"))
     mode = os.environ.get("QWEN_PROBE_MODE", "baseline")
-    model_id, revision, beats = designed_voices() if mode == "design" else probe_config(mode, spec)
+    if mode == "director":
+        model_id, revision, beats, ref_path, ref_text = director_lines(ROOT/"out/design")
+    else:
+        model_id, revision, beats = designed_voices(mode == "repair") if mode in ("design","repair") else probe_config(mode, spec)
     report = {"schemaVersion": 1, "status": "RUNNING", "publicationApproved": False,
               "rightsReview": "pending", "qualityReview": "pending",
               "alignment": "unavailable", "mode": mode, "model": model_id, "revision": revision, "prosodyReview": "pending",
@@ -207,13 +252,20 @@ def main():
         report["loadSeconds"] = round(time.monotonic()-load_started, 3)
         report["phase"] = "synthesis"
         save()
+        if mode == "director":
+            with torch.inference_mode():
+                prompt = model.create_voice_clone_prompt(ref_audio=str(ref_path), ref_text=ref_text)
         for beat in beats:
             torch.manual_seed(beat.get("seed",20261212+beat["index"]))
             before = time.monotonic()
             with torch.inference_mode():
-                if mode == "design":
+                if mode in ("design","repair"):
                     wavs, sr = model.generate_voice_design(
                         text=beat["text"], language="Russian", instruct=beat["instruct"],
+                        max_new_tokens=128)
+                elif mode == "director":
+                    wavs, sr = model.generate_voice_clone(
+                        text=beat["text"], language="Russian", voice_clone_prompt=prompt,
                         max_new_tokens=128)
                 else:
                     wavs, sr = model.generate_custom_voice(text=beat["text"], language="Russian",

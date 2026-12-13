@@ -1,3 +1,4 @@
+import {LibraryReview} from './v2/library/LibraryReview';
 import {WarehouseReview,reviewDuration} from './v2/WarehouseReview';
 import {Composition} from 'remotion';
 import {Smoke} from './Smoke';
@@ -23,6 +24,7 @@ import {END_CARD} from './v2/end-card.mjs';
 
 export const Root = () => (
   <>
+  <Composition id="V2LibraryReview" component={LibraryReview} width={1080} height={1920} fps={30} durationInFrames={182}/>
   <Composition id="V2WarehouseReview" component={WarehouseReview} width={1080} height={1920} fps={30} durationInFrames={reviewDuration}/>
   <Composition id="V2EndCard" component={V2EndCard} width={END_CARD.width} height={END_CARD.height} fps={END_CARD.fps} durationInFrames={END_CARD.duration}/>
   <Composition id="V2WorkshopSheet" component={V2WorkshopSheet} width={1080} height={1920} fps={30} durationInFrames={1}/>
