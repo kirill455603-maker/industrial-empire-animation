@@ -1,0 +1,35 @@
+{
+  "status": "REVIEW_PENDING",
+  "publicationApproved": false,
+  "alignmentArtifact": 16669849603,
+  "reportSHA256": "0e8e3d77b1ecb3bc4c37ff572a46e982767353503766428c1ea603e6f6c259ec",
+  "lines": [
+    {
+      "index": 2,
+      "gridSHA256": "6b5d346f35daed881b82754ac0aed92c4eee98c1c0402795de77f7205ec9995b",
+      "captionWindows": [
+        {
+          "startFrame": 152,
+          "endFrame": 207,
+          "text": "Материалы всегда в наличии."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "gridSHA256": "954acd7423ee4e959126f3fc5ae91ac58f9cfcbe4c23ef34836a3141a0161fef",
+      "captionWindows": [
+        {
+          "startFrame": 241,
+          "endFrame": 279,
+          "text": "На складе есть."
+        },
+        {
+          "startFrame": 291,
+          "endFrame": 325,
+          "text": "Но не для вас."
+        }
+      ]
+    }
+  ]
+}

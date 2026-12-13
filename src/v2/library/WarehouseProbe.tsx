@@ -15,10 +15,11 @@ export type WarehouseProbeProps={frames:ReviewCue[]};
 
 function Character({role,cue,x,y,scale}:{role:'viktor'|'semenych';cue:ReviewCue;x:number;y:number;scale:number}){
  const active=cue.speaker===role;
+ const reach=role==='semenych'&&cue.shot===5?ease((cue.sourceFrame-365)/7)*ease((389-cue.sourceFrame)/4):0;
  const strength=active&&cue.lineStartFrame!==null&&cue.lineEndFrame!==null?
   ease(Math.min((cue.sourceFrame-cue.lineStartFrame)/12,(cue.lineEndFrame-1-cue.sourceFrame)/12)):0;
  const mood:Mood=role==='viktor'?(cue.sourceFrame<240?'confidence':cue.sourceFrame<330?'confused':'annoyed'):(active?'sarcasm':'neutral');
- const pose=acting(role,cue.sourceFrame,mood,active&&cue.shot===4?'explain':'rest',strength*.65);
+ const pose=acting(role,cue.sourceFrame,mood,reach>0?'question':active&&cue.shot===4?'explain':'rest',reach>0?reach*.38:strength*.65);
  return <g transform={`translate(${x} ${y}) scale(${scale})`}>
   <Worker role={role} protection="shop" {...pose} viseme={cue.mouths[role]??'rest'}/>
  </g>;
@@ -45,9 +46,17 @@ export function WarehouseProbe({frames}:WarehouseProbeProps){
  return <AbsoluteFill style={{background:'#9eada4'}}>
   <svg width="100%" height="100%" viewBox="0 0 1080 1920">
    <Location place="warehouse" frame={cue.sourceFrame} pan={0}
-    items={<g transform={cue.shot===5?'translate(270 1360) scale(1.9)':'translate(382 1410) scale(1.12)'}>
-      <Prop id="crate" progress={cue.actions.lid??0}/>
-    </g>}>
+    items={<>
+      <g stroke="#493b30" strokeWidth="9" strokeLinejoin="round">
+        <path d="M25 1214H1055L1120 1350H-40Z" fill="#c49863"/>
+        <path d="M-40 1350H1120V1920H-40Z" fill="#8c694d"/>
+        <path d="M-40 1350H1120V1395H-40Z" fill="#dfb47b"/>
+        <path d="M20 1505H1060M20 1790H1060" stroke="#674e3e" opacity=".52"/>
+      </g>
+      <g transform={cue.shot===5?'translate(462 1136) scale(1.22)':'translate(396 1160) scale(1.08)'}>
+        <Prop id="crate" progress={cue.actions.lid??0}/>
+      </g>
+    </>}>
     {close?<Character role="semenych" cue={cue} x={209} y={408} scale={1.42}/>:<>
      <Character role="viktor" cue={cue} x={60} y={630} scale={1.04}/>
      <Character role="semenych" cue={cue} x={570} y={630} scale={1.04}/>

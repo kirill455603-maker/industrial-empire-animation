@@ -51,6 +51,16 @@ export function compileReviewFrames(spec){
      !Array.isArray(line.mouthFrames)||line.mouthFrames.length!==line.endFrame-line.startFrame||
      line.mouthFrames.some(m=>!mouths.has(m)))throw Error('Invalid speech track');
   if(!cast.includes(line.actor))throw Error('Unknown actor in speech');
+  if(line.captionWindows!==undefined){
+   if(!Array.isArray(line.captionWindows)||!line.captionWindows.length)throw Error('Invalid caption windows');
+   let captionEnd=line.startFrame;
+   for(const cue of line.captionWindows){
+    if(!range(cue)||cue.startFrame<line.startFrame||cue.endFrame>line.endFrame||
+       cue.startFrame<captionEnd||typeof cue.text!=='string'||!cue.text.trim())throw Error('Invalid caption window');
+    captionEnd=cue.endFrame;
+   }
+   if(line.captionWindows.map(c=>c.text).join(' ')!==line.text)throw Error('Invalid caption text');
+  }
   if(line.startFrame<last)throw Error('Overlap in speech');
   if(lineIds.has(line.index))throw Error('Duplicate speech line');
   last=line.endFrame;lineIds.add(line.index);
@@ -64,7 +74,7 @@ export function compileReviewFrames(spec){
  return Array.from({length:endFrame-startFrame},(_,i)=>{
   const sourceFrame=startFrame+i,shot=shots.find(x=>x.startFrame<=sourceFrame&&sourceFrame<x.endFrame);
   const line=lines.find(x=>x.startFrame<=sourceFrame&&sourceFrame<x.endFrame);
-  return {sourceFrame,shot:shot.index,speaker:line?.actor??null,caption:line?.text??'',
+  return {sourceFrame,shot:shot.index,speaker:line?.actor??null,caption:line?.captionWindows===undefined?(line?.text??''):(line.captionWindows.find(c=>c.startFrame<=sourceFrame&&sourceFrame<c.endFrame)?.text??''),
    lineStartFrame:line?.startFrame??null,lineEndFrame:line?.endFrame??null,
    mouths:Object.fromEntries(cast.map(actor=>[actor,line?.actor===actor?line.mouthFrames[sourceFrame-line.startFrame]:'rest'])),
    actions:Object.fromEntries(actions.map(x=>[x.id,Math.max(0,Math.min(1,(sourceFrame-x.startFrame)/(x.endFrame-x.startFrame)))]))};
