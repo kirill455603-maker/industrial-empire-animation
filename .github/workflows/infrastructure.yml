@@ -34,6 +34,9 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           subject="$(git show -s --format=%s "$PR_HEAD_SHA")"
+          if [[ "$subject" == *"[warehouse-probe]"* ]]; then
+            echo "warehouse_probe=true" >> "$GITHUB_OUTPUT"
+          fi
           if [[ "$subject" == *"[library-mix]"* ]]; then
             echo "library_mix=true" >> "$GITHUB_OUTPUT"
           fi
@@ -157,6 +160,32 @@ jobs:
           ffmpeg -v error -xerror -i out/library/matrix.mp4 -vf "select='lt(n,7)+eq(n,22)+eq(n,82)+eq(n,151)+eq(n,181)'" -fps_mode vfr out/library/frame-%02d.png
           test "$(find out/library -name '*.png' | wc -l)" = 11
           sha256sum out/library/*.mp4 out/library/*.png > out/library/SHA256SUMS
+      - name: Render synchronized V2.7 warehouse probe
+        if: steps.qwen_request.outputs.warehouse_probe == 'true'
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          folder="$(mktemp -d)"
+          trap 'rm -rf "$folder"' EXIT
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16672023578/zip" > "$folder/speech.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16673881798/zip" > "$folder/mix.zip"
+          unset GH_TOKEN
+          mkdir -p out/warehouse-probe
+          python3 scripts/library-warehouse-source.py "$folder/speech.zip" "$folder/mix.zip" "$folder"
+          node scripts/library-warehouse-probe.mjs "$folder/timeline.json" out/warehouse-probe/props.json
+          npx --no-install remotion render src/index.ts V2WarehouseProbe "$folder/video.mp4" --props=out/warehouse-probe/props.json --codec=h264 --crf=18 --concurrency=2
+          ffmpeg -v error -y -i "$folder/video.mp4" -i "$folder/excerpt.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k out/warehouse-probe/preview.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/warehouse-probe/preview.mp4)" = 240
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 out/warehouse-probe/preview.mp4)" = 30/1
+          test "$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 out/warehouse-probe/preview.mp4)" = 48000
+          test "$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 out/warehouse-probe/preview.mp4)" = 2
+          ffmpeg -v error -xerror -i out/warehouse-probe/preview.mp4 -f null -
+          ffmpeg -v error -xerror -i out/warehouse-probe/preview.mp4 -vf "select='eq(n,0)+eq(n,30)+eq(n,89)+eq(n,90)+eq(n,120)+eq(n,179)+eq(n,180)+eq(n,219)+eq(n,222)+eq(n,228)+eq(n,235)+eq(n,239)'" -fps_mode vfr out/warehouse-probe/frame-%02d.png
+          test "$(find out/warehouse-probe -name '*.png' | wc -l)" = 12
+          cp "$folder/excerpt.wav" out/warehouse-probe/excerpt.wav
+          sha256sum out/warehouse-probe/preview.mp4 out/warehouse-probe/excerpt.wav out/warehouse-probe/props.json out/warehouse-probe/*.png > out/warehouse-probe/SHA256SUMS
       - name: Smoke render
         run: timeout 15m npm run render:smoke
       - name: Key frame

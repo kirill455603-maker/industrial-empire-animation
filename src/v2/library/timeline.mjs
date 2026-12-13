@@ -26,3 +26,47 @@ export function compileTimeline(takes){
  });
  return {schemaVersion:1,status:'REVIEW_PENDING',publicationApproved:false,fps:FPS,sampleRate:RATE,frames:1800,scenes,shots,lines};
 }
+
+/** Review-only excerpt. Half-open intervals share the source frame clock. */
+export function compileReviewFrames(spec){
+ if(!spec||typeof spec!=='object')throw Error('Invalid review specification');
+ const {startFrame,endFrame,actors:cast,shots,lines,actions}=spec;
+ const integer=n=>Number.isSafeInteger(n);
+ const range=x=>x&&integer(x.startFrame)&&integer(x.endFrame)&&x.startFrame>=startFrame&&x.endFrame<=endFrame&&x.startFrame<x.endFrame;
+ if(!integer(startFrame)||!integer(endFrame)||startFrame<0||endFrame<=startFrame||endFrame>1800||
+    !Array.isArray(cast)||!cast.length||!Array.isArray(shots)||!shots.length||!Array.isArray(lines)||!Array.isArray(actions))throw Error('Invalid review clock');
+ if(new Set(cast).size!==cast.length)throw Error('Duplicate actor');
+ if(cast.some(x=>!actors.includes(x)))throw Error('Unknown actor');
+ let last=startFrame;const shotIds=new Set();
+ for(const shot of shots){
+  if(!range(shot)||!integer(shot.index)||shot.index<1)throw Error('Invalid shot');
+  if(shotIds.has(shot.index))throw Error('Duplicate shot');
+  if(shot.startFrame!==last)throw Error('Gap or Overlap in shots');
+  last=shot.endFrame;shotIds.add(shot.index);
+ }
+ if(last!==endFrame)throw Error('Gap at end of shots');
+ last=startFrame;const lineIds=new Set();
+ for(const line of lines){
+  if(!range(line)||!integer(line.index)||line.index<1||typeof line.text!=='string'||!line.text.trim()||
+     !Array.isArray(line.mouthFrames)||line.mouthFrames.length!==line.endFrame-line.startFrame||
+     line.mouthFrames.some(m=>!mouths.has(m)))throw Error('Invalid speech track');
+  if(!cast.includes(line.actor))throw Error('Unknown actor in speech');
+  if(line.startFrame<last)throw Error('Overlap in speech');
+  if(lineIds.has(line.index))throw Error('Duplicate speech line');
+  last=line.endFrame;lineIds.add(line.index);
+ }
+ const actionIds=new Set();
+ for(const action of actions){
+  if(!range(action)||typeof action.id!=='string'||! /^[a-z][a-z0-9-]*$/.test(action.id))throw Error('Invalid action');
+  if(actionIds.has(action.id))throw Error('Duplicate action');
+  actionIds.add(action.id);
+ }
+ return Array.from({length:endFrame-startFrame},(_,i)=>{
+  const sourceFrame=startFrame+i,shot=shots.find(x=>x.startFrame<=sourceFrame&&sourceFrame<x.endFrame);
+  const line=lines.find(x=>x.startFrame<=sourceFrame&&sourceFrame<x.endFrame);
+  return {sourceFrame,shot:shot.index,speaker:line?.actor??null,caption:line?.text??'',
+   lineStartFrame:line?.startFrame??null,lineEndFrame:line?.endFrame??null,
+   mouths:Object.fromEntries(cast.map(actor=>[actor,line?.actor===actor?line.mouthFrames[sourceFrame-line.startFrame]:'rest'])),
+   actions:Object.fromEntries(actions.map(x=>[x.id,Math.max(0,Math.min(1,(sourceFrame-x.startFrame)/(x.endFrame-x.startFrame)))]))};
+ });
+}
